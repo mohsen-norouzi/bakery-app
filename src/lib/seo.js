@@ -27,14 +27,14 @@ const COOKIE_PRODUCTS = ALL_PRODUCTS.map((cookie) => ({
 
 const PAGES = {
 	"/": {
-		title: "Halloween Cookies in Barcelona | Bavo Bakes",
+		title: "Homemade Cookies in Barcelona | Bavo Bakes",
 		description:
-			"A little spooky, a lot of sweet. Discover Bavo Bakes’ Halloween cookie collection and homemade favourites, baked to order in Barcelona.",
+			"Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available.",
 	},
 	"/cookies": {
 		title: "Cookies | Bavo Bakes",
 		description:
-			"Explore our Halloween collection, handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
+			"Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
 	},
 	"/about": {
 		title: "About Us | Bavo Bakes",

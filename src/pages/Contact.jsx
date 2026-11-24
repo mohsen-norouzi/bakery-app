@@ -8,7 +8,7 @@ import Reveal from "../components/Reveal";
 function Contact() {
 	return (
 		<>
-			<PageHero src="/img/halloween/box-wide.webp" tall>
+			<PageHero src="/img/contact-bg.webp" tall>
 				<ContactHero />
 			</PageHero>
 

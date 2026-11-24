@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HALLOWEEN_COOKIES, hasVeganOption } from "./cookies.js";
+import { hasVeganOption } from "./cookies.js";
 import {
 	getFlavorPrice,
 	getNextPack,
@@ -40,17 +40,17 @@ test("odd quantities and larger boxes get the best combination of packs", () => 
 		[12, 38.6],
 		[16, 51.8],
 	]) {
-		const quote = getQuote([{ name: "The Little Ghosts", quantity }]);
+		const quote = getQuote([{ name: "Sea Salt Chocolate Chip", quantity }]);
 		assert.equal(quote.total, total);
 		assert.equal(quote.was, Math.round(quantity * 380) / 100);
 		assert.equal(quote.saved, Math.round(quantity * 380 - total * 100) / 100);
 	}
 });
 
-test("mixed classic, vegan and Halloween cookies share a box discount", () => {
+test("mixed classic and vegan cookie flavours share a box discount", () => {
 	const quote = getQuote([
 		{ name: "Chocolate Chip", quantity: 1, vegan: true },
-		{ name: "The Midnight Mummy", quantity: 1 },
+		{ name: "Triple Chocolate", quantity: 1 },
 		{ name: "Cardamom & Pistachio", quantity: 2 },
 		{ name: "Fudgy Brownie", quantity: 2 },
 	]);
@@ -75,7 +75,7 @@ test("brownies keep their own price and do not trigger cookie discounts", () => 
 	assert.equal(brownies.cookieCount, 0);
 	const mixed = getQuote([
 		{ name: "Fudgy Brownie", quantity: 1 },
-		{ name: "The Mummy", quantity: 1 },
+		{ name: "Chocolate Chip", quantity: 1 },
 	]);
 	assert.equal(mixed.total, 7.3);
 	assert.equal(mixed.saved, 0);
@@ -104,7 +104,7 @@ test("the next box suggestion uses the same savings as the price table", () => {
 test("the WhatsApp order includes the original and discounted totals", () => {
 	const url = new URL(
 		buildWhatsAppOrderUrl([
-			{ name: "The Little Ghosts", quantity: 2 },
+			{ name: "Sea Salt Chocolate Chip", quantity: 2 },
 			{ name: "Fudgy Brownie", quantity: 1 },
 		]),
 	);
@@ -123,7 +123,6 @@ test("only the requested flavours change to €3.80, including vegan versions", 
 		"Sea Salt Chocolate Chip",
 		"Chocolate Chip",
 		"Triple Chocolate",
-		...HALLOWEEN_COOKIES.map(({ name }) => name),
 	];
 	for (const name of reduced) {
 		assert.equal(getFlavorPrice(name), 3.8, name);

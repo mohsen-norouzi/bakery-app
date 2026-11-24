@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { COOKIES } from "../lib/cookies";
+import { Sparkle } from "./BakeryDecor";
 import CookieCard from "./CookieCard";
-import { Sparkle } from "./HalloweenDecor";
 import { ArrowRightIcon } from "./icons";
 import Reveal from "./Reveal";
 
 function FeaturedCookies() {
 	return (
-		<section className="classic-section season-section">
+		<section id="favourites" className="classic-section season-section">
 			<div className="season-container">
 				<Reveal className="classic-heading">
 					<div>
@@ -15,9 +15,9 @@ function FeaturedCookies() {
 							<Sparkle /> ALWAYS A GOOD IDEA
 						</p>
 						<h2>
-							Still your <em>favourites.</em>
+							Our everyday <em>favourites.</em>
 						</h2>
-						<p>Familiar favourites for every season. Handmade, just for you.</p>
+						<p>Homemade cookies, baked fresh and ready to make your day.</p>
 					</div>
 					<Link className="season-text-link" to="/cookies#classics">
 						Explore all cookies <ArrowRightIcon />

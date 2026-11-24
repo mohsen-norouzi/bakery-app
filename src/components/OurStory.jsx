@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Sparkle } from "./HalloweenDecor";
+import { Sparkle } from "./BakeryDecor";
 import { ArrowRightIcon } from "./icons";
 import Reveal from "./Reveal";
 
@@ -8,10 +8,10 @@ function OurStory() {
 		<section className="season-story">
 			<div className="story-photo">
 				<img
-					src="/img/halloween/autumn-kitchen.webp"
-					alt="Freshly baked cookies in our cosy autumn kitchen, with pumpkins, cinnamon and golden leaves"
-					width="1672"
-					height="941"
+					src="/img/kitchen.webp"
+					alt="Freshly baked cookies cooling on a rack in a warm, sunlit kitchen"
+					width="1400"
+					height="788"
 					loading="lazy"
 				/>
 			</div>
@@ -29,9 +29,9 @@ function OurStory() {
 					cookies should make people smile.
 				</p>
 				<p>
-					That’s still our favourite ingredient. From our everyday classics to
-					our Halloween little monsters, every batch is made with care, from our
-					home to yours.
+					That’s still our favourite ingredient. From chocolate-studded classics
+					to fragrant cardamom and pistachio, every batch is made with care,
+					from our home to yours.
 				</p>
 				<Link className="season-text-link" to="/about">
 					The story behind the cookies <ArrowRightIcon />

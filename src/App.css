@@ -64,8 +64,7 @@ body {
 	transform: translateY(-2px);
 }
 .season-button svg,
-.season-text-link svg,
-.treat-link svg {
+.season-text-link svg {
 	width: 18px;
 	height: 18px;
 	flex: 0 0 auto;
@@ -81,12 +80,10 @@ body {
 	font-weight: 500;
 	color: var(--season-ink);
 }
-.season-text-link:hover svg,
-.treat-link:hover svg {
+.season-text-link:hover svg {
 	transform: translateX(4px);
 }
 .season-section h2,
-.box-content h2,
 .story-content h2 {
 	font-family: var(--font-display);
 	font-weight: 400;
@@ -99,31 +96,6 @@ body {
 	color: var(--season-orange);
 	font-weight: 400;
 }
-.season-announcement {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 18px;
-	min-height: 35px;
-	padding: 8px 20px;
-	background: var(--season-ink);
-	color: #faebda;
-	font-size: 10px;
-	letter-spacing: 0.09em;
-}
-.season-announcement svg {
-	width: 24px;
-	height: 13px;
-	color: #e9ac76;
-}
-.season-announcement a {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	color: #f2c4a3;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
 .site-header {
 	background: #faf3e9;
 	border-bottom: 1px solid #32221912;
@@ -135,9 +107,6 @@ body {
 .site-header nav[aria-label="Main"] li a {
 	letter-spacing: 0.08em;
 }
-.header-halloween-link {
-	color: var(--season-orange);
-}
 .header-order {
 	background: var(--season-ink);
 	color: #fcf4e9;
@@ -148,7 +117,7 @@ body {
 	background: var(--season-orange);
 	color: white;
 }
-.halloween-hero {
+.bakery-hero {
 	position: relative;
 	isolation: isolate;
 	height: min(760px, calc(100svh - var(--site-top-height, 125px)));
@@ -156,12 +125,12 @@ body {
 	overflow: hidden;
 	background: #f8ede3;
 }
-.halloween-hero-photo {
+.bakery-hero-photo {
 	position: absolute;
 	inset: 0;
 	z-index: -3;
 }
-.halloween-hero-photo img {
+.bakery-hero-photo img {
 	position: absolute;
 	right: 0;
 	bottom: 0;
@@ -171,7 +140,7 @@ body {
 	object-fit: contain;
 	object-position: right bottom;
 }
-.halloween-hero-shade {
+.bakery-hero-shade {
 	position: absolute;
 	inset: 0;
 	z-index: -2;
@@ -234,38 +203,6 @@ body {
 	border-radius: 50%;
 	background: #a2522e;
 }
-.hero-season-stamp {
-	position: absolute;
-	right: 6%;
-	top: 36px;
-	width: 112px;
-	height: 112px;
-	border: 1px solid #8e62478c;
-	border-radius: 50%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	color: #794b30;
-	transform: rotate(12deg);
-}
-.hero-season-stamp span {
-	font-size: 8px;
-	letter-spacing: 0.16em;
-}
-.hero-season-stamp svg {
-	width: 44px;
-	height: 44px;
-}
-.hero-bat {
-	position: absolute;
-	width: 54px;
-	top: 74px;
-	left: 51%;
-	transform: rotate(-16deg);
-	color: #36251f;
-}
 .hero-scroll {
 	position: absolute;
 	bottom: 30px;
@@ -317,254 +254,23 @@ body {
 	flex: 0 0 auto;
 	color: #c68550;
 }
-.season-section-heading {
-	text-align: center;
-	max-width: 920px;
-	margin: 0 auto 44px;
-}
-.season-section-heading .season-eyebrow {
-	justify-content: center;
-}
-.season-section-heading h2 {
-	margin-top: 17px;
-}
-.season-section-heading > p:last-child,
 .classic-heading > div > p:last-child {
 	color: var(--season-muted);
 	font-size: 13px;
 	line-height: 1.8;
 	margin-top: 17px;
 }
-.halloween-treat-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 28px;
-}
-.halloween-treat {
-	height: 100%;
-	display: flex;
-	flex-direction: column;
-}
-.treat-art {
-	position: relative;
-	flex-shrink: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 370px;
-	overflow: hidden;
-	border-radius: 140px 140px 5px 5px;
-	background: #eddec9;
-}
-.mummy-treat .treat-art,
-.little-ghosts-treat .treat-art {
-	background: #e9d8c3;
-}
-.spiderweb-treat .treat-art,
-.patchwork-monster-treat .treat-art {
-	background: #e5d6cb;
-}
-.treat-art::after {
-	content: "";
-	position: absolute;
-	inset: 13px;
-	border: 1px solid #7f5b3820;
-	border-radius: inherit;
-	pointer-events: none;
-}
-.treat-art img {
-	width: 87%;
-	height: 86%;
-	object-fit: contain;
-	position: relative;
-	z-index: 1;
-	margin-top: 21px;
-	transition: transform 0.5s cubic-bezier(0.2, 0.65, 0.3, 1);
-}
-.treat-art:hover img {
-	transform: translateY(-7px) rotate(-3deg);
-}
-.pumpkin-treat .treat-art img {
-	width: 92%;
-	height: 88%;
-	margin-top: 25px;
-}
-.midnight-mummy-treat .treat-art img,
-.little-ghosts-treat .treat-art img,
-.patchwork-monster-treat .treat-art img {
-	padding-top: 14px;
-}
-.treat-number {
-	z-index: 2;
-	position: absolute;
-	top: 25px;
-	left: 50%;
-	transform: translateX(-50%);
-	font-family: var(--font-display);
-	font-size: 14px;
-	color: #694e37;
-}
-.treat-season-label {
-	position: absolute;
-	left: 22px;
-	bottom: 22px;
-	z-index: 2;
-	writing-mode: vertical-rl;
-	transform: rotate(180deg);
-	font-size: 8px;
-	letter-spacing: 0.16em;
-	color: #6f5139;
-}
-.treat-info {
-	padding: 25px 2px 0;
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-}
-.treat-info h3 {
-	margin-top: 0;
-	font-family: var(--font-display);
-	font-size: 28px;
-	font-weight: 400;
-	letter-spacing: -0.02em;
-}
-.treat-flavour {
-	margin-top: 8px;
-	font-size: 12px;
-	font-weight: 500;
-	line-height: 1.65;
-	color: var(--season-orange);
-}
-.treat-description {
-	flex: 1;
-	margin-top: 10px;
-	font-size: 12px;
-	line-height: 1.85;
-	color: var(--season-muted);
-	min-height: 67px;
-	max-width: 335px;
-}
-.treat-link {
-	margin-top: 17px;
-	padding-block: 12px;
-	border-top: 1px solid var(--season-line);
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	font-size: 11px;
-	font-weight: 500;
-}
-.collection-note {
-	text-align: center;
-	margin-top: 35px;
-	font-size: 10px;
-	line-height: 1.8;
-	color: var(--season-muted);
-}
-.halloween-box {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	background: var(--season-ink);
-	color: #f6e8d8;
-}
-.box-photo {
-	position: relative;
-	min-height: 620px;
-	overflow: hidden;
-}
-.box-photo img {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	object-fit: cover;
-	object-position: 50% 53%;
-}
-.box-photo-label {
-	position: absolute;
-	left: 32px;
-	bottom: 30px;
-	font-size: 9px;
-	letter-spacing: 0.14em;
-	background: #f8eedeeb;
-	color: #584232;
-	padding: 13px 18px;
-}
-.box-content {
-	position: relative;
-	display: flex;
-	align-items: center;
-	padding: 70px clamp(35px, 6vw, 100px);
-}
-.box-content .season-eyebrow {
-	color: #e3aa7d;
-}
-.box-content h2 {
-	font-size: clamp(44px, 4.6vw, 68px);
-	margin-top: 24px;
-}
-.box-content h2 em {
-	color: #e9a879;
-}
-.box-content h2 + p {
-	max-width: 385px;
-	font-size: 13px;
-	line-height: 1.95;
-	margin-top: 25px;
-	color: #d6bfad;
-}
-.box-details {
-	display: flex;
-	gap: 24px;
-	flex-wrap: wrap;
-	margin-block: 26px 32px;
-}
-.box-details span {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 10px;
-	color: #ead5c2;
-}
-.box-details svg {
-	width: 17px;
-	height: 17px;
-	color: #dc9f71;
-}
-.box-content .season-button {
-	background: #e9b086;
-	border-color: #e9b086;
-	color: #322219;
-}
-.box-content .season-button:hover {
-	background: #f4c8a6;
-}
-.box-content .box-small-print {
-	margin-top: 15px;
-	font-size: 9px;
-	color: #c6ab96;
-}
-.box-bat {
-	position: absolute;
-	top: 40px;
-	right: 48px;
-	width: 70px;
-	transform: rotate(14deg);
-	color: #a66e4899;
-}
-.classic-heading,
-.social-heading {
+.classic-heading {
 	display: flex;
 	justify-content: space-between;
 	align-items: end;
 	gap: 30px;
 	margin-bottom: 42px;
 }
-.classic-heading h2,
-.social-heading h2 {
+.classic-heading h2 {
 	margin-top: 16px;
 }
-.classic-heading .season-text-link,
-.social-heading .season-text-link {
+.classic-heading .season-text-link {
 	flex-shrink: 0;
 	margin-bottom: 5px;
 }
@@ -613,38 +319,6 @@ body {
 }
 .story-content .season-text-link {
 	margin-top: 24px;
-}
-.season-social {
-	background: #f0e4d5;
-}
-.season-social-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 18px;
-}
-.season-social-grid a {
-	position: relative;
-	overflow: hidden;
-	border-radius: 3px;
-}
-.season-social-grid img {
-	width: 100%;
-	aspect-ratio: 3 / 4;
-	object-fit: cover;
-	object-position: 65% center;
-	transition: transform 0.5s;
-}
-.season-social-grid a:hover img {
-	transform: scale(1.04);
-}
-.season-social-grid a > svg {
-	position: absolute;
-	right: 13px;
-	bottom: 13px;
-	width: 21px;
-	height: 21px;
-	color: #fff8eb;
-	filter: drop-shadow(0 1px 3px #322219);
 }
 .season-footer {
 	border-top: 1px solid #d9c7b7;
@@ -710,18 +384,12 @@ body {
 .season-shop-intro .season-text-link {
 	margin-top: 20px;
 }
-.halloween-collection:has(+ .classic-catalog) {
-	padding-bottom: clamp(44px, 5vw, 72px);
-}
 @media (min-width: 1600px) {
 	.hero-copy h1 {
 		font-size: clamp(46px, 10.5svh, 98px);
 	}
 	.hero-scroll {
 		left: calc((100% - 1280px) / 2);
-	}
-	.treat-art {
-		height: 410px;
 	}
 }
 @media (max-width: 1100px) {
@@ -743,11 +411,6 @@ body {
 	.hero-actions .season-text-link {
 		font-size: 11px;
 	}
-	.hero-season-stamp {
-		right: 4%;
-		width: 94px;
-		height: 94px;
-	}
 	.hero-scroll {
 		left: 32px;
 	}
@@ -765,33 +428,8 @@ body {
 	.season-section {
 		padding-block: 75px;
 	}
-	.halloween-treat-grid,
 	.classic-cookie-grid {
 		gap: 20px;
-	}
-	.treat-art {
-		height: 310px;
-		border-radius: 110px 110px 5px 5px;
-	}
-	.treat-info h3 {
-		font-size: 25px;
-	}
-	.treat-description {
-		min-height: 88px;
-	}
-	.box-photo {
-		min-height: 580px;
-	}
-	.box-content {
-		padding-inline: 36px;
-	}
-	.box-content h2 {
-		font-size: 52px;
-	}
-	.box-bat {
-		width: 54px;
-		right: 25px;
-		top: 30px;
 	}
 	.story-photo {
 		min-height: 510px;
@@ -810,41 +448,30 @@ body {
 	.season-section {
 		padding-block: 60px;
 	}
-	.season-announcement {
-		font-size: 8px;
-		gap: 10px;
-		letter-spacing: 0.035em;
-	}
-	.season-announcement svg {
-		width: 20px;
-	}
-	.season-announcement a {
-		display: none;
-	}
 	.site-header > div:first-child {
 		padding-block: 16px;
 	}
-	.halloween-hero {
+	.bakery-hero {
 		display: flex;
 		flex-direction: column;
 	}
-	.halloween-hero-photo {
+	.bakery-hero-photo {
 		position: relative;
 		inset: auto;
 		order: 2;
 		flex: 1;
 		min-height: 0;
 	}
-	.halloween-hero-photo img {
+	.bakery-hero-photo img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		object-position: right bottom;
 	}
-	.halloween-hero-shade {
+	.bakery-hero-shade {
 		display: none;
 	}
-	.halloween-hero-photo::after {
+	.bakery-hero-photo::after {
 		content: "";
 		position: absolute;
 		inset: 0;
@@ -891,27 +518,6 @@ body {
 		margin-top: 19px;
 		font-size: 9px;
 	}
-	.hero-bat {
-		top: 67px;
-		left: auto;
-		right: 6%;
-		width: 40px;
-	}
-	.hero-season-stamp {
-		top: auto;
-		bottom: 24%;
-		right: 5%;
-		width: 82px;
-		height: 82px;
-		background: #f7ede48c;
-	}
-	.hero-season-stamp span {
-		font-size: 6px;
-	}
-	.hero-season-stamp svg {
-		width: 32px;
-		height: 32px;
-	}
 	.hero-scroll {
 		display: none;
 	}
@@ -938,21 +544,9 @@ body {
 	.season-ribbon svg:nth-of-type(2) {
 		display: none;
 	}
-	.season-section-heading {
-		margin-bottom: 30px;
-	}
-	.season-section-heading h2 {
-		max-width: 490px;
-		margin-inline: auto;
-	}
 	.season-section h2,
 	.story-content h2 {
 		font-size: 37px;
-	}
-	.season-section-heading > p:last-child {
-		font-size: 12px;
-		max-width: 330px;
-		margin-inline: auto;
 	}
 	.season-eyebrow {
 		font-size: 8px;
@@ -963,72 +557,7 @@ body {
 		width: 15px;
 		height: 15px;
 	}
-	.halloween-treat-grid {
-		grid-template-columns: 1fr;
-		gap: 40px;
-		max-width: 410px;
-		margin-inline: auto;
-	}
-	.treat-art {
-		height: 355px;
-		border-radius: 145px 145px 5px 5px;
-	}
-	.treat-info {
-		padding-top: 22px;
-	}
-	.treat-info h3 {
-		font-size: 29px;
-	}
-	.treat-description {
-		min-height: 0;
-		max-width: none;
-	}
-	.treat-link {
-		margin-top: 21px;
-		padding-block: 15px;
-	}
-	.collection-note {
-		max-width: 300px;
-		margin-inline: auto;
-		margin-top: 26px;
-	}
-	.halloween-box {
-		grid-template-columns: 1fr;
-	}
-	.box-photo {
-		min-height: 470px;
-	}
-	.box-photo img {
-		object-position: center 55%;
-	}
-	.box-photo-label {
-		left: 20px;
-		bottom: 20px;
-		font-size: 8px;
-	}
-	.box-content {
-		padding: 59px 26px;
-	}
-	.box-content h2 {
-		font-size: 52px;
-		margin-top: 20px;
-	}
-	.box-content h2 + p {
-		font-size: 12px;
-	}
-	.box-details {
-		gap: 22px;
-	}
-	.box-content .season-button {
-		font-size: 11px;
-		padding-inline: 18px;
-		gap: 18px;
-	}
-	.box-content .box-small-print {
-		font-size: 9px;
-	}
-	.classic-heading,
-	.social-heading {
+	.classic-heading {
 		align-items: start;
 		flex-direction: column;
 		gap: 22px;
@@ -1054,10 +583,6 @@ body {
 	}
 	.story-content > p:not(.season-eyebrow) {
 		max-width: none;
-	}
-	.season-social-grid {
-		grid-template-columns: 1fr 1fr;
-		gap: 12px;
 	}
 	.season-footer-note {
 		font-size: 17px;
@@ -1099,16 +624,8 @@ body {
 	.hero-actions .season-text-link svg {
 		width: 12px;
 	}
-	.hero-bat {
-		top: 71px;
-		right: 5%;
-		width: 32px;
-	}
 	.season-ribbon span {
 		font-size: 6px;
-	}
-	.treat-art {
-		height: 325px;
 	}
 	.season-footer-note {
 		font-size: 14px;
@@ -1128,15 +645,13 @@ body {
 		/* biome-ignore lint/complexity/noImportantStyles: Respect reduced motion over utility transitions. */
 		transition-duration: 0.01ms !important;
 	}
-	.treat-art:hover img,
-	.season-button:hover,
-	.season-social-grid a:hover img {
+	.season-button:hover {
 		transform: none;
 	}
 }
 
 @media (min-width: 768px) and (max-width: 1000px) {
-	.halloween-hero-shade {
+	.bakery-hero-shade {
 		background: linear-gradient(
 			90deg,
 			#f8eee4f5 0%,
@@ -1166,11 +681,6 @@ body {
 	.hero-footnote {
 		margin-top: 16px;
 	}
-	.hero-season-stamp {
-		top: 22px;
-		width: 90px;
-		height: 90px;
-	}
 	.hero-scroll,
 	.hero-photo-note {
 		bottom: 18px;
@@ -1191,54 +701,25 @@ body {
 	.hero-footnote {
 		margin-top: 12px;
 	}
-	.hero-season-stamp {
-		display: none;
-	}
-}
-
-.treat-heading {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 14px;
-}
-.treat-price {
-	flex-shrink: 0;
-	font-size: 18px;
-	font-weight: 500;
-	font-variant-numeric: tabular-nums;
-}
-.treat-actions {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-top: 17px;
-	padding-block: 14px;
-	border-top: 1px solid var(--season-line);
-}
-@media (min-width: 768px) {
-	.treat-actions {
-		min-height: 107px;
-	}
 }
 
 @media (min-width: 480px) and (max-width: 767px) and (max-height: 500px) {
-	.halloween-hero {
+	.bakery-hero {
 		display: block;
 	}
-	.halloween-hero-photo {
+	.bakery-hero-photo {
 		position: absolute;
 		inset: 0;
 	}
-	.halloween-hero-photo img {
+	.bakery-hero-photo img {
 		width: auto;
 		height: 110%;
 		object-fit: contain;
 	}
-	.halloween-hero-photo::after {
+	.bakery-hero-photo::after {
 		display: none;
 	}
-	.halloween-hero-shade {
+	.bakery-hero-shade {
 		display: block;
 		background: linear-gradient(
 			90deg,
@@ -1289,8 +770,7 @@ body {
 	.hero-actions svg {
 		width: 12px;
 	}
-	.hero-footnote,
-	.hero-bat {
+	.hero-footnote {
 		display: none;
 	}
 	.hero-photo-note {

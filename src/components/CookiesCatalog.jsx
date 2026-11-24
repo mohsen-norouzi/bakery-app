@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { COOKIES } from "../lib/cookies";
 import { getFlavorPrice } from "../lib/pricing";
+import { Sparkle } from "./BakeryDecor";
 import CookieCard from "./CookieCard";
 import CookiePrices from "./CookiePrices";
-import { Sparkle } from "./HalloweenDecor";
 import { GridIcon, ListIcon } from "./icons";
 import Reveal from "./Reveal";
 import RevealStagger from "./RevealStagger";
@@ -31,7 +31,7 @@ function CookiesCatalog() {
 
 	return (
 		<section id="classics" className="classic-catalog bg-cream">
-			<div className="season-container pb-16 lg:pb-24">
+			<div className="season-container py-16 lg:py-24">
 				<Reveal className="relative z-20">
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div>

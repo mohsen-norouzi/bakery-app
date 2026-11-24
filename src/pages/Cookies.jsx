@@ -1,8 +1,7 @@
+import { Sparkle } from "../components/BakeryDecor";
 import CookiesCatalog from "../components/CookiesCatalog";
 import CtaBanner from "../components/CtaBanner";
 import Footer from "../components/Footer";
-import HalloweenCollection from "../components/HalloweenCollection";
-import { Sparkle } from "../components/HalloweenDecor";
 
 import QuotePrice from "../components/QuotePrice";
 import Reveal from "../components/Reveal";
@@ -15,11 +14,7 @@ function Cookies() {
 	return (
 		<>
 			<section className="season-shop-intro">
-				<img
-					src="/img/halloween/autumn-kitchen.webp"
-					alt=""
-					aria-hidden="true"
-				/>
+				<img src="/img/cookies-bg.webp" alt="" aria-hidden="true" />
 				<div className="season-container">
 					<p className="season-eyebrow">
 						<Sparkle /> FRESH FROM THE OVEN
@@ -30,15 +25,14 @@ function Cookies() {
 						<em>Find your favourites.</em>
 					</h1>
 					<p>
-						A little Halloween magic, plus the classics you love. Handmade in
-						Barcelona and baked to order.
+						Cookies and fudgy brownies, handmade in Barcelona and baked to
+						order. Find your favourite flavours and make a box of your own.
 					</p>
 					<a className="season-text-link" href="#classics">
-						Browse the classic cookies ↓
+						Browse our cookies ↓
 					</a>
 				</div>
 			</section>
-			<HalloweenCollection />
 
 			<CookiesCatalog />
 			<Reveal>
