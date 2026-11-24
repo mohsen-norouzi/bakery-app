@@ -1,23 +1,31 @@
 :root {
-	--season-orange: #ab451e;
-	--season-ink: #322219;
-	--season-muted: #766357;
-	--season-line: #d9c7b7;
+	--brand-muted: color-mix(in srgb, var(--color-brown) 75%, var(--color-cream));
+	--brand-accent-text: color-mix(
+		in srgb,
+		var(--color-brown) 40%,
+		var(--color-tan)
+	);
+	--brand-line: color-mix(in srgb, var(--color-brown) 18%, transparent);
+	--brand-button-hover: color-mix(
+		in srgb,
+		var(--color-brown) 90%,
+		var(--color-cream)
+	);
 }
 html {
 	scroll-behavior: smooth;
 	scroll-padding-top: 24px;
 }
 body {
-	color: var(--season-ink);
+	color: var(--color-brown);
 	background: var(--color-cream);
 }
 ::selection {
-	background: #e5b48d;
-	color: #322219;
+	background: var(--color-sand);
+	color: var(--color-brown);
 }
 :focus-visible {
-	outline: 2px solid var(--season-orange);
+	outline: 2px solid var(--brand-accent-text);
 	outline-offset: 5px;
 }
 .season-container {
@@ -31,7 +39,7 @@ body {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	color: var(--season-orange);
+	color: var(--brand-accent-text);
 	font-size: 10px;
 	font-weight: 500;
 	letter-spacing: 0.2em;
@@ -49,9 +57,9 @@ body {
 	gap: 22px;
 	min-height: 54px;
 	padding: 16px 24px;
-	background: var(--season-orange);
-	border: 1px solid var(--season-orange);
-	color: #fff8ee;
+	background: var(--color-brown);
+	border: 1px solid var(--color-brown);
+	color: var(--color-cream);
 	border-radius: 5px;
 	font-size: 12px;
 	font-weight: 500;
@@ -60,7 +68,7 @@ body {
 		transform 0.2s;
 }
 .season-button:hover {
-	background: #873715;
+	background: var(--brand-button-hover);
 	transform: translateY(-2px);
 }
 .season-button svg,
@@ -75,10 +83,11 @@ body {
 	align-items: center;
 	gap: 15px;
 	padding-block: 8px;
-	border-bottom: 1px solid #9d8170;
+	border-bottom: 1px solid
+		color-mix(in srgb, var(--color-brown) 40%, transparent);
 	font-size: 12px;
 	font-weight: 500;
-	color: var(--season-ink);
+	color: var(--color-brown);
 }
 .season-text-link:hover svg {
 	transform: translateX(4px);
@@ -93,12 +102,13 @@ body {
 }
 .season-section h2 em,
 .story-content h2 em {
-	color: var(--season-orange);
+	color: var(--color-tan);
 	font-weight: 400;
 }
 .site-header {
-	background: #faf3e9;
-	border-bottom: 1px solid #32221912;
+	background: var(--color-cream);
+	border-bottom: 1px solid
+		color-mix(in srgb, var(--color-brown) 7%, transparent);
 }
 .site-header > div:first-child {
 	max-width: 1392px;
@@ -108,14 +118,14 @@ body {
 	letter-spacing: 0.08em;
 }
 .header-order {
-	background: var(--season-ink);
-	color: #fcf4e9;
+	background: var(--color-brown);
+	color: var(--color-cream);
 	border-radius: 5px;
-	border-color: var(--season-ink);
+	border-color: var(--color-brown);
 }
 .header-order:hover {
-	background: var(--season-orange);
-	color: white;
+	background: var(--brand-button-hover);
+	color: var(--color-cream);
 }
 .bakery-hero {
 	position: relative;
@@ -123,7 +133,7 @@ body {
 	height: min(760px, calc(100svh - var(--site-top-height, 125px)));
 	min-height: 0;
 	overflow: hidden;
-	background: #f8ede3;
+	background: var(--color-cream);
 }
 .bakery-hero-photo {
 	position: absolute;
@@ -146,9 +156,9 @@ body {
 	z-index: -2;
 	background: linear-gradient(
 		90deg,
-		#f8eee4f2 0%,
-		#f8eee4b0 28%,
-		#f8eee426 49%,
+		color-mix(in srgb, var(--color-cream) 95%, transparent) 0%,
+		color-mix(in srgb, var(--color-cream) 69%, transparent) 28%,
+		color-mix(in srgb, var(--color-cream) 15%, transparent) 49%,
 		transparent 65%
 	);
 }
@@ -172,12 +182,12 @@ body {
 	margin-top: 26px;
 }
 .hero-copy h1 em {
-	color: var(--season-orange);
+	color: var(--color-tan);
 	font-weight: 400;
 }
 .hero-description {
 	max-width: 367px;
-	color: #6a5548;
+	color: var(--brand-muted);
 	font-size: 13px;
 	line-height: 1.95;
 	margin-top: 27px;
@@ -195,13 +205,13 @@ body {
 	gap: 8px;
 	margin-top: 25px;
 	font-size: 10px;
-	color: #756355;
+	color: var(--brand-muted);
 }
 .hero-footnote span {
 	width: 5px;
 	height: 5px;
 	border-radius: 50%;
-	background: #a2522e;
+	background: var(--color-tan);
 }
 .hero-scroll {
 	position: absolute;
@@ -209,11 +219,11 @@ body {
 	left: 56px;
 	width: 38px;
 	height: 38px;
-	border: 1px solid #af9480;
+	border: 1px solid color-mix(in srgb, var(--color-brown) 40%, transparent);
 	border-radius: 50%;
 	display: grid;
 	place-items: center;
-	color: #7a5b43;
+	color: var(--color-brown);
 }
 .hero-scroll svg {
 	width: 15px;
@@ -226,8 +236,8 @@ body {
 	font-family: var(--font-display);
 	font-size: 15px;
 	font-style: italic;
-	color: #513628;
-	background: #fbf1e6e6;
+	color: var(--color-brown);
+	background: color-mix(in srgb, var(--color-cream) 90%, transparent);
 	padding: 10px 19px;
 	border-radius: 3px;
 	transform: rotate(-3deg);
@@ -239,8 +249,8 @@ body {
 	justify-content: center;
 	gap: clamp(20px, 3.5vw, 58px);
 	padding: 20px 28px;
-	background: var(--season-ink);
-	color: #f0d7bc;
+	background: var(--color-brown);
+	color: var(--color-cream);
 	overflow: hidden;
 }
 .season-ribbon span {
@@ -252,10 +262,10 @@ body {
 	width: 20px;
 	height: 20px;
 	flex: 0 0 auto;
-	color: #c68550;
+	color: var(--color-tan);
 }
 .classic-heading > div > p:last-child {
-	color: var(--season-muted);
+	color: var(--brand-muted);
 	font-size: 13px;
 	line-height: 1.8;
 	margin-top: 17px;
@@ -281,8 +291,8 @@ body {
 }
 .classic-cookie-grid > div {
 	border-radius: 5px;
-	background: #eee1cf;
-	border: 1px solid #d7bda633;
+	background: var(--color-sand);
+	border: 1px solid var(--brand-line);
 }
 .classic-cookie-grid img {
 	max-height: 290px;
@@ -291,7 +301,7 @@ body {
 .season-story {
 	display: grid;
 	grid-template-columns: 1.15fr 1fr;
-	background: #eee0ce;
+	background: var(--color-sand);
 }
 .story-photo {
 	min-height: 540px;
@@ -313,7 +323,7 @@ body {
 .story-content > p:not(.season-eyebrow) {
 	font-size: 12px;
 	line-height: 1.95;
-	color: #736050;
+	color: var(--brand-muted);
 	margin-top: 24px;
 	max-width: 420px;
 }
@@ -321,7 +331,7 @@ body {
 	margin-top: 24px;
 }
 .season-footer {
-	border-top: 1px solid #d9c7b7;
+	border-top: 1px solid var(--brand-line);
 }
 .season-footer-note {
 	display: flex;
@@ -329,8 +339,8 @@ body {
 	justify-content: center;
 	gap: 13px;
 	padding: 20px;
-	border-bottom: 1px solid #d9c7b7;
-	color: var(--season-orange);
+	border-bottom: 1px solid var(--brand-line);
+	color: var(--brand-accent-text);
 	font-family: var(--font-display);
 	font-style: italic;
 	font-size: 19px;
@@ -344,7 +354,7 @@ body {
 	overflow: hidden;
 	min-height: 410px;
 	padding-block: 80px;
-	background: #f0e0d0;
+	background: var(--color-sand);
 }
 .season-shop-intro > img {
 	position: absolute;
@@ -358,7 +368,12 @@ body {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(90deg, #f7eee5 15%, #f7eee5e8 37%, #f7eee530 75%);
+	background: linear-gradient(
+		90deg,
+		var(--color-cream) 15%,
+		color-mix(in srgb, var(--color-cream) 91%, transparent) 37%,
+		color-mix(in srgb, var(--color-cream) 19%, transparent) 75%
+	);
 }
 .season-shop-intro .season-container {
 	position: relative;
@@ -372,14 +387,14 @@ body {
 	letter-spacing: -0.035em;
 }
 .season-shop-intro h1 em {
-	color: var(--season-orange);
+	color: var(--color-tan);
 }
 .season-shop-intro p:not(.season-eyebrow) {
 	font-size: 13px;
 	line-height: 1.8;
 	margin-top: 22px;
 	max-width: 385px;
-	color: var(--season-muted);
+	color: var(--brand-muted);
 }
 .season-shop-intro .season-text-link {
 	margin-top: 20px;
@@ -475,7 +490,7 @@ body {
 		content: "";
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(#f8eee4, transparent 25%);
+		background: linear-gradient(var(--color-cream), transparent 25%);
 		pointer-events: none;
 	}
 	.hero-content {
@@ -592,7 +607,12 @@ body {
 		padding-block: 55px;
 	}
 	.season-shop-intro::after {
-		background: linear-gradient(90deg, #f7eee5f5, #f7eee5c4 60%, #f7eee580);
+		background: linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--color-cream) 96%, transparent),
+			color-mix(in srgb, var(--color-cream) 77%, transparent) 60%,
+			color-mix(in srgb, var(--color-cream) 50%, transparent)
+		);
 	}
 	.season-shop-intro h1 {
 		font-size: 49px;
@@ -654,9 +674,9 @@ body {
 	.bakery-hero-shade {
 		background: linear-gradient(
 			90deg,
-			#f8eee4f5 0%,
-			#f8eee4d9 32%,
-			#f8eee470 46%,
+			color-mix(in srgb, var(--color-cream) 96%, transparent) 0%,
+			color-mix(in srgb, var(--color-cream) 85%, transparent) 32%,
+			color-mix(in srgb, var(--color-cream) 44%, transparent) 46%,
 			transparent 65%
 		);
 	}
@@ -723,8 +743,8 @@ body {
 		display: block;
 		background: linear-gradient(
 			90deg,
-			#f8eee4 30%,
-			#f8eee4c0 48%,
+			var(--color-cream) 30%,
+			color-mix(in srgb, var(--color-cream) 75%, transparent) 48%,
 			transparent 70%
 		);
 	}
@@ -778,4 +798,8 @@ body {
 		right: 14px;
 		bottom: 12px;
 	}
+}
+
+.story-content h2 em {
+	color: var(--brand-accent-text);
 }
