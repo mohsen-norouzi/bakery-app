@@ -82,6 +82,7 @@
 	font-size: 11px;
 }
 .rolling-stage {
+	--flavour-reveal-delay: 230ms;
 	container-type: size;
 	position: relative;
 	flex: 1;
@@ -156,11 +157,17 @@
 	pointer-events: none;
 }
 .rolling-chef,
-.rolling-chef img,
 .chef-smile {
 	display: block;
 	width: 100%;
 	height: 100%;
+}
+/* Both sprites share the same body anchor. The wider artboard leaves space on the right for the hand and its ink marks. */
+.rolling-chef img {
+	display: block;
+	height: 100%;
+	width: auto;
+	max-width: none;
 }
 .chef-smile {
 	position: absolute;
@@ -169,11 +176,11 @@
 }
 .rolling-stage[data-resting] .chef-profile {
 	visibility: hidden;
-	transition: visibility 0s linear 80ms;
+	transition: visibility 0s linear var(--flavour-reveal-delay);
 }
 .rolling-stage[data-resting] .chef-smile {
 	visibility: visible;
-	transition: visibility 0s linear 80ms;
+	transition: visibility 0s linear var(--flavour-reveal-delay);
 }
 /* The two lids line up with the eyes in the smiling artwork's 156 × 252 frame. */
 .chef-smile::before,
@@ -244,8 +251,8 @@
 	opacity: 1;
 	transform: none;
 	transition:
-		opacity 180ms ease-out 230ms,
-		transform 180ms ease-out 230ms;
+		opacity 180ms ease-out var(--flavour-reveal-delay),
+		transform 180ms ease-out var(--flavour-reveal-delay);
 }
 .bubble-outline {
 	position: absolute;
