@@ -26,6 +26,11 @@ const COOKIE_PRODUCTS = ALL_PRODUCTS.map((cookie) => ({
 }));
 
 const PAGES = {
+	"/old": {
+		title: "Previous Homepage | Bavo Bakes",
+		description: SITE.description,
+		robots: "noindex, follow",
+	},
 	"/": {
 		title: "Homemade Cookies in Barcelona | Bavo Bakes",
 		description:
@@ -88,7 +93,7 @@ export function getPageSeo(pathname) {
 		description: page.description,
 		canonical: `${SITE_URL}${pathname === "/" ? "" : pathname}`,
 		ogImage: `${SITE_URL}${SITE.ogImage}`,
-		robots: "index, follow",
+		robots: page.robots ?? "index, follow",
 	};
 }
 
