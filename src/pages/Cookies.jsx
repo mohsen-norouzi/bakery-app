@@ -6,10 +6,9 @@ import Footer from "../components/Footer";
 import QuotePrice from "../components/QuotePrice";
 import Reveal from "../components/Reveal";
 import { useCart } from "../context/CartContext";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 
 function Cookies() {
-	const { items, itemCount, quote } = useCart();
+	const { itemCount, quote } = useCart();
 
 	return (
 		<>
@@ -52,7 +51,7 @@ function Cookies() {
 							"ORDER NOW"
 						)
 					}
-					secondaryTo={buildWhatsAppOrderUrl(items)}
+					secondaryTo="/order"
 					align="left"
 				/>
 			</Reveal>

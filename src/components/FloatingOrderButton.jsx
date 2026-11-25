@@ -7,12 +7,11 @@ import {
 	getNextPack,
 	getPackSave,
 } from "../lib/pricing";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import { WhatsappIcon } from "./icons";
 import QuotePrice from "./QuotePrice";
 
 function FloatingOrderButton() {
-	const { items, itemCount, quote } = useCart();
+	const { checkoutUrl, itemCount, quote } = useCart();
 	const [visible, setVisible] = useState(false);
 	const [attention, setAttention] = useState(false);
 	const [forceReveal, setForceReveal] = useState(false);
@@ -74,7 +73,7 @@ function FloatingOrderButton() {
 			} transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none`}
 		>
 			<a
-				href={buildWhatsAppOrderUrl(items)}
+				href={checkoutUrl}
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={

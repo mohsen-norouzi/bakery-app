@@ -36,6 +36,11 @@ const PAGES = {
 		description:
 			"Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available.",
 	},
+	"/order": {
+		title: "Build Your Cookie Box | Bavo Bakes",
+		description:
+			"Choose a box of 4, 6 or 12 handmade cookies and fill it with your favourite classic and vegan flavours.",
+	},
 	"/cookies": {
 		title: "Cookies | Bavo Bakes",
 		description:

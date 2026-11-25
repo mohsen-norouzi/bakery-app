@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { formatEuro } from "../lib/pricing";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import Button from "./Button";
 import {
 	ArrowRightIcon,
@@ -39,7 +38,10 @@ const MENU_ANIMATION_MS = 350;
 function Header() {
 	const headerRef = useRef(null);
 	const menuButtonRef = useRef(null);
-	const { items, itemCount, quote } = useCart();
+	const { itemCount, quote } = useCart();
+	const onOrderPage = useLocation().pathname === "/order";
+	const orderTarget = onOrderPage ? "/order#your-box-heading" : "/order";
+	const orderLabel = onOrderPage ? "Your box" : "Order now";
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [menuClosing, setMenuClosing] = useState(false);
 	const menuVisible = menuOpen || menuClosing;
@@ -160,16 +162,18 @@ function Header() {
 					<div className="relative shrink-0">
 						<Button
 							variant="outline"
-							to={buildWhatsAppOrderUrl(items)}
+							to={orderTarget}
 							aria-label={
 								itemCount > 0
-									? `Order now, ${itemCount} items, ${formatEuro(quote.total)}`
-									: "Order now"
+									? `${orderLabel}, ${itemCount} items, ${formatEuro(quote.total)}`
+									: orderLabel
 							}
 							className="header-order max-sm:!size-11 max-sm:!p-0 sm:px-5 sm:py-3.5"
 						>
 							<BagIcon className="size-6 shrink-0 sm:size-4" />
-							<span className="hidden sm:inline">ORDER NOW</span>
+							<span className="hidden sm:inline">
+								{orderLabel.toUpperCase()}
+							</span>
 							{itemCount > 0 && (
 								<span className="hidden sm:inline-flex">
 									<QuotePrice quote={quote} />
@@ -285,12 +289,12 @@ function Header() {
 					>
 						<Button
 							variant="solid"
-							to={buildWhatsAppOrderUrl(items)}
+							to={orderTarget}
 							className="w-full"
 							onClick={closeMenu}
 							tabIndex={menuActive ? 0 : -1}
 						>
-							ORDER NOW
+							{orderLabel.toUpperCase()}
 							{itemCount > 0 && <QuotePrice quote={quote} tone="cream" />}
 							<ArrowRightIcon className="h-4 w-4" />
 						</Button>

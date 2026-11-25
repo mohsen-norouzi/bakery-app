@@ -1,14 +1,13 @@
 import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroOrderBox from "../components/HeroOrderBox";
 import Logo from "../components/Logo";
-import QuotePrice from "../components/QuotePrice";
 import StandingChef from "../components/StandingChef";
 import { useCart } from "../context/CartContext";
 import { getCookieImageSrc } from "../lib/cookieImages";
 import { COOKIES } from "../lib/cookies";
 import { drawCookieDisc } from "../lib/drawCookieDisc";
-import { formatEuro, getFlavorPrice } from "../lib/pricing";
 import clips from "../lib/rollingCookieClips.json";
 import {
 	advanceCookieRoll,
@@ -16,7 +15,6 @@ import {
 	rollingAngle,
 	stopForFlavour,
 } from "../lib/rollingPhysics.js";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import "./RollingHome.css";
 
 const discs = Object.fromEntries(
@@ -72,117 +70,14 @@ function CookiePhoto({ cookie, onReady }) {
 	);
 }
 
-function BoxDialog({ dialogRef, onClose }) {
-	const { items, itemCount, quote, addItem, removeItem } = useCart();
-	return (
-		<dialog
-			ref={dialogRef}
-			className="rolling-box"
-			onClose={onClose}
-			aria-labelledby="box-title"
-		>
-			<div className="rolling-box-heading">
-				<div>
-					<p className="rolling-eyebrow">A LITTLE BOX OF HAPPINESS</p>
-					<h2 id="box-title">
-						Your box <em>({itemCount})</em>
-					</h2>
-				</div>
-				<button
-					type="button"
-					className="rolling-close"
-					onClick={() => dialogRef.current.close()}
-					aria-label="Close your box"
-				>
-					×
-				</button>
-			</div>
-			{items.length ? (
-				<>
-					<ul className="rolling-box-items">
-						{items.map((item) => (
-							<li key={`${item.name}-${item.vegan}`}>
-								<img
-									src={getCookieImageSrc(item.name)}
-									alt=""
-									width="72"
-									height="72"
-								/>
-								<div className="rolling-box-item-copy">
-									<h3>{item.name}</h3>
-									<p>
-										{item.vegan ? "Vegan" : "Classic"} ·{" "}
-										{formatEuro(getFlavorPrice(item.name))} each
-									</p>
-								</div>
-								<div className="rolling-box-quantity">
-									<button
-										type="button"
-										onClick={() => removeItem(item.name, item.vegan)}
-										aria-label={`Remove one ${item.vegan ? "vegan " : ""}${item.name}`}
-									>
-										−
-									</button>
-									<span>{item.quantity}</span>
-									<button
-										type="button"
-										onClick={() => addItem(item.name, item.vegan)}
-										aria-label={`Add one ${item.vegan ? "vegan " : ""}${item.name}`}
-									>
-										+
-									</button>
-								</div>
-							</li>
-						))}
-					</ul>
-					<div className="rolling-box-total">
-						<span>Your total</span>
-						<QuotePrice quote={quote} tone="brown" totalClassName="text-2xl" />
-					</div>
-					<p className="rolling-box-note">
-						{quote.saved > 0
-							? `Your box saves you ${formatEuro(quote.saved)}. `
-							: "Mix your favourite flavours. "}
-						Delivery or pickup confirmed on WhatsApp.
-					</p>
-					<a
-						className="rolling-primary rolling-checkout"
-						href={buildWhatsAppOrderUrl(items)}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Order on WhatsApp <span aria-hidden="true">↗</span>
-					</a>
-				</>
-			) : (
-				<div className="rolling-box-empty">
-					<p>Good things come in cookie boxes.</p>
-					<p>Choose a flavour to start yours.</p>
-					<button
-						type="button"
-						className="rolling-primary"
-						onClick={() => dialogRef.current.close()}
-					>
-						Keep exploring
-					</button>
-				</div>
-			)}
-		</dialog>
-	);
-}
-
 export default function RollingHome() {
 	const rootRef = useRef(null);
 	const activeRef = useRef(0);
 	const navigateRef = useRef(null);
-	const dialogRef = useRef(null);
 	const [active, setActive] = useState(0);
 	const [firstPhotoReady, setFirstPhotoReady] = useState(false);
-	const [vegan, setVegan] = useState(false);
-	const [notice, setNotice] = useState("");
-	const { addItem, removeItem, getQuantity, itemCount } = useCart();
+	const { itemCount } = useCart();
 	const cookie = cookies[active];
-	const quantity = getQuantity(cookie.name, vegan);
 
 	useEffect(() => {
 		const htmlOverflow = document.documentElement.style.overflow;
@@ -353,7 +248,6 @@ export default function RollingHome() {
 		}
 
 		function go(requested, direction) {
-			if (dialogRef.current?.open) return;
 			endWheel();
 			const stop = direction
 				? (destination ?? Math.round(readScroll())) + direction
@@ -386,12 +280,7 @@ export default function RollingHome() {
 		// Some mice end a native gesture after every notch. Leave snapping off
 		// throughout a burst, then settle the scroll surface once on release.
 		const wheel = (event) => {
-			if (
-				event.ctrlKey ||
-				dialogRef.current?.open ||
-				(!event.deltaX && !event.deltaY)
-			)
-				return;
+			if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
 			clearTimeout(wheelTimer);
 			scope.classList.add("rolling-free-scroll");
 			if (destination !== null && ticking && !reduced.matches) {
@@ -416,10 +305,7 @@ export default function RollingHome() {
 			}, 145);
 		};
 		const keys = (event) => {
-			if (
-				dialogRef.current?.open ||
-				event.target.closest("input, textarea, select, [contenteditable]")
-			)
+			if (event.target.closest("input, textarea, select, [contenteditable]"))
 				return;
 			const step = ["ArrowRight", "ArrowDown", "PageDown"].includes(event.key)
 				? 1
@@ -451,189 +337,97 @@ export default function RollingHome() {
 		};
 	}, [firstPhotoReady]);
 
-	const add = () => {
-		addItem(cookie.name, vegan);
-		setNotice(
-			`${cookie.name}, ${vegan ? "vegan" : "classic"}, added to your box.`,
-		);
-	};
 	return (
-		<>
-			<main id="main-content" className="rolling-home" ref={rootRef}>
-				<div className="rolling-viewport">
-					<div className="rolling-frame">
-						<header className="rolling-header">
-							<Logo compact />
-							<nav aria-label="Main navigation">
-								<Link to="/cookies">Explore cookies</Link>
-								<Link className="rolling-story-link" to="/about">
-									Our story
-								</Link>
-								<button
-									type="button"
-									onClick={() => dialogRef.current.showModal()}
-									aria-haspopup="dialog"
+		<main id="main-content" className="rolling-home" ref={rootRef}>
+			<div className="rolling-viewport">
+				<div className="rolling-frame">
+					<header className="rolling-header">
+						<Logo compact />
+						<nav aria-label="Main navigation">
+							<Link to="/cookies">Explore cookies</Link>
+							<Link className="rolling-story-link" to="/about">
+								Our story
+							</Link>
+							<Link to="/order">
+								Your box <span className="rolling-box-count">{itemCount}</span>
+							</Link>
+						</nav>
+					</header>
+					<div className="rolling-stage">
+						<HeroOrderBox />
+						<div className="rolling-presenter">
+							<StandingChef />
+							<div className="flavour-bubble">
+								<svg
+									className="bubble-outline"
+									viewBox="0 0 300 124"
+									preserveAspectRatio="none"
+									aria-hidden="true"
 								>
-									Your box{" "}
-									<span className="rolling-box-count">{itemCount}</span>
-								</button>
-							</nav>
-						</header>
-						<div className="rolling-stage">
-							<div className="rolling-presenter">
-								<StandingChef />
-								<div className="flavour-bubble">
-									<svg
-										className="bubble-outline"
-										viewBox="0 0 300 124"
-										preserveAspectRatio="none"
-										aria-hidden="true"
-									>
-										<path d="M203 104Q208 114 205 121Q216 112 221 100C267 94 296 75 296 54C296 25 232 3 151 3C69 3 4 25 4 55C4 86 70 107 150 107Q178 107 203 104Z" />
-									</svg>
-									<h1 aria-label={cookie.name}>
-										<span>{titles[cookie.image][0]}</span>{" "}
-										<em>{titles[cookie.image][1]}</em>
-									</h1>
-								</div>
-							</div>
-							<div className="rolling-ground" aria-hidden="true" />
-							<div className="rolling-cookie-track" aria-hidden="true">
-								{cookies.map((item) => (
-									<div className="rolling-cookie" key={item.name}>
-										<span className="rolling-cookie-shadow" />
-										<CookiePhoto
-											cookie={item}
-											onReady={
-												item === cookies[0] ? setFirstPhotoReady : undefined
-											}
-										/>
-									</div>
-								))}
+									<path d="M203 104Q208 114 205 121Q216 112 221 100C267 94 296 75 296 54C296 25 232 3 151 3C69 3 4 25 4 55C4 86 70 107 150 107Q178 107 203 104Z" />
+								</svg>
+								<h1 aria-label={cookie.name}>
+									<span>{titles[cookie.image][0]}</span>{" "}
+									<em>{titles[cookie.image][1]}</em>
+								</h1>
 							</div>
 						</div>
-						<footer className="rolling-controls">
-							<div className="rolling-details">
-								<div className="rolling-descriptions">
-									{cookies.map((item) => (
-										<p
-											className="rolling-description"
-											key={item.image}
-											aria-hidden={item !== cookie}
-										>
-											{item.description}
-										</p>
-									))}
+						<div className="rolling-ground" aria-hidden="true" />
+						<div className="rolling-cookie-track" aria-hidden="true">
+							{cookies.map((item) => (
+								<div className="rolling-cookie" key={item.name}>
+									<span className="rolling-cookie-shadow" />
+									<CookiePhoto
+										cookie={item}
+										onReady={
+											item === cookies[0] ? setFirstPhotoReady : undefined
+										}
+									/>
 								</div>
-								<fieldset className="rolling-variants">
-									<legend className="sr-only">
-										Choose a version of {cookie.name}
-									</legend>
-									<label>
-										<input
-											type="radio"
-											name="cookie-version"
-											checked={!vegan}
-											onChange={() => setVegan(false)}
-										/>
-										Classic
-									</label>
-									<label>
-										<input
-											type="radio"
-											name="cookie-version"
-											checked={vegan}
-											onChange={() => setVegan(true)}
-										/>
-										Vegan
-									</label>
-								</fieldset>
-							</div>
-							<nav className="rolling-flavours" aria-label="Choose a cookie">
-								{cookies.map((item, i) => (
-									<button
-										type="button"
-										key={item.name}
-										className="rolling-thumb"
-										onPointerEnter={(event) => {
-											if (event.pointerType !== "mouse") return;
-											const button = event.currentTarget;
-											const bounds = button.getBoundingClientRect();
-											button.style.setProperty(
-												"--roll-sign",
-												event.clientX > bounds.left + bounds.width / 2
-													? "-1"
-													: "1",
-											);
-										}}
-										onClick={() => navigateRef.current?.(i)}
-										aria-label={`Show ${item.name}`}
-										aria-current={i === active ? "true" : undefined}
-										title={item.name}
-									>
-										<img
-											src={`/img/rolling/thumb-${item.image}.webp`}
-											alt=""
-											width="36"
-											height="36"
-											draggable={false}
-										/>
-									</button>
-								))}
-							</nav>
-							<div className="rolling-buy">
-								<div className="rolling-price">
-									<strong>{formatEuro(getFlavorPrice(cookie.name))}</strong>
-									<span>per cookie</span>
-								</div>
-								{quantity ? (
-									<div className="rolling-quantity">
-										<button
-											type="button"
-											onClick={() => removeItem(cookie.name, vegan)}
-											aria-label={`Remove ${vegan ? "vegan " : ""}${cookie.name}`}
-										>
-											−
-										</button>
-										<span role="status">
-											{quantity}
-											<small>in your box</small>
-										</span>
-										<button
-											type="button"
-											onClick={add}
-											aria-label={`Add ${vegan ? "vegan " : ""}${cookie.name}`}
-										>
-											+
-										</button>
-									</div>
-								) : (
-									<button
-										type="button"
-										className="rolling-primary rolling-add"
-										onClick={add}
-									>
-										Add to box <span aria-hidden="true">+</span>
-									</button>
-								)}
-							</div>
-						</footer>
+							))}
+						</div>
 					</div>
-					<div className="rolling-caption">
-						<span>GOOD COOKIES. MADE WITH LOVE.</span>
-						<Link to="/old">Previous homepage</Link>
-					</div>
+					<footer className="rolling-controls">
+						<nav className="rolling-flavours" aria-label="Choose a cookie">
+							{cookies.map((item, i) => (
+								<button
+									type="button"
+									key={item.name}
+									className="rolling-thumb"
+									onPointerEnter={(event) => {
+										if (event.pointerType !== "mouse") return;
+										const button = event.currentTarget;
+										const bounds = button.getBoundingClientRect();
+										button.style.setProperty(
+											"--roll-sign",
+											event.clientX > bounds.left + bounds.width / 2
+												? "-1"
+												: "1",
+										);
+									}}
+									onClick={() => navigateRef.current?.(i)}
+									aria-label={`Show ${item.name}`}
+									aria-current={i === active ? "true" : undefined}
+									title={item.name}
+								>
+									<img
+										src={`/img/rolling/thumb-${item.image}.webp`}
+										alt=""
+										width="36"
+										height="36"
+										draggable={false}
+									/>
+								</button>
+							))}
+						</nav>
+					</footer>
 				</div>
-				<div className="rolling-stops" aria-hidden="true">
-					{scrollStops.map((id) => (
-						<div className="rolling-stop" key={id} />
-					))}
-				</div>
-			</main>
-			<BoxDialog dialogRef={dialogRef} />
-			<p className="sr-only" role="status">
-				{notice}
-			</p>
-		</>
+			</div>
+			<div className="rolling-stops" aria-hidden="true">
+				{scrollStops.map((id) => (
+					<div className="rolling-stop" key={id} />
+				))}
+			</div>
+		</main>
 	);
 }

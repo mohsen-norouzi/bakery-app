@@ -11,12 +11,14 @@ import Cookies from "./pages/Cookies";
 import Feedback from "./pages/Feedback";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Order from "./pages/Order";
 import Privacy from "./pages/Privacy";
 import RollingHome from "./pages/RollingHome";
 import Terms from "./pages/Terms";
 
 function SiteLayout() {
-	const isRollingHome = useLocation().pathname === "/";
+	const { pathname } = useLocation();
+	const isRollingHome = pathname === "/";
 	return (
 		<div className="bg-cream font-sans">
 			{!isRollingHome && <Header />}
@@ -24,6 +26,7 @@ function SiteLayout() {
 				<Routes>
 					<Route path="/" element={<RollingHome />} />
 					<Route path="/old" element={<Home />} />
+					<Route path="/order" element={<Order />} />
 					<Route path="/cookies" element={<Cookies />} />
 					<Route path="/about" element={<About />} />
 					<Route path="/feedback" element={<Feedback />} />
@@ -33,7 +36,7 @@ function SiteLayout() {
 					<Route path="*" element={<NotFound />} />
 				</Routes>
 			</PageEnter>
-			{!isRollingHome && <FloatingOrderButton />}
+			{!isRollingHome && pathname !== "/order" && <FloatingOrderButton />}
 		</div>
 	);
 }
