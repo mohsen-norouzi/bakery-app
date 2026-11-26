@@ -10,7 +10,7 @@ import { useCart } from "../context/CartContext";
 import { getCookieImageSrc } from "../lib/cookieImages";
 import { COOKIES } from "../lib/cookies";
 import { groupItems } from "../lib/orderBoxes";
-import { formatEuro } from "../lib/pricing";
+import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
 import { useBoxPacking } from "../lib/useBoxPacking";
 import "./Order.css";
 
@@ -18,26 +18,21 @@ const cookies = COOKIES.filter((product) => product.kind !== "brownie");
 const brownie = COOKIES.find((product) => product.kind === "brownie");
 const describe = (name, vegan) => `${vegan ? "vegan " : ""}${name}`;
 
-function Quantity({ name, quantity, add, remove, full = false }) {
+function Quantity({ name, quantity, add, remove }) {
 	return (
 		<div className="order-stepper">
 			<button type="button" aria-label={`Remove one ${name}`} onClick={remove}>
 				<MinusIcon />
 			</button>
 			<span>{quantity}</span>
-			<button
-				type="button"
-				aria-label={`Add one ${name}`}
-				disabled={full}
-				onClick={add}
-			>
+			<button type="button" aria-label={`Add one ${name}`} onClick={add}>
 				<PlusIcon />
 			</button>
 		</div>
 	);
 }
 
-function FlavourCard({ product, slots, full, onAdd, onRemove }) {
+function FlavourCard({ product, slots, onAdd, onRemove }) {
 	const [vegan, setVegan] = useState(false);
 	const photo = useRef(null);
 	const { name, description, price } = product;
@@ -80,13 +75,12 @@ function FlavourCard({ product, slots, full, onAdd, onRemove }) {
 						quantity={quantity}
 						add={add}
 						remove={() => onRemove(name, vegan)}
-						full={full}
 					/>
 				) : (
 					<button
 						className="order-add"
 						type="button"
-						disabled={full || product.available === false}
+						disabled={product.available === false}
 						onClick={add}
 						aria-label={`Add ${label}`}
 					>
@@ -142,7 +136,6 @@ function BoxPanel({ slotRefs, onAdd, onRemove }) {
 									quantity={quantity}
 									add={() => onAdd(name, vegan)}
 									remove={() => onRemove(name, vegan)}
-									full={full}
 								/>
 							</li>
 						))}
@@ -172,7 +165,7 @@ function BoxPanel({ slotRefs, onAdd, onRemove }) {
 					<span>Order total</span>
 					<strong>{formatEuro(quote.total)}</strong>
 				</div>
-				{itemCount ? (
+				{itemCount > 0 && checkoutUrl ? (
 					<a
 						className="order-checkout"
 						href={checkoutUrl}
@@ -183,7 +176,9 @@ function BoxPanel({ slotRefs, onAdd, onRemove }) {
 					</a>
 				) : (
 					<button className="order-checkout" type="button" disabled>
-						Choose a flavour to start
+						{itemCount
+							? `Add ${MIN_ORDER_TREATS - itemCount} more to order`
+							: `Choose at least ${MIN_ORDER_TREATS} treats`}
 					</button>
 				)}
 				<button
@@ -222,7 +217,6 @@ export default function Order() {
 							key={product.image}
 							product={product}
 							slots={box.slots}
-							full={box.slots.length === box.size}
 							onAdd={add}
 							onRemove={remove}
 						/>
@@ -233,7 +227,7 @@ export default function Order() {
 						<h2>
 							Something <em>extra.</em>
 						</h2>
-						<p>Brownies are ordered separately from your cookie box.</p>
+						<p>Brownies count toward your four-treat minimum.</p>
 						<div className="order-products">
 							<FlavourCard
 								product={brownie}

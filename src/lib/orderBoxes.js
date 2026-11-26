@@ -16,6 +16,14 @@ export function groupItems(units) {
 	return lines;
 }
 
+// Packing keeps brownies and cookie boxes separately. The ticket follows the
+// order customers chose the treats, including orders that span several packs.
+export function getOrderItems(order) {
+	const units = [...order.boxes.flatMap((box) => box.slots), ...order.extras];
+	units.sort((a, b) => (a.sequence ?? -1) - (b.sequence ?? -1));
+	return groupItems(units);
+}
+
 function editBox(order, index, box) {
 	return {
 		...order,
@@ -41,23 +49,25 @@ export function updateOrder(order, action) {
 				return order;
 			return editBox(order, active, { ...box, size: action.size });
 		case "add": {
-			const unit = { name: action.name, vegan: action.vegan };
+			const sequence = order.nextSequence ?? 0;
+			const unit = { name: action.name, vegan: action.vegan, sequence };
+			const next = { ...order, nextSequence: sequence + 1 };
 			if (!isCookieItem(unit.name))
-				return { ...order, extras: [...order.extras, unit] };
+				return { ...next, extras: [...order.extras, unit] };
 			let index = active;
 			if (box.slots.length >= box.size) {
 				if (action.onlyActive) return order;
 				index = boxes.findIndex((entry) => entry.slots.length < entry.size);
 				if (index === -1)
 					return {
-						...order,
+						...next,
 						boxes: [...boxes, { ...newBox(), slots: [unit] }],
 						active: boxes.length,
 					};
 			}
 			const target = boxes[index];
 			return {
-				...editBox(order, index, { ...target, slots: [...target.slots, unit] }),
+				...editBox(next, index, { ...target, slots: [...target.slots, unit] }),
 				active: index,
 			};
 		}

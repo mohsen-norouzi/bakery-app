@@ -1,6 +1,7 @@
 import { ALL_PRODUCTS } from "./cookies.js";
 
 export const UNIT_PRICE = 3.8;
+export const MIN_ORDER_TREATS = 4;
 
 export const PRICE_PACKS = [
 	{ quantity: 1, discount: 0 },

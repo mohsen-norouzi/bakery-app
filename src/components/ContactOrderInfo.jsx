@@ -1,4 +1,5 @@
 import { useCart } from "../context/CartContext";
+import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import { HeartIcon, WhatsappIcon } from "./icons";
 
 function ContactOrderInfo() {
@@ -27,7 +28,7 @@ function ContactOrderInfo() {
 							<WhatsappIcon className="h-8 w-8 text-brown" />
 						</div>
 						<a
-							href={checkoutUrl}
+							href={checkoutUrl ?? buildWhatsAppOrderUrl()}
 							target="_blank"
 							rel="noopener noreferrer"
 							className="text-sm font-medium tracking-wider text-brown"

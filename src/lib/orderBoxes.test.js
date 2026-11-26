@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupItems, newOrder, updateOrder } from "./orderBoxes.js";
+import {
+	getOrderItems,
+	groupItems,
+	newOrder,
+	updateOrder,
+} from "./orderBoxes.js";
 import { formatEuro, getQuote } from "./pricing.js";
 import { buildWhatsAppOrderUrl } from "./whatsapp.js";
 
@@ -67,4 +72,28 @@ test("adding from the catalogue can start another box and removing never duplica
 	order = updateOrder(order, { type: "new" });
 	assert.equal(order.active, 1);
 	assert.equal(order.boxes.length, 2);
+});
+
+test("the treat ticket keeps first-picked order across pack boundaries and counts repeats and brownies", () => {
+	const brownie = { ...add, name: "Fudgy Brownie", onlyActive: false };
+	let order = updateOrder(newOrder(), add);
+	order = updateOrder(order, brownie);
+	for (let i = 0; i < 12; i++)
+		order = updateOrder(order, { ...add, onlyActive: false });
+	order = updateOrder(order, {
+		...add,
+		name: "Hazelnut + Chocolate",
+		onlyActive: false,
+	});
+	order = updateOrder(order, brownie);
+	assert.deepEqual(
+		getOrderItems(order).map(({ name, quantity }) => [name, quantity]),
+		[
+			[name, 13],
+			["Fudgy Brownie", 2],
+			["Hazelnut + Chocolate", 1],
+		],
+	);
+	order = updateOrder(order, { ...brownie, type: "remove" });
+	assert.equal(getQuote(getOrderItems(order)).count, 15);
 });

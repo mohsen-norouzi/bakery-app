@@ -15,12 +15,16 @@ import {
 	rollingAngle,
 	stopForFlavour,
 } from "../lib/rollingPhysics.js";
+import { useTreatFlight } from "../lib/useTreatFlight";
 import "./RollingHome.css";
 
 const discs = Object.fromEntries(
 	Object.entries(clips).map(([name, clip]) => [name, cookieDisc(clip)]),
 );
-const cookies = COOKIES.filter((cookie) => cookie.kind !== "brownie");
+const cookies = [
+	...COOKIES.filter((product) => product.kind !== "brownie"),
+	...COOKIES.filter((product) => product.kind === "brownie"),
+];
 // A copy on either side lets native scrolling cross the first and last flavours.
 const scrollStops = [-1, 0, 1].flatMap((lap) =>
 	cookies.map((cookie) => `${lap}-${cookie.image}`),
@@ -32,6 +36,7 @@ const titles = {
 	"chocolate-chip": ["Chocolate", "Chip"],
 	"triple-chocolate": ["Triple", "Chocolate"],
 	raisin: ["Raisin", "Cookie"],
+	brownie: ["Fudgy", "Brownie"],
 };
 
 function CookiePhoto({ cookie, onReady }) {
@@ -77,6 +82,7 @@ export default function RollingHome() {
 	const [active, setActive] = useState(0);
 	const [firstPhotoReady, setFirstPhotoReady] = useState(false);
 	const { itemCount } = useCart();
+	const { page, changePage, addTreat } = useTreatFlight(rootRef);
 	const cookie = cookies[active];
 
 	useEffect(() => {
@@ -139,11 +145,14 @@ export default function RollingHome() {
 				const show = Math.abs(travel) < visibleReach;
 				if (visible[i] !== show) {
 					opacity[i](Number(show));
+					groups[i].inert = !show;
+					groups[i].toggleAttribute("data-in-view", show);
 					visible[i] = show;
 				}
 				if (!show) continue;
 				x[i](travel);
-				rotation[i]((rollingAngle(travel, radius) * 180) / Math.PI);
+				if (cookies[i].kind !== "brownie")
+					rotation[i]((rollingAngle(travel, radius) * 180) / Math.PI);
 			}
 			stage.toggleAttribute("data-resting", resting || reduced.matches);
 		}
@@ -349,12 +358,22 @@ export default function RollingHome() {
 								Our story
 							</Link>
 							<Link to="/order">
-								Your box <span className="rolling-box-count">{itemCount}</span>
+								Your box{" "}
+								<span className="rolling-box-count">
+									<span key={itemCount} className="ticket-text-in">
+										{itemCount}
+									</span>
+								</span>
 							</Link>
 						</nav>
 					</header>
 					<div className="rolling-stage">
-						<HeroOrderBox />
+						<HeroOrderBox
+							featured={cookie}
+							page={page}
+							changePage={changePage}
+							addTreat={addTreat}
+						/>
 						<div className="rolling-presenter">
 							<StandingChef />
 							<div className="flavour-bubble">
@@ -366,34 +385,67 @@ export default function RollingHome() {
 								>
 									<path d="M203 104Q208 114 205 121Q216 112 221 100C267 94 296 75 296 54C296 25 232 3 151 3C69 3 4 25 4 55C4 86 70 107 150 107Q178 107 203 104Z" />
 								</svg>
-								<h1 aria-label={cookie.name}>
+								<h1 key={cookie.name} aria-label={cookie.name}>
 									<span>{titles[cookie.image][0]}</span>{" "}
 									<em>{titles[cookie.image][1]}</em>
 								</h1>
 							</div>
 						</div>
 						<div className="rolling-ground" aria-hidden="true" />
-						<div className="rolling-cookie-track" aria-hidden="true">
-							{cookies.map((item) => (
-								<div className="rolling-cookie" key={item.name}>
-									<span className="rolling-cookie-shadow" />
-									<CookiePhoto
-										cookie={item}
-										onReady={
-											item === cookies[0] ? setFirstPhotoReady : undefined
+						<div className="rolling-cookie-track">
+							{cookies.map((item, i) => (
+								<button
+									type="button"
+									className="rolling-cookie"
+									key={item.name}
+									data-product={item.image}
+									data-featured={item === cookie}
+									aria-label={
+										item === cookie
+											? `Add ${item.name} to your treat box`
+											: `Bring ${item.name} to the centre`
+									}
+									onClick={(event) => {
+										if (
+											item === cookie &&
+											event.currentTarget.closest(
+												".rolling-stage[data-resting]",
+											)
+										) {
+											addTreat(item);
+										} else {
+											navigateRef.current?.(i);
 										}
-									/>
-								</div>
+									}}
+								>
+									<span className="rolling-cookie-shadow" />
+									{item.kind === "brownie" ? (
+										<img
+											className="rolling-photo rolling-brownie-photo"
+											src="/img/rolling/brownie-cutout.webp"
+											alt=""
+											draggable="false"
+										/>
+									) : (
+										<CookiePhoto
+											cookie={item}
+											onReady={
+												item === cookies[0] ? setFirstPhotoReady : undefined
+											}
+										/>
+									)}
+								</button>
 							))}
 						</div>
 					</div>
 					<footer className="rolling-controls">
-						<nav className="rolling-flavours" aria-label="Choose a cookie">
+						<nav className="rolling-flavours" aria-label="Choose a treat">
 							{cookies.map((item, i) => (
 								<button
 									type="button"
 									key={item.name}
 									className="rolling-thumb"
+									data-product={item.image}
 									onPointerEnter={(event) => {
 										if (event.pointerType !== "mouse") return;
 										const button = event.currentTarget;

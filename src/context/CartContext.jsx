@@ -5,23 +5,22 @@ import {
 	useMemo,
 	useReducer,
 } from "react";
-import { groupItems, newOrder, updateOrder } from "../lib/orderBoxes";
-import { getQuote } from "../lib/pricing";
+import { getOrderItems, newOrder, updateOrder } from "../lib/orderBoxes";
+import { getQuote, MIN_ORDER_TREATS } from "../lib/pricing";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
 	const [order, dispatch] = useReducer(updateOrder, undefined, newOrder);
-	const items = useMemo(
-		() =>
-			groupItems([...order.boxes.flatMap((box) => box.slots), ...order.extras]),
-		[order.boxes, order.extras],
-	);
+	const items = useMemo(() => getOrderItems(order), [order]);
 	const quote = useMemo(() => getQuote(items), [items]);
 	const checkoutUrl = useMemo(
-		() => buildWhatsAppOrderUrl(items, order.boxes),
-		[items, order.boxes],
+		() =>
+			quote.count > 0 && quote.count < MIN_ORDER_TREATS
+				? null
+				: buildWhatsAppOrderUrl(items, order.boxes),
+		[items, order.boxes, quote.count],
 	);
 	const addItem = useCallback(
 		(name, vegan = false, onlyActive = false) =>

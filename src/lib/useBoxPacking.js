@@ -73,15 +73,14 @@ export function useBoxPacking() {
 	}, [box.slots, order.active]);
 
 	function add(name, vegan, source) {
-		if (isCookieItem(name) && box.slots.length >= box.size) return;
-		if (source && isCookieItem(name))
+		if (source && isCookieItem(name) && box.slots.length < box.size)
 			flight.current = {
 				name,
 				source: source.getBoundingClientRect(),
 				index: box.slots.length,
 				box: order.active,
 			};
-		addItem(name, vegan, true);
+		addItem(name, vegan);
 	}
 	const remove = (name, vegan) => removeItem(name, vegan, true);
 	return { box, slotRefs, add, remove };
