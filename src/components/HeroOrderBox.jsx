@@ -14,15 +14,15 @@ const displayNames = {
 };
 const products = new Map(COOKIES.map((product) => [product.name, product]));
 
-function RollingTicketText({ value, text = String(value), delay = 0 }) {
-	const [{ from, to }, setRoll] = useState(() => ({ from: null, to: { value, text } }));
+function RollingTicketText({ value, text = String(value), delay = 0, children = text }) {
+	const [{ from, to }, setRoll] = useState(() => ({ from: null, to: { value, text, content: children } }));
 	const outgoing = useRef(null);
 	const incoming = useRef(null);
 
 	// Finish the visible roll before picking up the latest value from a burst of clicks.
 	useLayoutEffect(() => {
-		if (!from && to.text !== text) setRoll({ from: to, to: { value, text } });
-	}, [from, to, value, text]);
+		if (!from && to.text !== text) setRoll({ from: to, to: { value, text, content: children } });
+	}, [from, to, value, text, children]);
 
 	useLayoutEffect(() => {
 		if (!from) return;
@@ -37,21 +37,30 @@ function RollingTicketText({ value, text = String(value), delay = 0 }) {
 			duration: 320,
 			delay,
 			easing: "cubic-bezier(.22,1,.36,1)",
-			fill: "backwards",
+			fill: "both",
 		};
-		const exit = outgoing.current.animate(
+		// A price layer holds the whole quote. Only the payable amount rolls.
+		const oldAmount = outgoing.current.querySelector("strong") ?? outgoing.current;
+		const newAmount = incoming.current.querySelector("strong") ?? incoming.current;
+		const exit = oldAmount.animate(
 			[
 				{ opacity: 1, transform: "translateY(0)" },
 				{ opacity: 0, transform: `translateY(${direction * -85}%)` },
 			],
 			options,
 		);
-		const enter = incoming.current.animate(
+		const enter = newAmount.animate(
 			[
 				{ opacity: 0, transform: `translateY(${direction * 85}%)` },
 				{ opacity: 1, transform: "translateY(0)" },
 			],
 			options,
+		);
+		const fadeOut = outgoing.current.querySelector("del")?.animate(
+			[{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }], options,
+		);
+		const fadeIn = incoming.current.querySelector("del")?.animate(
+			[{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], options,
 		);
 		enter.onfinish = finish;
 		preference.addEventListener("change", finish);
@@ -59,6 +68,8 @@ function RollingTicketText({ value, text = String(value), delay = 0 }) {
 			enter.onfinish = null;
 			exit.cancel();
 			enter.cancel();
+			fadeOut?.cancel();
+			fadeIn?.cancel();
 			preference.removeEventListener("change", finish);
 		};
 	}, [from, to, delay]);
@@ -66,9 +77,9 @@ function RollingTicketText({ value, text = String(value), delay = 0 }) {
 	return (
 		<span className="ticket-number">
 			<span className="sr-only">{text}</span>
-			<span ref={outgoing} className="ticket-number-out" aria-hidden="true">{from?.text}</span>
+			<span ref={outgoing} className="ticket-number-out" aria-hidden="true">{from?.content}</span>
 			<span ref={incoming} className="ticket-number-in" aria-hidden="true">
-				{to.text}
+				{to.content}
 			</span>
 		</span>
 	);
@@ -234,18 +245,15 @@ function MobileOrderBox(props) {
 }
 
 function TicketPrices({ quote }) {
+	const total = formatEuro(quote.total);
+	const original = quote.saved > 0 ? formatEuro(quote.was) : null;
+	const label = original ? `Before discount ${original}, after discount ${total}` : `Box total ${total}`;
 	return (
 		<span className="ticket-prices">
-			{quote.saved > 0 && (
-				<del>
-					<span className="sr-only">Before discount </span>
-					<RollingTicketText value={quote.was} text={formatEuro(quote.was)} delay={135} />
-				</del>
-			)}
-			<strong>
-				<span className="sr-only">{quote.saved > 0 ? "After discount " : "Box total "}</span>
-				<RollingTicketText value={quote.total} text={formatEuro(quote.total)} delay={180} />
-			</strong>
+			<RollingTicketText value={quote.total} text={label} delay={180}>
+				{original && <del>{original}</del>}
+				<strong>{total}</strong>
+			</RollingTicketText>
 		</span>
 	);
 }

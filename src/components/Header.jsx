@@ -175,7 +175,7 @@ function Header() {
 								{orderLabel.toUpperCase()}
 							</span>
 							{itemCount > 0 && (
-								<span className="hidden sm:inline-flex">
+								<span className="hidden h-4 items-center sm:inline-flex">
 									<QuotePrice quote={quote} />
 								</span>
 							)}
