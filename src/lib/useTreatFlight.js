@@ -1,14 +1,18 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useCart } from "../context/CartContext";
 
-export const ticketPlaces = [0, 1, 2, 3];
+export const TICKET_ROWS_PER_PAGE = 2;
 const reduceMotion = "(prefers-reduced-motion: reduce)";
 
 // Measure the artwork inside its box. The wide brownie sits at the bottom
 // of the stage but is centred in both the picker and the ticket.
-function artworkBounds(element, bottomAligned = false) {
+export function artworkBounds(
+	element,
+	bottomAligned = false,
+	fallbackRatio = 1,
+) {
 	const box = element.getBoundingClientRect();
-	const ratio = element.naturalWidth / element.naturalHeight || 1;
+	const ratio = element.naturalWidth / element.naturalHeight || fallbackRatio;
 	const width = Math.min(box.width, box.height * ratio);
 	const height = width / ratio;
 	return {
@@ -19,8 +23,22 @@ function artworkBounds(element, bottomAligned = false) {
 	};
 }
 
+// A row can still be sliding when a second treat is added. Aim at its
+// resting slot so the flight and the receipt finish at the same place.
+function landingBounds(destination, fallbackRatio) {
+	const end = artworkBounds(destination, false, fallbackRatio);
+	const row = destination.closest("li");
+	const list = row.parentElement;
+	const index = Array.prototype.indexOf.call(list.children, row);
+	const rect = row.getBoundingClientRect();
+	const restingTop =
+		list.getBoundingClientRect().top + list.clientTop + index * rect.height;
+	end.y += restingTop - rect.top;
+	return end;
+}
+
 function flyToSlot({ source, origin, newLine }, destination, running) {
-	const end = artworkBounds(destination);
+	const end = landingBounds(destination, origin.width / origin.height);
 	if (!origin.width || !end.width) return;
 	// Copy the already decoded photo, including the actual cutout on the hero
 	// canvas. No network or decode delay between the click and liftoff.
@@ -97,47 +115,58 @@ function flyToSlot({ source, origin, newLine }, destination, running) {
 		}
 	};
 	flight.oncancel = clear;
-	running.set(flight, destination);
+	running.set(flight, { destination, x: end.x, y: end.y });
 }
 
-export function useTreatFlight(rootRef) {
+function rollingSource(scope, product) {
+	const hero = scope.querySelector(
+		`.rolling-stage[data-resting] .rolling-cookie[data-product="${product.image}"][data-featured="true"]`,
+	);
+	const source =
+		hero?.querySelector(".rolling-photo") ??
+		scope.querySelector(`.rolling-thumb[data-product="${product.image}"] img`);
+	if (!source || (source instanceof HTMLImageElement && !source.naturalWidth))
+		return null;
+	const origin =
+		hero && product.kind !== "brownie"
+			? artworkBounds(hero)
+			: artworkBounds(source, Boolean(hero));
+	return { source, origin };
+}
+
+function cancelMovedFlights(flights) {
+	for (const [flight, { destination, x, y }] of flights) {
+		const target = destination.isConnected && landingBounds(destination);
+		if (!target || Math.abs(target.x - x) > 1 || Math.abs(target.y - y) > 1) {
+			flight.cancel();
+		}
+	}
+}
+
+export function useTreatFlight(rootRef, getSource = rollingSource) {
 	const { items, addItem } = useCart();
 	const [page, setPage] = useState(0);
 	const pending = useRef([]);
 	const running = useRef(new Map());
 
-	function addTreat(product, vegan = false) {
+	function addTreat(product, vegan = false, trigger) {
 		const index = items.findIndex(
 			(item) => item.name === product.name && item.vegan === vegan,
 		);
-		const scope = rootRef.current;
-		const hero = scope.querySelector(
-			`.rolling-stage[data-resting] .rolling-cookie[data-product="${product.image}"][data-featured="true"]`,
-		);
-		const source =
-			hero?.querySelector(".rolling-photo") ??
-			scope.querySelector(
-				`.rolling-thumb[data-product="${product.image}"] img`,
-			);
-		if (
-			source &&
-			(!(source instanceof HTMLImageElement) || source.naturalWidth) &&
-			!window.matchMedia(reduceMotion).matches
-		) {
-			const origin =
-				hero && product.kind !== "brownie"
-					? artworkBounds(hero)
-					: artworkBounds(source, Boolean(hero));
-			pending.current.push({
-				product,
-				vegan,
-				source,
-				origin,
-				newLine: index < 0,
-			});
+		if (!window.matchMedia(reduceMotion).matches) {
+			const artwork = getSource(rootRef.current, product, trigger);
+			if (artwork)
+				pending.current.push({
+					...artwork,
+					product,
+					vegan,
+					newLine: index < 0,
+				});
 		}
 		setPage(
-			Math.floor((index < 0 ? items.length : index) / ticketPlaces.length),
+			index < 0
+				? 0
+				: Math.floor((items.length - 1 - index) / TICKET_ROWS_PER_PAGE),
 		);
 		addItem(product.name, vegan);
 	}
@@ -149,20 +178,21 @@ export function useTreatFlight(rootRef) {
 			for (const flight of flights.keys()) flight.cancel();
 		}
 		window.addEventListener("resize", cancel);
+		const onScroll = () => cancelMovedFlights(flights);
+		window.addEventListener("scroll", onScroll, { passive: true });
 		preference.addEventListener("change", cancel);
 		return () => {
 			window.removeEventListener("resize", cancel);
+			window.removeEventListener("scroll", onScroll);
 			preference.removeEventListener("change", cancel);
 			cancel();
 		};
 	}, []);
 
-	// Only fly after React has committed the target slot, including a fifth
-	// flavour that opens a new page of the ticket.
+	// Only fly after React has committed the target slot, including a new
+	// recipe that opens a new page of the ticket.
 	useLayoutEffect(() => {
-		for (const [flight, slot] of running.current) {
-			if (!slot.isConnected) flight.cancel();
-		}
+		cancelMovedFlights(running.current);
 		for (const addition of pending.current.splice(0)) {
 			const destination = rootRef.current.querySelector(
 				`.treat-ticket-cell[data-product="${addition.product.image}"][data-vegan="${addition.vegan}"] .treat-ticket-well img`,

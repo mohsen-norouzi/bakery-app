@@ -19,8 +19,8 @@ export function CartProvider({ children }) {
 		() =>
 			quote.count > 0 && quote.count < MIN_ORDER_TREATS
 				? null
-				: buildWhatsAppOrderUrl(items, order.boxes),
-		[items, order.boxes, quote.count],
+				: buildWhatsAppOrderUrl(items),
+		[items, quote.count],
 	);
 	const addItem = useCallback(
 		(name, vegan = false, onlyActive = false) =>

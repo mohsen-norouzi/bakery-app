@@ -1,15 +1,9 @@
 import { useRef, useState } from "react";
-import { BoxSizePicker, BoxSwitch, BoxTray } from "../components/BoxControls";
-import {
-	ArrowRightIcon,
-	GiftIcon,
-	MinusIcon,
-	PlusIcon,
-} from "../components/icons";
+import HeroOrderBox from "../components/HeroOrderBox";
+import { ArrowRightIcon, MinusIcon, PlusIcon } from "../components/icons";
 import { useCart } from "../context/CartContext";
 import { getCookieImageSrc } from "../lib/cookieImages";
 import { COOKIES } from "../lib/cookies";
-import { groupItems } from "../lib/orderBoxes";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
 import { useBoxPacking } from "../lib/useBoxPacking";
 import "./Order.css";
@@ -32,21 +26,23 @@ function Quantity({ name, quantity, add, remove }) {
 	);
 }
 
-function FlavourCard({ product, slots, onAdd, onRemove }) {
+function FlavourCard({ product, onAdd, onSelect }) {
 	const [vegan, setVegan] = useState(false);
-	const photo = useRef(null);
+	const { getQuantity, removeItem } = useCart();
 	const { name, description, price } = product;
-	const quantity = slots.filter(
-		(item) => item.name === name && item.vegan === vegan,
-	).length;
+	const quantity = getQuantity(name, vegan);
 	const label = describe(name, vegan);
-	const add = () => onAdd(name, vegan, photo.current);
+	const add = (event) => onAdd(product, vegan, event.currentTarget);
 	return (
 		<article className="order-card">
 			<img
 				className="order-product-photo"
-				ref={photo}
-				src={getCookieImageSrc(name)}
+				data-order-photo={product.image}
+				src={
+					product.kind === "brownie"
+						? "/img/rolling/brownie-cutout.webp"
+						: getCookieImageSrc(name)
+				}
 				alt={name}
 				width="480"
 				height="480"
@@ -61,7 +57,11 @@ function FlavourCard({ product, slots, onAdd, onRemove }) {
 					<select
 						aria-label={`Version of ${name}`}
 						value={vegan ? "vegan" : "classic"}
-						onChange={(event) => setVegan(event.target.value === "vegan")}
+						onChange={(event) => {
+							const next = event.target.value === "vegan";
+							setVegan(next);
+							onSelect(product, next);
+						}}
 					>
 						<option value="classic">Classic</option>
 						<option value="vegan">Vegan</option>
@@ -74,7 +74,7 @@ function FlavourCard({ product, slots, onAdd, onRemove }) {
 						name={label}
 						quantity={quantity}
 						add={add}
-						remove={() => onRemove(name, vegan)}
+						remove={() => removeItem(name, vegan)}
 					/>
 				) : (
 					<button
@@ -92,118 +92,54 @@ function FlavourCard({ product, slots, onAdd, onRemove }) {
 	);
 }
 
-function BoxPanel({ slotRefs, onAdd, onRemove }) {
-	const { order, dispatch, itemCount, quote, checkoutUrl } = useCart();
-	const box = order.boxes[order.active];
-	const count = box.slots.length;
-	const full = count === box.size;
-	const selected = groupItems(box.slots);
-	const extras = groupItems(order.extras);
-	const canAddBox = order.boxes.every((entry) => entry.slots.length > 0);
+function BoxPanel({ flight, selection }) {
+	const { itemCount, checkoutUrl } = useCart();
 	return (
-		<aside className="order-panel" aria-labelledby="your-box-heading">
-			<div className="order-panel-top">
-				<div className="order-panel-title">
-					<h2 id="your-box-heading">Your cookie box</h2>
-					<GiftIcon />
-				</div>
-				{order.boxes.length > 1 && <BoxSwitch />}
-				<BoxSizePicker />
-			</div>
-			<div className="order-panel-scroll">
-				<div className="order-tray-label">
-					<span>{full ? "Box filled" : "Fill your box"}</span>
-					<span aria-live="polite">
-						{count} of {box.size}
-					</span>
-				</div>
-				<BoxTray box={box} slotRefs={slotRefs} />
-				{count === 0 && (
-					<p className="order-empty">
-						Choose a flavour to fill your first space.
-					</p>
-				)}
-				{selected.length > 0 && (
-					<ul className="order-lines">
-						{selected.map(({ name, vegan, quantity }) => (
-							<li key={describe(name, vegan)}>
-								<span>
-									{name}
-									{vegan && <small> · Vegan</small>}
-								</span>
-								<Quantity
-									name={describe(name, vegan)}
-									quantity={quantity}
-									add={() => onAdd(name, vegan)}
-									remove={() => onRemove(name, vegan)}
-								/>
-							</li>
-						))}
-					</ul>
-				)}
-				{extras.length > 0 && (
-					<div className="order-extras">
-						<span>Alongside your box</span>
-						<ul className="order-lines">
-							{extras.map(({ name, quantity }) => (
-								<li key={name}>
-									<span>{name}</span>
-									<Quantity
-										name={name}
-										quantity={quantity}
-										add={() => onAdd(name, false)}
-										remove={() => onRemove(name, false)}
-									/>
-								</li>
-							))}
-						</ul>
-					</div>
-				)}
-			</div>
-			<div className="order-panel-bottom">
-				<div className="order-total">
-					<span>Order total</span>
-					<strong>{formatEuro(quote.total)}</strong>
-				</div>
-				{itemCount > 0 && checkoutUrl ? (
-					<a
-						className="order-checkout"
-						href={checkoutUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Order on WhatsApp <ArrowRightIcon />
-					</a>
-				) : (
-					<button className="order-checkout" type="button" disabled>
-						{itemCount
-							? `Add ${MIN_ORDER_TREATS - itemCount} more to order`
-							: `Choose at least ${MIN_ORDER_TREATS} treats`}
-					</button>
-				)}
-				<button
-					className="order-another"
-					type="button"
-					disabled={!canAddBox && order.boxes[order.active].slots.length === 0}
-					onClick={() => dispatch({ type: "new" })}
+		<div className="order-panel">
+			<HeroOrderBox
+				featured={selection.product}
+				featuredVegan={selection.vegan}
+				page={flight.page}
+				changePage={flight.changePage}
+				addTreat={flight.addTreat}
+			/>
+			{itemCount > 0 && checkoutUrl ? (
+				<a
+					className="order-checkout"
+					href={checkoutUrl}
+					target="_blank"
+					rel="noopener noreferrer"
 				>
-					<PlusIcon />
-					{canAddBox || order.boxes.length === 1
-						? "Add another box"
-						: "Fill empty box"}
+					Order on WhatsApp <ArrowRightIcon />
+				</a>
+			) : (
+				<button className="order-checkout" type="button" disabled>
+					{itemCount
+						? `Add ${MIN_ORDER_TREATS - itemCount} more to order`
+						: `Choose at least ${MIN_ORDER_TREATS} treats`}
 				</button>
-			</div>
-		</aside>
+			)}
+		</div>
 	);
 }
 
 export default function Order() {
-	const { order } = useCart();
-	const { box, slotRefs, add, remove } = useBoxPacking();
-
+	const rootRef = useRef(null);
+	const flight = useBoxPacking(rootRef);
+	const [selection, setSelection] = useState({
+		product: cookies[0],
+		vegan: false,
+	});
+	function select(product, vegan) {
+		setSelection({ product, vegan });
+	}
+	function add(product, vegan, trigger) {
+		select(product, vegan);
+		flight.addTreat(product, vegan, trigger);
+	}
 	return (
-		<main id="main-content" className="order-page">
-			<BoxPanel slotRefs={slotRefs} onAdd={add} onRemove={remove} />
+		<main id="main-content" className="order-page" ref={rootRef}>
+			<BoxPanel flight={flight} selection={selection} />
 			<section className="order-menu" aria-labelledby="flavours-heading">
 				<div className="order-menu-intro">
 					<h1 id="flavours-heading">
@@ -216,9 +152,8 @@ export default function Order() {
 						<FlavourCard
 							key={product.image}
 							product={product}
-							slots={box.slots}
+							onSelect={select}
 							onAdd={add}
-							onRemove={remove}
 						/>
 					))}
 				</div>
@@ -229,12 +164,7 @@ export default function Order() {
 						</h2>
 						<p>Brownies count toward your four-treat minimum.</p>
 						<div className="order-products">
-							<FlavourCard
-								product={brownie}
-								slots={order.extras}
-								onAdd={add}
-								onRemove={remove}
-							/>
+							<FlavourCard product={brownie} onSelect={select} onAdd={add} />
 						</div>
 					</section>
 				)}
