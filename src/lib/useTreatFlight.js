@@ -92,8 +92,9 @@ function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, runn
 	});
 
 	document.body.append(copy);
-	const firstCell = fillsEmptyBox ? destination.closest("[data-product]") : null;
-	if (firstCell) firstCell.dataset.firstArrival = "flying";
+	const cell = destination.closest("[data-product]");
+	const fillsPlaceholder = fillsEmptyBox || (newLine && cell.matches(".strip-treat"));
+	if (fillsPlaceholder) cell.dataset.firstArrival = "flying";
 	const hide =
 		newLine &&
 		destination.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -108,7 +109,7 @@ function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, runn
 	const clear = () => {
 		running.delete(flight);
 		if (hide) hide.cancel();
-		if (firstCell) firstCell.dataset.firstArrival = "landed";
+		if (fillsPlaceholder) cell.dataset.firstArrival = "landed";
 		copy.remove();
 	};
 	flight.onfinish = () => {
@@ -160,9 +161,9 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 
 	function addTreat(product, vegan = false, trigger) {
 		const compact = rootRef.current?.querySelector(".strip-items");
-		const existing = items.some(
-			(item) => item.name === product.name && (compact || item.vegan === vegan),
-		);
+		const matchesSlot = (name, recipe) => name === product.name && (compact || recipe === vegan);
+		const existing = items.some((item) => matchesSlot(item.name, item.vegan))
+			|| pending.current.some((addition) => matchesSlot(addition.product.name, addition.vegan));
 		const artwork = window.matchMedia(reduceMotion).matches
 			? null
 			: getSource(rootRef.current, product, trigger);

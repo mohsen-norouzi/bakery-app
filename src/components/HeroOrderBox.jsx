@@ -39,37 +39,30 @@ function RollingTicketText({ value, text = String(value), delay = 0, children = 
 			easing: "cubic-bezier(.22,1,.36,1)",
 			fill: "both",
 		};
-		// A price layer holds the whole quote. Only the payable amount rolls.
+		const rollOut = [
+			{ opacity: 1, transform: "translateY(0)" },
+			{ opacity: 0, transform: `translateY(${direction * -85}%)` },
+		];
+		const rollIn = [
+			{ opacity: 0, transform: `translateY(${direction * 85}%)` },
+			{ opacity: 1, transform: "translateY(0)" },
+		];
 		const oldAmount = outgoing.current.querySelector("strong") ?? outgoing.current;
 		const newAmount = incoming.current.querySelector("strong") ?? incoming.current;
-		const exit = oldAmount.animate(
-			[
-				{ opacity: 1, transform: "translateY(0)" },
-				{ opacity: 0, transform: `translateY(${direction * -85}%)` },
-			],
-			options,
-		);
-		const enter = newAmount.animate(
-			[
-				{ opacity: 0, transform: `translateY(${direction * 85}%)` },
-				{ opacity: 1, transform: "translateY(0)" },
-			],
-			options,
-		);
-		const fadeOut = outgoing.current.querySelector("del")?.animate(
-			[{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }], options,
-		);
-		const fadeIn = incoming.current.querySelector("del")?.animate(
-			[{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], options,
-		);
-		enter.onfinish = finish;
+		const exit = oldAmount.animate(rollOut, options);
+		const enter = newAmount.animate(rollIn, options);
+		const originalPriceTiming = { ...options, delay: delay + 60 };
+		const originalExit = outgoing.current.querySelector("del")?.animate(rollOut, originalPriceTiming);
+		const originalEnter = incoming.current.querySelector("del")?.animate(rollIn, originalPriceTiming);
+		const last = originalEnter ?? originalExit ?? enter;
+		last.onfinish = finish;
 		preference.addEventListener("change", finish);
 		return () => {
-			enter.onfinish = null;
+			last.onfinish = null;
 			exit.cancel();
 			enter.cancel();
-			fadeOut?.cancel();
-			fadeIn?.cancel();
+			originalExit?.cancel();
+			originalEnter?.cancel();
 			preference.removeEventListener("change", finish);
 		};
 	}, [from, to, delay]);

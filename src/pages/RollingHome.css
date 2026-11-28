@@ -1155,6 +1155,8 @@
 		scrollbar-width: none;
 		overscroll-behavior: contain;
 	}
+	/* Inline price changes must not move a slot under a flying cookie. */
+	.mobile-order-strip:not([data-hanging]) .strip-items { grid-auto-columns: calc(var(--strip-photo) + 6px); }
 	.strip-items li { display: grid; justify-items: center; }
 	.strip-treat {
 		position: relative;
@@ -1165,6 +1167,10 @@
 		padding: 1px 5px 2px 1px;
 	}
 	.strip-treat .treat-ticket-well { width: var(--strip-photo); }
+	.strip-treat[data-first-arrival="flying"] .strip-quantity { opacity: 0; }
+	@media (prefers-reduced-motion: no-preference) {
+		.strip-treat[data-first-arrival="landed"] .strip-quantity { transition: opacity 200ms ease-out; }
+	}
 	.strip-vacancy .treat-ticket-well {
 		border: 1px dashed #cbb69c;
 		border-radius: 50%;
