@@ -366,7 +366,7 @@
 	transform: translate(-50%, 4px);
 	transition: opacity 120ms ease-out, transform 180ms ease-out, visibility 0s 120ms;
 }
-.rolling-recipe[data-kind="brownie"] {
+.rolling-recipe[data-shape="slab"] {
 	/* The 1050 × 718 brownie sits at the foot of its square rolling stage. */
 	--photo-height: calc(var(--cookie-size) * 718 / 1050);
 }
@@ -535,6 +535,8 @@
 	.rolling-flavours {
 		--thumb-width: clamp(46px, 3.4vw, 64px);
 		--thumb-step: calc(var(--thumb-width) + clamp(9px, 0.85vw, 16px));
+		--picker-center: calc(50% + var(--picker-bias) * var(--thumb-step));
+		translate: calc(-1 * var(--picker-bias) * var(--thumb-step)) 0;
 		position: relative;
 		height: min(clamp(54px, 6.5svh, 70px), calc(var(--breadboard-height) * .58));
 		width: calc(var(--picker-count) * var(--thumb-step) + 2px);
@@ -547,7 +549,7 @@
 	.rolling-flavours::after {
 		content: "";
 		position: absolute;
-		left: 50%;
+		left: var(--picker-center);
 		transform: translateX(-50%);
 		pointer-events: none;
 	}
@@ -569,12 +571,12 @@
 	.rolling-flavours .rolling-thumb {
 		position: absolute;
 		top: 0;
-		left: calc(50% - var(--thumb-width) / 2);
+		left: calc(var(--picker-center) - var(--thumb-width) / 2);
 		width: var(--thumb-width);
 		height: 100%;
 		transform: translateX(calc(var(--picker-offset) * var(--thumb-step)));
 		/* The outgoing thumbnail fades at the seam before it wraps around. */
-		opacity: clamp(0, calc(var(--picker-count) - 2 * abs(var(--picker-offset))), 1);
+		opacity: clamp(0, calc(var(--picker-count) - 2 * abs(var(--picker-offset) + var(--picker-bias))), 1);
 	}
 	.rolling-flavours .rolling-thumb img {
 		width: clamp(36px, 4.5svh, 48px);

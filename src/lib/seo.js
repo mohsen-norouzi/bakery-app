@@ -1,5 +1,5 @@
 import { getCookieImageSrc } from "./cookieImages";
-import { ALL_PRODUCTS } from "./cookies";
+import { ACTIVE_COLLECTION, COOKIES } from "./cookies";
 import { getFlavorPrice } from "./pricing";
 
 export const SITE_URL = "https://www.bavobakes.com";
@@ -18,7 +18,7 @@ export const SITE = {
 	country: "ES",
 };
 
-const COOKIE_PRODUCTS = ALL_PRODUCTS.map((cookie) => ({
+const COOKIE_PRODUCTS = COOKIES.map((cookie) => ({
 	name: cookie.name,
 	description: cookie.description,
 	price: getFlavorPrice(cookie.name),
@@ -43,8 +43,9 @@ const PAGES = {
 	},
 	"/cookies": {
 		title: "Cookies | Bavo Bakes",
-		description:
-			"Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
+		description: ACTIVE_COLLECTION === "christmas"
+			? "Explore six Christmas cookies, all available classic or vegan. Baked fresh to order in Barcelona, with delivery and pickup available."
+			: "Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
 	},
 	"/about": {
 		title: "About Us | Bavo Bakes",

@@ -1,4 +1,4 @@
-import { ALL_PRODUCTS } from "./cookies.js";
+import { ALL_PRODUCTS, COOKIES } from "./cookies.js";
 
 export const UNIT_PRICE = 3.8;
 export const MIN_ORDER_TREATS = 4;
@@ -41,6 +41,13 @@ export function getFlavorPrice(name) {
 	if (product?.price != null) return product.price;
 	return UNIT_PRICE;
 }
+
+export const cookiePriceNotes = COOKIES
+	.filter((cookie) => cookie.kind !== "brownie" && cookie.price !== UNIT_PRICE)
+	.map((cookie) => `${cookie.name} is ${formatEuro(cookie.price)} each.`)
+	.join(" ");
+
+export const brownieOnMenu = COOKIES.find((product) => product.kind === "brownie");
 
 export function isCookieItem(name) {
 	const product = ALL_PRODUCTS.find((cookie) => cookie.name === name);

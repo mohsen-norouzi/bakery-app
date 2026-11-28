@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { COOKIES } from "../lib/cookies";
-import { getFlavorPrice } from "../lib/pricing";
+import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
+import { brownieOnMenu, getFlavorPrice } from "../lib/pricing";
 import { Sparkle } from "./BakeryDecor";
 import CookieCard from "./CookieCard";
 import CookiePrices from "./CookiePrices";
@@ -36,7 +36,7 @@ function CookiesCatalog() {
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div>
 							<p className="season-eyebrow">
-								<Sparkle /> THE EVERYDAY FAVOURITES
+								<Sparkle /> {ACTIVE_COLLECTION === "christmas" ? "THE CHRISTMAS COLLECTION" : "THE EVERYDAY FAVOURITES"}
 							</p>
 							<h2 className="mt-4 font-display text-4xl leading-tight text-brown">
 								Handmade cookies,
@@ -97,8 +97,7 @@ function CookiesCatalog() {
 
 				<div className="mt-10 border-t border-brown/15 pt-6 text-xs font-medium tracking-widest text-brown/50">
 					{COOKIES.filter((item) => item.kind !== "brownie").length} COOKIES
-					{" · "}
-					{COOKIES.filter((item) => item.kind === "brownie").length} BROWNIE
+					{brownieOnMenu && " · 1 BROWNIE"}
 				</div>
 
 				<RevealStagger

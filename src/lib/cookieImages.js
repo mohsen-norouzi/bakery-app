@@ -3,7 +3,7 @@ import { ALL_PRODUCTS } from "./cookies";
 const COOKIE_IMAGES = Object.fromEntries(
 	ALL_PRODUCTS.filter((cookie) => cookie.image).map((cookie) => [
 		cookie.name,
-		cookie.image,
+		cookie.cutout ?? cookie.image,
 	]),
 );
 
@@ -19,4 +19,13 @@ export function getCookieImageSrc(name) {
 
 	const file = filename.includes(".") ? filename : `${filename}.webp`;
 	return `/img/cookies/${file}`;
+}
+
+export function getCookieThumbnail(cookie) {
+	return cookie.thumbnail ?? `/img/rolling/thumb-${cookie.image}.webp`;
+}
+
+export function getRollingPhoto(cookie) {
+	if (cookie.cutout) return cookie.cutout;
+	return cookie.shape === "slab" ? "/img/rolling/brownie-cutout.webp" : `/img/rolling/disc-${cookie.image}.webp`;
 }

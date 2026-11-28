@@ -1,4 +1,5 @@
-import { formatEuro, getFlavorPrice, UNIT_PRICE } from "../lib/pricing";
+import { ACTIVE_COLLECTION } from "../lib/cookies";
+import { brownieOnMenu, cookiePriceNotes, formatEuro, UNIT_PRICE } from "../lib/pricing";
 import FaqItem from "./FaqItem";
 import { HeartIcon } from "./icons";
 import Reveal from "./Reveal";
@@ -7,7 +8,12 @@ import RevealStagger from "./RevealStagger";
 const FAQS = [
 	{
 		question: "How does pricing work?",
-		answer: `Every cookie is 100g, with prices starting at ${formatEuro(UNIT_PRICE)} each. Mix any flavors — box savings apply automatically from 2 cookies. Hazelnut + Chocolate and Raisin Cookie are ${formatEuro(getFlavorPrice("Hazelnut + Chocolate"))} each, and Cardamom & Pistachio is ${formatEuro(getFlavorPrice("Cardamom & Pistachio"))} each. Brownies are ${formatEuro(getFlavorPrice("Fudgy Brownie"))} each and are priced separately from cookie boxes. We'll confirm the total when you order.`,
+		answer: [
+			`Every cookie is 100g, with prices starting at ${formatEuro(UNIT_PRICE)} each. Mix any flavors — box savings apply automatically from 2 cookies.`,
+			cookiePriceNotes,
+			brownieOnMenu && `Brownies are ${formatEuro(brownieOnMenu.price)} each and are priced separately from cookie boxes.`,
+			"We'll confirm the total when you order.",
+		].filter(Boolean).join(" "),
 	},
 	{
 		question: "How do I place an order?",
@@ -27,8 +33,9 @@ const FAQS = [
 	},
 	{
 		question: "How long do cookies stay fresh?",
-		answer:
-			"Enjoy them within 5 days at room temperature, or freeze them for up to 2 months.",
+		answer: ACTIVE_COLLECTION === "christmas"
+			? "Ask us about storage when you order, especially for Red Velvet and Brownie Cookie, which are filled with cheesecake cream."
+			: "Enjoy them within 5 days at room temperature, or freeze them for up to 2 months.",
 	},
 	{
 		question: "Do you offer local delivery?",

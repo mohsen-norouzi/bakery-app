@@ -92,7 +92,7 @@ export function useBakerConversation(treat, hasBrowsed) {
 			next = firstPick;
 			readingTime = 3000;
 		} else if (message.id !== treat.image) {
-			next = { id: treat.image, flavour: true, lines: greetings[treat.image] };
+			next = { id: treat.image, flavour: true, lines: treat.bakerLine ?? greetings[treat.image] };
 			readingTime =
 				message.flavour || outdatedOrderLine || outdatedBrowseHint ? 0 : 5200;
 		}

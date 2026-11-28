@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import HeroOrderBox from "../components/HeroOrderBox";
 import { ArrowRightIcon, MinusIcon, PlusIcon } from "../components/icons";
 import { useCart } from "../context/CartContext";
-import { getCookieImageSrc } from "../lib/cookieImages";
+import { getCookieImageSrc, getRollingPhoto } from "../lib/cookieImages";
 import { COOKIES } from "../lib/cookies";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
 import { useBoxPacking } from "../lib/useBoxPacking";
@@ -39,8 +39,8 @@ function FlavourCard({ product, onAdd, onSelect }) {
 				className="order-product-photo"
 				data-order-photo={product.image}
 				src={
-					product.kind === "brownie"
-						? "/img/rolling/brownie-cutout.webp"
+					product.shape === "slab"
+						? getRollingPhoto(product)
 						: getCookieImageSrc(name)
 				}
 				alt={name}

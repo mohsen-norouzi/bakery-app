@@ -1,8 +1,11 @@
+// Switch to "everyday" to restore the regular menu and its original photos.
+export const ACTIVE_COLLECTION = "christmas";
+
 /**
  * Every cookie is also baked in a vegan version at the same price. Anything
  * that can't be is marked `vegan: false`.
  */
-export const COOKIES = [
+const everydayCookies = [
 	{
 		name: "Sea Salt Chocolate Chip",
 		description: "Classic chocolate chip, finished with sea salt.",
@@ -32,6 +35,7 @@ export const COOKIES = [
 		badge: "New",
 		image: "brownie",
 		kind: "brownie",
+		shape: "slab",
 		price: 3.5,
 		vegan: false,
 	},
@@ -55,7 +59,45 @@ export const COOKIES = [
 	},
 ];
 
-export const ALL_PRODUCTS = COOKIES;
+const everyday = Object.fromEntries(everydayCookies.map((cookie) => [cookie.image, cookie]));
+const christmasCookies = [
+	everyday["sea-salt-chocolate-chip"],
+	{
+		name: "Red Velvet",
+		image: "red-velvet",
+		description: "A red velvet cookie filled with cheesecake cream, finished with an icing snowflake.",
+		bakerLine: ["See the snowflake?", "There’s cheesecake cream inside."],
+		price: 4,
+	},
+	{
+		name: "Ginger Cookie",
+		image: "ginger",
+		description: "A ginger cookie with a drizzle of icing and a little holly decoration.",
+		bakerLine: ["Ginger and icing.", "I’d put the kettle on for this one."],
+		price: 3.8,
+	},
+	everyday["triple-chocolate"],
+	everyday.raisin,
+	{
+		name: "Brownie Cookie",
+		image: "brownie-cookie",
+		price: 4,
+		description: "A fudgy brownie cookie filled with cheesecake cream and topped with a little Christmas tree.",
+		bakerLine: ["A little tree on top,", "cheesecake cream inside."],
+	},
+].map((cookie) => ({
+	...cookie,
+	cutout: `/img/christmas/${cookie.image}.webp`,
+	thumbnail: `/img/christmas/thumb-${cookie.image}.webp`,
+}));
+
+export const COOKIES = ACTIVE_COLLECTION === "christmas" ? christmasCookies : everydayCookies;
+// Keep historical order items resolvable. Only COOKIES is offered for sale.
+const archivedCookies = ACTIVE_COLLECTION === "christmas" ? everydayCookies : christmasCookies;
+export const ALL_PRODUCTS = [
+	...COOKIES,
+	...archivedCookies.filter((cookie) => !COOKIES.some((active) => active.name === cookie.name)),
+];
 
 /** Whether this product can be ordered vegan. */
 export function hasVeganOption(name) {

@@ -1,5 +1,6 @@
 import { useCart } from "../context/CartContext";
 import { COOKIES } from "../lib/cookies";
+import { getCookieThumbnail } from "../lib/cookieImages";
 import { BOX_SIZES } from "../lib/orderBoxes";
 import { formatEuro, getPackPrice } from "../lib/pricing";
 
@@ -10,7 +11,7 @@ const pocketNumbers = Array.from(
 const thumbnails = Object.fromEntries(
 	COOKIES.filter((item) => item.kind !== "brownie").map((cookie) => [
 		cookie.name,
-		`/img/rolling/thumb-${cookie.image}.webp`,
+		getCookieThumbnail(cookie),
 	]),
 );
 const describe = (name, vegan) => `${vegan ? "vegan " : ""}${name}`;

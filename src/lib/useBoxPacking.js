@@ -6,7 +6,7 @@ function orderFlightSource(scope, product, trigger) {
 	if (!photo?.naturalWidth) return null;
 	let source = photo;
 	let origin = artworkBounds(photo);
-	const clip = clips[product.image];
+	const clip = !product.cutout && clips[product.image];
 	if (clip) {
 		// Lift only the cookie from its catalogue photo, leaving the background
 		// and scattered ingredients on the card.

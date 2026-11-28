@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart } from "../context/CartContext";
-import { COOKIES } from "../lib/cookies";
+import { ALL_PRODUCTS } from "../lib/cookies";
+import { getCookieThumbnail } from "../lib/cookieImages";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
 
 const displayNames = {
@@ -11,8 +12,11 @@ const displayNames = {
 	"triple-chocolate": "Triple choc",
 	raisin: "Raisin",
 	brownie: "Brownie",
+	"brownie-cookie": "Brownie cookie",
+	"red-velvet": "Red velvet",
+	ginger: "Ginger",
 };
-const products = new Map(COOKIES.map((product) => [product.name, product]));
+const products = new Map(ALL_PRODUCTS.map((product) => [product.name, product]));
 
 function RollingTicketText({ value, text = String(value), delay = 0, children = text }) {
 	const [{ from, to }, setRoll] = useState(() => ({ from: null, to: { value, text, content: children } }));
@@ -198,7 +202,7 @@ function MobileOrderBox(props) {
 							<li key={product.image}>
 								<button type="button" className="strip-treat" data-product={product.image}
 									aria-label={`Review ${name}, quantity ${quantity}`} onClick={() => setExpanded(true)}>
-									<span className="treat-ticket-well"><img src={`/img/rolling/thumb-${product.image}.webp`} alt="" /></span>
+									<span className="treat-ticket-well"><img src={getCookieThumbnail(product)} alt="" /></span>
 									<span className="strip-quantity" aria-hidden="true"><RollingTicketText value={quantity} /></span>
 								</button>
 							</li>
@@ -325,7 +329,7 @@ export default function HeroOrderBox({
 							>
 								<span className="treat-ticket-well">
 									<img
-										src={`/img/rolling/thumb-${product.image}.webp`}
+										src={getCookieThumbnail(product)}
 										alt=""
 									/>
 								</span>

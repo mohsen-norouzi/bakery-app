@@ -139,7 +139,7 @@ function rollingSource(scope, product) {
 	if (!source || (source instanceof HTMLImageElement && !source.naturalWidth))
 		return null;
 	const origin =
-		hero && product.kind !== "brownie"
+		hero && product.shape !== "slab"
 			? artworkBounds(hero)
 			: artworkBounds(source, Boolean(hero));
 	return { source, origin };

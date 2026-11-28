@@ -5,6 +5,7 @@ import { HomeOrderBox } from "../components/HeroOrderBox";
 import Logo from "../components/Logo";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { COOKIES } from "../lib/cookies";
+import { getCookieThumbnail, getRollingPhoto } from "../lib/cookieImages";
 import {
 	advanceCookieRoll,
 	rollingAngle,
@@ -14,14 +15,17 @@ import { useTreatFlight } from "../lib/useTreatFlight";
 import "./RollingHome.css";
 
 // The opening strip reads left to right, with Sea Salt in the centre.
-const leftOfSeaSalt = ["brownie", "triple-chocolate", "raisin"];
+const leftOfSeaSalt = ["brownie", "brownie-cookie", "triple-chocolate", "raisin"];
 const cookies = [
-	...leftOfSeaSalt.map((image) => COOKIES.find((product) => product.image === image)),
+	...leftOfSeaSalt.map((image) => COOKIES.find((product) => product.image === image)).filter(Boolean),
 	...COOKIES.filter((product) => !leftOfSeaSalt.includes(product.image)),
 ];
 const openingIndex = cookies.findIndex((product) => product.image === "sea-salt-chocolate-chip");
 const openingStop = cookies.length + openingIndex;
 const wrapOffset = gsap.utils.wrap(-cookies.length / 2, cookies.length / 2);
+// An even shelf has one extra treat on the left of the centred selection.
+const pickerBias = cookies.length % 2 === 0 ? 0.5 : 0;
+const wrapPickerOffset = gsap.utils.wrap(-cookies.length / 2 - pickerBias, cookies.length / 2 - pickerBias);
 // A copy on either side lets native scrolling cross the first and last flavours.
 const scrollStops = [-1, 0, 1].flatMap((lap) =>
 	cookies.map((cookie) => `${lap}-${cookie.image}`),
@@ -38,6 +42,9 @@ const titles = {
 	"triple-chocolate": ["Triple", "Chocolate"],
 	raisin: ["Raisin", "Cookie"],
 	brownie: ["Fudgy", "Brownie"],
+	"brownie-cookie": ["Brownie", "Cookie"],
+	"red-velvet": ["Red", "Velvet"],
+	ginger: ["Ginger", "Cookie"],
 };
 
 export default function RollingHome() {
@@ -121,7 +128,7 @@ export default function RollingHome() {
 			}
 			for (let i = 0; i < groups.length; i++) {
 				const offset = wrapOffset(i - value);
-				thumbs[i].style.setProperty("--picker-offset", offset);
+				thumbs[i].style.setProperty("--picker-offset", wrapPickerOffset(i - value));
 				const reach = offset < 0 ? leftReach : rightReach;
 				const travel = offset * (reach - peek);
 				const show = Math.abs(travel) < reach;
@@ -133,7 +140,7 @@ export default function RollingHome() {
 				}
 				if (!show) continue;
 				x[i](travel);
-				if (cookies[i].kind !== "brownie")
+				if (cookies[i].shape !== "slab")
 					rotation[i]((rollingAngle(travel, radius) * 180) / Math.PI);
 			}
 			stage.toggleAttribute("data-resting", !opening && (resting || reduced.matches));
@@ -399,7 +406,7 @@ export default function RollingHome() {
 							featuredVegan={vegan}
 							addTreat={addTreat}
 						/>
-						<div className="rolling-recipe" data-kind={cookie.kind}>
+						<div className="rolling-recipe" data-shape={cookie.shape}>
 							<h1 key={cookie.image}>
 								{titles[cookie.image][0]} <em>{titles[cookie.image][1]}</em>
 							</h1>
@@ -463,10 +470,8 @@ export default function RollingHome() {
 								>
 									<span className="rolling-cookie-shadow" />
 									<img
-										className={item.kind === "brownie" ? "rolling-photo rolling-brownie-photo" : "rolling-photo"}
-										src={item.kind === "brownie"
-											? "/img/rolling/brownie-cutout.webp"
-											: `/img/rolling/disc-${item.image}.webp`}
+										className={item.shape === "slab" ? "rolling-photo rolling-brownie-photo" : "rolling-photo"}
+										src={getRollingPhoto(item)}
 										alt=""
 										decoding="async"
 										fetchPriority={isOpeningNeighbour(i) ? "high" : "low"}
@@ -488,7 +493,7 @@ export default function RollingHome() {
 						<nav
 							className="rolling-flavours"
 							aria-label="Choose a treat"
-							style={{ "--picker-count": cookies.length }}
+							style={{ "--picker-count": cookies.length, "--picker-bias": pickerBias }}
 						>
 							{cookies.map((item, i) => (
 								<button
@@ -496,13 +501,13 @@ export default function RollingHome() {
 									key={item.name}
 									className="rolling-thumb"
 									data-product={item.image}
-									style={{ "--picker-offset": wrapOffset(i - openingIndex) }}
+									style={{ "--picker-offset": wrapPickerOffset(i - openingIndex) }}
 									onClick={() => navigateRef.current?.(i)}
 									aria-label={`Show ${item.name}`}
 									aria-current={i === active ? "true" : undefined}
 								>
 									<img
-										src={`/img/rolling/thumb-${item.image}.webp`}
+										src={getCookieThumbnail(item)}
 										alt=""
 										width="36"
 										height="36"

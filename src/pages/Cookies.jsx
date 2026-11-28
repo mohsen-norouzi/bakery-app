@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import QuotePrice from "../components/QuotePrice";
 import Reveal from "../components/Reveal";
 import { useCart } from "../context/CartContext";
+import { ACTIVE_COLLECTION } from "../lib/cookies";
 
 function Cookies() {
 	const { itemCount, quote } = useCart();
@@ -24,8 +25,8 @@ function Cookies() {
 						<em>Find your favourites.</em>
 					</h1>
 					<p>
-						Cookies and fudgy brownies, handmade in Barcelona and baked to
-						order. Find your favourite flavours and make a box of your own.
+						{ACTIVE_COLLECTION === "christmas" ? "Christmas cookies" : "Cookies and fudgy brownies"},
+						{" "}handmade in Barcelona and baked to order. Find your favourite flavours and make a box of your own.
 					</p>
 					<a className="season-text-link" href="#classics">
 						Browse our cookies ↓

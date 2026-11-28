@@ -1,8 +1,9 @@
 import { useCart } from "../context/CartContext";
 import {
+	brownieOnMenu,
+	cookiePriceNotes,
 	formatCartContents,
 	formatEuro,
-	getFlavorPrice,
 	PRICE_PACKS,
 	UNIT_PRICE,
 } from "../lib/pricing";
@@ -84,15 +85,13 @@ function CookiePrices() {
 
 					<div className="mt-6 space-y-3">
 						<div className="rounded-xl border border-dashed border-brown/25 px-4 py-3 text-sm text-brown/70">
-							Hazelnut + Chocolate and Raisin Cookie are{" "}
-							{formatEuro(getFlavorPrice("Hazelnut + Chocolate"))} each.
-							Cardamom &amp; Pistachio is{" "}
-							{formatEuro(getFlavorPrice("Cardamom & Pistachio"))} each.
+							{cookiePriceNotes}
 						</div>
-						<div className="rounded-xl border border-dashed border-brown/25 px-4 py-3 text-sm text-brown/70">
-							Fudgy Brownie is {formatEuro(getFlavorPrice("Fudgy Brownie"))}{" "}
-							each.
-						</div>
+						{brownieOnMenu && (
+							<div className="rounded-xl border border-dashed border-brown/25 px-4 py-3 text-sm text-brown/70">
+								{brownieOnMenu.name} is {formatEuro(brownieOnMenu.price)} each.
+							</div>
+						)}
 					</div>
 
 					{quote.count > 0 && (
