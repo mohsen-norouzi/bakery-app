@@ -1,8 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useCart } from "../context/CartContext";
 import { COOKIES } from "../lib/cookies";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
-import { TICKET_ROWS_PER_PAGE } from "../lib/useTreatFlight";
 
 const displayNames = {
 	"sea-salt-chocolate-chip": "Sea salt",
@@ -15,29 +14,32 @@ const displayNames = {
 };
 const products = new Map(COOKIES.map((product) => [product.name, product]));
 
-// Dimensions of the matching ticket artwork.
-const rowHeight = 72;
-const paperEndsHeight = 176;
-
 function TicketNumber({ value, text = String(value), delay = 0 }) {
-	const previous = useRef({ value, text });
+	const [{ from, to }, setRoll] = useState(() => ({ from: null, to: { value, text } }));
 	const outgoing = useRef(null);
 	const incoming = useRef(null);
+
+	// Finish the visible roll before picking up the latest value from a burst of clicks.
 	useLayoutEffect(() => {
-		const last = previous.current;
-		previous.current = { value, text };
+		if (!from && to.text !== text) setRoll({ from: to, to: { value, text } });
+	}, [from, to, value, text]);
+
+	useLayoutEffect(() => {
+		if (!from) return;
 		const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-		if (text === last.text || preference.matches) return;
-		const direction = value >= last.value ? 1 : -1;
-		const old = outgoing.current;
-		old.textContent = last.text;
+		const finish = () => setRoll({ from: null, to });
+		if (preference.matches) {
+			finish();
+			return;
+		}
+		const direction = to.value >= from.value ? 1 : -1;
 		const options = {
 			duration: 320,
 			delay,
 			easing: "cubic-bezier(.22,1,.36,1)",
 			fill: "backwards",
 		};
-		const exit = old.animate(
+		const exit = outgoing.current.animate(
 			[
 				{ opacity: 1, transform: "translateY(0)" },
 				{ opacity: 0, transform: `translateY(${direction * -85}%)` },
@@ -51,22 +53,22 @@ function TicketNumber({ value, text = String(value), delay = 0 }) {
 			],
 			options,
 		);
-		function settle() {
+		enter.onfinish = finish;
+		preference.addEventListener("change", finish);
+		return () => {
+			enter.onfinish = null;
 			exit.cancel();
 			enter.cancel();
-		}
-		preference.addEventListener("change", settle);
-		return () => {
-			settle();
-			preference.removeEventListener("change", settle);
+			preference.removeEventListener("change", finish);
 		};
-	}, [value, text, delay]);
+	}, [from, to, delay]);
 
 	return (
 		<span className="ticket-number">
-			<span ref={outgoing} className="ticket-number-out" aria-hidden="true" />
-			<span ref={incoming} className="ticket-number-in">
-				{text}
+			<span className="sr-only">{text}</span>
+			<span ref={outgoing} className="ticket-number-out" aria-hidden="true">{from?.text}</span>
+			<span ref={incoming} className="ticket-number-in" aria-hidden="true">
+				{to.text}
 			</span>
 		</span>
 	);
@@ -104,24 +106,12 @@ export default function HeroOrderBox({
 	showCheckout = false,
 	featured,
 	featuredVegan = false,
-	page,
-	changePage,
 	addTreat,
 }) {
 	const { items, itemCount, quote, removeItem, checkoutUrl } = useCart();
-	const pageCount = Math.max(1, Math.ceil(items.length / TICKET_ROWS_PER_PAGE));
-	const current = Math.min(page, pageCount - 1);
-	const end = items.length - current * TICKET_ROWS_PER_PAGE;
-	const visibleItems = items
-		.slice(Math.max(0, end - TICKET_ROWS_PER_PAGE), end)
-		.reverse();
-	const paperHeight = paperEndsHeight + (visibleItems.length + 1) * rowHeight;
+	const newestFirst = [...items].reverse();
 	return (
-		<aside
-			className="hero-order-box"
-			aria-label="Your treat box"
-			style={{ aspectRatio: `434 / ${paperHeight}` }}
-		>
+		<aside className="hero-order-box" aria-label="Your treat box">
 			<div className="treat-ticket-paper" aria-hidden="true" />
 			<div className="treat-ticket-heading">
 				<h2 id="your-box-heading">Your treat box</h2>
@@ -137,8 +127,29 @@ export default function HeroOrderBox({
 					/>
 				</span>
 			</div>
-			<ul className="treat-ticket-rows" aria-label="Treats in your box">
-				{visibleItems.map((item, index) => {
+			<ul
+				className="treat-ticket-rows"
+				aria-label="Treats in your box"
+				style={{ "--row-count": Math.max(1, items.length) }}
+			>
+				{items.length === 0 && (
+					<li style={{ "--row-index": 0 }}>
+						<div className="treat-ticket-cell treat-ticket-placeholder">
+							<button
+								type="button"
+								className="treat-ticket-well"
+								aria-label={`Add ${featured.name} (${featuredVegan ? "Vegan" : "Classic"}) to your box`}
+								onClick={(event) =>
+									addTreat(featured, featuredVegan, event.currentTarget)
+								}
+							>
+								+
+							</button>
+							<span className="ticket-placeholder-copy" aria-hidden="true" />
+						</div>
+					</li>
+				)}
+				{newestFirst.map((item, index) => {
 					const product = products.get(item.name);
 					const name = displayNames[product.image];
 					const recipe = item.vegan ? "Vegan" : "Classic";
@@ -190,47 +201,6 @@ export default function HeroOrderBox({
 						</li>
 					);
 				})}
-				<li key="open-slot" style={{ "--row-index": visibleItems.length }}>
-					<div className="treat-ticket-cell treat-ticket-placeholder">
-						<button
-							type="button"
-							className="treat-ticket-well"
-							aria-label={`Add ${featured.name} (${featuredVegan ? "Vegan" : "Classic"}) to your box`}
-							onClick={(event) =>
-								addTreat(featured, featuredVegan, event.currentTarget)
-							}
-						>
-							+
-						</button>
-						<span className="ticket-placeholder-line" aria-hidden="true" />
-						{pageCount > 1 && (
-							<nav
-								className="treat-ticket-pages"
-								aria-label="Flavours in your box"
-							>
-								<button
-									type="button"
-									disabled={current === 0}
-									onClick={() => changePage(current - 1)}
-									aria-label="Previous box flavours"
-								>
-									‹
-								</button>
-								<span>
-									{current + 1} / {pageCount}
-								</span>
-								<button
-									type="button"
-									disabled={current + 1 === pageCount}
-									onClick={() => changePage(current + 1)}
-									aria-label="More box flavours"
-								>
-									›
-								</button>
-							</nav>
-						)}
-					</div>
-				</li>
 			</ul>
 			<div className="treat-ticket-total">
 				{showCheckout ? (

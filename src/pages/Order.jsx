@@ -92,16 +92,14 @@ function FlavourCard({ product, onAdd, onSelect }) {
 	);
 }
 
-function BoxPanel({ flight, selection }) {
+function BoxPanel({ addTreat, selection }) {
 	const { itemCount, checkoutUrl } = useCart();
 	return (
 		<div className="order-panel">
 			<HeroOrderBox
 				featured={selection.product}
 				featuredVegan={selection.vegan}
-				page={flight.page}
-				changePage={flight.changePage}
-				addTreat={flight.addTreat}
+				addTreat={addTreat}
 			/>
 			{itemCount > 0 && checkoutUrl ? (
 				<a
@@ -125,21 +123,18 @@ function BoxPanel({ flight, selection }) {
 
 export default function Order() {
 	const rootRef = useRef(null);
-	const flight = useBoxPacking(rootRef);
-	const [selection, setSelection] = useState({
-		product: cookies[0],
-		vegan: false,
-	});
+	const { addTreat } = useBoxPacking(rootRef);
+	const [selection, setSelection] = useState({ product: cookies[0], vegan: false });
 	function select(product, vegan) {
 		setSelection({ product, vegan });
 	}
 	function add(product, vegan, trigger) {
 		select(product, vegan);
-		flight.addTreat(product, vegan, trigger);
+		addTreat(product, vegan, trigger);
 	}
 	return (
 		<main id="main-content" className="order-page" ref={rootRef}>
-			<BoxPanel flight={flight} selection={selection} />
+			<BoxPanel addTreat={addTreat} selection={selection} />
 			<section className="order-menu" aria-labelledby="flavours-heading">
 				<div className="order-menu-intro">
 					<h1 id="flavours-heading">
@@ -164,7 +159,7 @@ export default function Order() {
 						</h2>
 						<p>Brownies count toward your four-treat minimum.</p>
 						<div className="order-products">
-							<FlavourCard product={brownie} onSelect={select} onAdd={add} />
+						<FlavourCard product={brownie} onSelect={select} onAdd={add} />
 						</div>
 					</section>
 				)}

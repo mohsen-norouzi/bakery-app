@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useCart } from "../context/CartContext";
 
-export const TICKET_ROWS_PER_PAGE = 2;
 const reduceMotion = "(prefers-reduced-motion: reduce)";
 
 // Measure the artwork inside its box. The wide brownie sits at the bottom
@@ -23,21 +22,27 @@ export function artworkBounds(
 	};
 }
 
-// A row can still be sliding when a second treat is added. Aim at its
-// resting slot so the flight and the receipt finish at the same place.
+// Rows slide when another flavour is added. Use their final positions for
+// both scrolling the list and landing the flying treat.
+function rowOffset(row, height) {
+	return Array.prototype.indexOf.call(row.parentElement.children, row) * height;
+}
+
 function landingBounds(destination, fallbackRatio) {
 	const end = artworkBounds(destination, false, fallbackRatio);
 	const row = destination.closest("li");
 	const list = row.parentElement;
-	const index = Array.prototype.indexOf.call(list.children, row);
 	const rect = row.getBoundingClientRect();
 	const restingTop =
-		list.getBoundingClientRect().top + list.clientTop + index * rect.height;
+		list.getBoundingClientRect().top + list.clientTop + rowOffset(row, rect.height) - list.scrollTop;
 	end.y += restingTop - rect.top;
+	// A treat added during the ticket entrance lands after the ticket settles.
+	const transform = getComputedStyle(list.parentElement).transform;
+	if (transform !== "none") end.y -= new DOMMatrixReadOnly(transform).m42;
 	return end;
 }
 
-function flyToSlot({ source, origin, newLine }, destination, running) {
+function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, running) {
 	const end = landingBounds(destination, origin.width / origin.height);
 	if (!origin.width || !end.width) return;
 	// Copy the already decoded photo, including the actual cutout on the hero
@@ -85,6 +90,8 @@ function flyToSlot({ source, origin, newLine }, destination, running) {
 	});
 
 	document.body.append(copy);
+	const firstCell = fillsEmptyBox ? destination.closest(".treat-ticket-cell") : null;
+	if (firstCell) firstCell.dataset.firstArrival = "flying";
 	const hide =
 		newLine &&
 		destination.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -99,6 +106,7 @@ function flyToSlot({ source, origin, newLine }, destination, running) {
 	const clear = () => {
 		running.delete(flight);
 		if (hide) hide.cancel();
+		if (firstCell) firstCell.dataset.firstArrival = "landed";
 		copy.remove();
 	};
 	flight.onfinish = () => {
@@ -145,29 +153,18 @@ function cancelMovedFlights(flights) {
 
 export function useTreatFlight(rootRef, getSource = rollingSource) {
 	const { items, addItem } = useCart();
-	const [page, setPage] = useState(0);
 	const pending = useRef([]);
 	const running = useRef(new Map());
 
 	function addTreat(product, vegan = false, trigger) {
-		const index = items.findIndex(
+		const existing = items.some(
 			(item) => item.name === product.name && item.vegan === vegan,
 		);
-		if (!window.matchMedia(reduceMotion).matches) {
-			const artwork = getSource(rootRef.current, product, trigger);
-			if (artwork)
-				pending.current.push({
-					...artwork,
-					product,
-					vegan,
-					newLine: index < 0,
-				});
-		}
-		setPage(
-			index < 0
-				? 0
-				: Math.floor((items.length - 1 - index) / TICKET_ROWS_PER_PAGE),
-		);
+		const artwork = window.matchMedia(reduceMotion).matches
+			? null
+			: getSource(rootRef.current, product, trigger);
+		const fillsEmptyBox = items.length === 0 && pending.current.length === 0;
+		pending.current.push({ ...artwork, product, vegan, newLine: !existing, fillsEmptyBox });
 		addItem(product.name, vegan);
 	}
 
@@ -179,31 +176,35 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 		}
 		window.addEventListener("resize", cancel);
 		const onScroll = () => cancelMovedFlights(flights);
-		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 		preference.addEventListener("change", cancel);
 		return () => {
 			window.removeEventListener("resize", cancel);
-			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("scroll", onScroll, true);
 			preference.removeEventListener("change", cancel);
 			cancel();
 		};
 	}, []);
 
-	// Only fly after React has committed the target slot, including a new
-	// recipe that opens a new page of the ticket.
+	// Reveal the destination inside the receipt without scrolling the cookie carousel.
 	useLayoutEffect(() => {
 		cancelMovedFlights(running.current);
 		for (const addition of pending.current.splice(0)) {
 			const destination = rootRef.current.querySelector(
 				`.treat-ticket-cell[data-product="${addition.product.image}"][data-vegan="${addition.vegan}"] .treat-ticket-well img`,
 			);
-			if (destination) flyToSlot(addition, destination, running.current);
+			if (!destination) continue;
+			const row = destination.closest("li");
+			const list = row.parentElement;
+			const height = row.getBoundingClientRect().height;
+			const top = rowOffset(row, height);
+			const bottom = top + height;
+			if (top < list.scrollTop) list.scrollTop = top;
+			else if (bottom > list.scrollTop + list.clientHeight)
+				list.scrollTop = Math.min(top, bottom - list.clientHeight);
+			if (addition.source) flyToSlot(addition, destination, running.current);
 		}
 	});
 
-	function changePage(next) {
-		for (const flight of running.current.keys()) flight.cancel();
-		setPage(next);
-	}
-	return { page, changePage, addTreat };
+	return { addTreat };
 }

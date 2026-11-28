@@ -3,33 +3,33 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HeroOrderBox from "../components/HeroOrderBox";
 import Logo from "../components/Logo";
-import StandingChef from "../components/StandingChef";
-import { useCart } from "../context/CartContext";
-import { getCookieImageSrc } from "../lib/cookieImages";
+import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { COOKIES } from "../lib/cookies";
-import { drawCookieDisc } from "../lib/drawCookieDisc";
-import clips from "../lib/rollingCookieClips.json";
 import {
 	advanceCookieRoll,
-	cookieDisc,
 	rollingAngle,
 	stopForFlavour,
 } from "../lib/rollingPhysics.js";
 import { useTreatFlight } from "../lib/useTreatFlight";
 import "./RollingHome.css";
 
-const discs = Object.fromEntries(
-	Object.entries(clips).map(([name, clip]) => [name, cookieDisc(clip)]),
-);
+// The opening strip reads left to right, with Sea Salt in the centre.
+const leftOfSeaSalt = ["brownie", "triple-chocolate", "raisin"];
 const cookies = [
-	...COOKIES.filter((product) => product.kind !== "brownie"),
-	...COOKIES.filter((product) => product.kind === "brownie"),
+	...leftOfSeaSalt.map((image) => COOKIES.find((product) => product.image === image)),
+	...COOKIES.filter((product) => !leftOfSeaSalt.includes(product.image)),
 ];
+const openingIndex = cookies.findIndex((product) => product.image === "sea-salt-chocolate-chip");
+const openingStop = cookies.length + openingIndex;
 const wrapOffset = gsap.utils.wrap(-cookies.length / 2, cookies.length / 2);
 // A copy on either side lets native scrolling cross the first and last flavours.
 const scrollStops = [-1, 0, 1].flatMap((lap) =>
 	cookies.map((cookie) => `${lap}-${cookie.image}`),
 );
+function isOpeningNeighbour(index) {
+	return Math.abs(wrapOffset(index - openingIndex)) <= 1;
+}
+
 const titles = {
 	"sea-salt-chocolate-chip": ["Sea Salt", "Chocolate Chip"],
 	"cardamom-pistachio": ["Cardamom", "& Pistachio"],
@@ -40,61 +40,16 @@ const titles = {
 	brownie: ["Fudgy", "Brownie"],
 };
 
-const greetings = {
-	"sea-salt-chocolate-chip": ["See those flakes?", "That’s the sea salt."],
-	"cardamom-pistachio": ["Pistachio person?", "Come meet this one."],
-	"hazelnut-chocolate": ["Hear that crunch?", "Toasted hazelnuts."],
-	"chocolate-chip": ["Fancy a classic?", "This is my go-to."],
-	"triple-chocolate": ["Love chocolate?", "I went all in."],
-	raisin: ["A raisin fan?", "Me too."],
-	brownie: ["See that crackly top?", "Fudgy underneath."],
-};
-
-function CookiePhoto({ cookie, onReady }) {
-	const canvasRef = useRef(null);
-	useEffect(() => {
-		let disposed = false;
-		const image = new Image();
-		image.decoding = "async";
-		image.onload = () => {
-			if (disposed || !canvasRef.current) return;
-			drawCookieDisc(
-				canvasRef.current,
-				image,
-				clips[cookie.image],
-				discs[cookie.image],
-			);
-			onReady?.(true);
-		};
-		image.onerror = () => onReady?.(true);
-		image.src = getCookieImageSrc(cookie.name);
-		return () => {
-			disposed = true;
-			image.onload = null;
-			image.onerror = null;
-		};
-	}, [cookie, onReady]);
-	return (
-		<canvas
-			ref={canvasRef}
-			className="rolling-photo"
-			width="1280"
-			height="1280"
-			role="img"
-			aria-label={cookie.name}
-		/>
-	);
-}
-
 export default function RollingHome() {
 	const rootRef = useRef(null);
-	const activeRef = useRef(0);
+	const activeRef = useRef(openingIndex);
 	const navigateRef = useRef(null);
-	const [active, setActive] = useState(0);
+	const [active, setActive] = useState(openingIndex);
 	const [preferVegan, setPreferVegan] = useState(false);
-	const [firstPhotoReady, setFirstPhotoReady] = useState(false);
-	const { itemCount } = useCart();
-	const { page, changePage, addTreat } = useTreatFlight(rootRef);
+	const [settledTreat, setSettledTreat] = useState(null);
+	const [hasBrowsed, setHasBrowsed] = useState(false);
+	const { message, showAddHint } = useBakerConversation(settledTreat, hasBrowsed);
+	const { addTreat } = useTreatFlight(rootRef);
 	const cookie = cookies[active];
 	const vegan = cookie.vegan !== false && preferVegan;
 
@@ -111,17 +66,17 @@ export default function RollingHome() {
 	}, []);
 
 	useLayoutEffect(() => {
-		if (!firstPhotoReady) return;
 		const scope = rootRef.current;
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 		const motion = {
-			position: cookies.length - (reduced.matches ? 0 : 0.36),
+			position: openingStop,
 			velocity: 0,
 		};
 		const groups = gsap.utils.toArray(".rolling-cookie", scope);
 		const photos = gsap.utils.toArray(".rolling-photo", scope);
 		const thumbs = gsap.utils.toArray(".rolling-thumb", scope);
 		const stage = scope.querySelector(".rolling-stage");
+		const track = stage.querySelector(".rolling-cookie-track");
 		const firstStop = scope.querySelector(".rolling-stop");
 		const x = groups.map((el) => gsap.quickSetter(el, "x", "px"));
 		const opacity = groups.map((el) => gsap.quickSetter(el, "opacity"));
@@ -130,17 +85,21 @@ export default function RollingHome() {
 		);
 		const visible = [];
 		const wrapIndex = gsap.utils.wrap(0, cookies.length);
-		let target = cookies.length;
+		let target = openingStop;
 		let destination = null;
 		let scrolling = false;
 		let idleTimer;
 		let wheelTimer;
 		let stepHeight;
 		let ticking = false;
-		let resting = reduced.matches;
+		let resting = false;
+		let lastSettledTreat = null;
 		let distance;
 		let radius;
 		let visibleReach;
+		let opening = true;
+		let entranceTimer;
+		let disposed = false;
 
 		function draw() {
 			const value = reduced.matches
@@ -151,6 +110,7 @@ export default function RollingHome() {
 			if (activeRef.current !== selected) {
 				activeRef.current = selected;
 				setActive(selected);
+				setHasBrowsed(true);
 			}
 			for (let i = 0; i < groups.length; i++) {
 				const offset = wrapOffset(i - value);
@@ -168,7 +128,12 @@ export default function RollingHome() {
 				if (cookies[i].kind !== "brownie")
 					rotation[i]((rollingAngle(travel, radius) * 180) / Math.PI);
 			}
-			stage.toggleAttribute("data-resting", resting || reduced.matches);
+			stage.toggleAttribute("data-resting", !opening && (resting || reduced.matches));
+			const nextSettledTreat = !opening && resting ? cookies[index] : null;
+			if (nextSettledTreat !== lastSettledTreat) {
+				lastSettledTreat = nextSettledTreat;
+				setSettledTreat(nextSettledTreat);
+			}
 		}
 
 		function readScroll() {
@@ -183,6 +148,12 @@ export default function RollingHome() {
 			// Half a radius beyond either edge leaves a quarter of the cookie in view.
 			distance = halfWidth + radius / 2;
 			visibleReach = halfWidth + radius;
+			if (opening) {
+				// Even the right-hand neighbour starts completely beyond the left edge.
+				const startX = -(visibleReach + distance + 2);
+				track.style.setProperty("--arrival-x", `${startX}px`);
+				track.style.setProperty("--arrival-turn", `${rollingAngle(startX, Math.max(1, radius))}rad`);
+			}
 			if (oldStep !== stepHeight) {
 				scope.scrollTo({ top: target * stepHeight, behavior: "instant" });
 			}
@@ -224,6 +195,7 @@ export default function RollingHome() {
 
 		function followScroll() {
 			resting = false;
+			if (opening) return;
 			if (reduced.matches) {
 				tick(0, 0);
 			} else if (!ticking) {
@@ -287,7 +259,26 @@ export default function RollingHome() {
 			draw();
 		}
 
+		function finishEntrance() {
+			opening = false;
+			scope.dataset.entrance = "ready";
+			if (motion.position === target) tick(0, 0);
+			else followScroll();
+		}
+
+		function startEntrance() {
+			if (reduced.matches) finishEntrance();
+			else scope.dataset.entrance = "rolling";
+		}
+
+		function entranceEnded(event) {
+			if (event.target === track && event.animationName === "rolling-track-arrival") {
+				finishEntrance();
+			}
+		}
+
 		function motionPreferenceChanged() {
+			if (reduced.matches && scope.dataset.entrance === "rolling") finishEntrance();
 			endWheel();
 			scope.scrollTo({
 				top: Math.round(readScroll()) * stepHeight,
@@ -300,12 +291,20 @@ export default function RollingHome() {
 		const layoutObserver = new ResizeObserver(measure);
 		layoutObserver.observe(stage);
 		layoutObserver.observe(firstStop);
-		followScroll();
+		track.addEventListener("animationend", entranceEnded);
+		// Prepare the featured cookie and both peeking neighbours before revealing the track.
+		Promise.allSettled(photos.filter((_, i) => isOpeningNeighbour(i)).map((photo) => photo.decode()))
+			.then(() => {
+				if (disposed) return;
+				if (reduced.matches) finishEntrance();
+				else entranceTimer = setTimeout(startEntrance, 320);
+			});
 		navigateRef.current = go;
 
 		// Some mice end a native gesture after every notch. Leave snapping off
 		// throughout a burst, then settle the scroll surface once on release.
 		const wheel = (event) => {
+			if (event.target.closest(".treat-ticket-rows")) return;
 			if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
 			clearTimeout(wheelTimer);
 			scope.classList.add("rolling-free-scroll");
@@ -331,7 +330,7 @@ export default function RollingHome() {
 			}, 145);
 		};
 		const keys = (event) => {
-			if (event.target.closest("input, textarea, select, [contenteditable]"))
+			if (event.target.closest(".hero-order-box, input, textarea, select, [contenteditable]"))
 				return;
 			const step = ["ArrowRight", "ArrowDown", "PageDown"].includes(event.key)
 				? 1
@@ -349,6 +348,10 @@ export default function RollingHome() {
 		window.addEventListener("keydown", keys);
 		reduced.addEventListener("change", motionPreferenceChanged);
 		return () => {
+			disposed = true;
+			clearTimeout(entranceTimer);
+			track.removeEventListener("animationend", entranceEnded);
+			delete scope.dataset.entrance;
 			scope.removeEventListener("wheel", wheel);
 			scope.removeEventListener("scroll", onScroll);
 			scope.removeEventListener("scrollend", scrollEnded);
@@ -360,7 +363,7 @@ export default function RollingHome() {
 			stopTicker();
 			navigateRef.current = null;
 		};
-	}, [firstPhotoReady]);
+	}, []);
 
 	return (
 		<main id="main-content" className="rolling-home" ref={rootRef}>
@@ -370,17 +373,7 @@ export default function RollingHome() {
 						<Logo compact />
 						<nav aria-label="Main navigation">
 							<Link to="/cookies">Explore cookies</Link>
-							<Link className="rolling-story-link" to="/about">
-								Our story
-							</Link>
-							<Link to="/order">
-								Your box{" "}
-								<span className="rolling-box-count">
-									<span key={itemCount} className="ticket-text-in">
-										{itemCount}
-									</span>
-								</span>
-							</Link>
+							<Link to="/about">Our story</Link>
 						</nav>
 					</header>
 					<div className="rolling-stage">
@@ -388,8 +381,6 @@ export default function RollingHome() {
 							showCheckout
 							featured={cookie}
 							featuredVegan={vegan}
-							page={page}
-							changePage={changePage}
 							addTreat={addTreat}
 						/>
 						<div className="rolling-recipe" data-kind={cookie.kind}>
@@ -414,34 +405,8 @@ export default function RollingHome() {
 							) : (
 								<p className="rolling-recipe-only">Classic</p>
 							)}
-							<button
-								type="button"
-								className="rolling-add-hint"
-								onClick={() => addTreat(cookie, vegan)}
-								aria-label={`Add one ${vegan ? "vegan" : "classic"} ${cookie.name}`}
-							>
-								<span className="hint-click">Click</span><span className="hint-tap">Tap</span>
-								{" the "}{cookie.kind === "brownie" ? "brownie" : "cookie"} to add one
-								<span aria-hidden="true"> ↓</span>
-							</button>
 						</div>
-						<div className="rolling-presenter">
-							<StandingChef />
-							<div className="flavour-bubble">
-								<svg
-									className="bubble-outline"
-									viewBox="0 0 300 124"
-									preserveAspectRatio="none"
-									aria-hidden="true"
-								>
-									<path d="M203 104Q208 114 205 121Q216 112 221 100C267 94 296 75 296 54C296 25 232 3 151 3C69 3 4 25 4 55C4 86 70 107 150 107Q178 107 203 104Z" />
-								</svg>
-								<p key={cookie.name}>
-									<span>{greetings[cookie.image][0]}</span>{" "}
-									<em>{greetings[cookie.image][1]}</em>
-								</p>
-							</div>
-						</div>
+						<BakerConversation message={message} />
 						<div className="rolling-ground" aria-hidden="true" />
 						<div className="rolling-cookie-track">
 							{cookies.map((item, i) => (
@@ -470,20 +435,23 @@ export default function RollingHome() {
 									}}
 								>
 									<span className="rolling-cookie-shadow" />
-									{item.kind === "brownie" ? (
-										<img
-											className="rolling-photo rolling-brownie-photo"
-											src="/img/rolling/brownie-cutout.webp"
-											alt=""
-											draggable="false"
-										/>
-									) : (
-										<CookiePhoto
-											cookie={item}
-											onReady={
-												item === cookies[0] ? setFirstPhotoReady : undefined
-											}
-										/>
+									<img
+										className={item.kind === "brownie" ? "rolling-photo rolling-brownie-photo" : "rolling-photo"}
+										src={item.kind === "brownie"
+											? "/img/rolling/brownie-cutout.webp"
+											: `/img/rolling/disc-${item.image}.webp`}
+										alt=""
+										decoding="async"
+										fetchPriority={isOpeningNeighbour(i) ? "high" : "low"}
+										draggable={false}
+									/>
+									{showAddHint && item === settledTreat && item === cookie && (
+										<span className="rolling-add-hint" aria-hidden="true">
+											<span>click me</span>
+											<svg viewBox="0 0 52 35" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+												<path d="M47 3C46 16 31 29 5 28m8-7-9 7 11 4" />
+											</svg>
+										</span>
 									)}
 								</button>
 							))}
@@ -501,7 +469,7 @@ export default function RollingHome() {
 									key={item.name}
 									className="rolling-thumb"
 									data-product={item.image}
-									style={{ "--picker-offset": wrapOffset(i) }}
+									style={{ "--picker-offset": wrapOffset(i - openingIndex) }}
 									onClick={() => navigateRef.current?.(i)}
 									aria-label={`Show ${item.name}`}
 									aria-current={i === active ? "true" : undefined}

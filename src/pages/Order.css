@@ -29,6 +29,7 @@
 .order-panel .hero-order-box {
 	position: relative;
 	width: 100%;
+	max-height: calc(100svh - 90px);
 }
 .order-menu h1,
 .order-panel #your-box-heading {
