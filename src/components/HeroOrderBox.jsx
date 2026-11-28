@@ -14,7 +14,7 @@ const displayNames = {
 };
 const products = new Map(COOKIES.map((product) => [product.name, product]));
 
-function TicketNumber({ value, text = String(value), delay = 0 }) {
+function RollingTicketText({ value, text = String(value), delay = 0 }) {
 	const [{ from, to }, setRoll] = useState(() => ({ from: null, to: { value, text } }));
 	const outgoing = useRef(null);
 	const incoming = useRef(null);
@@ -74,36 +74,47 @@ function TicketNumber({ value, text = String(value), delay = 0 }) {
 	);
 }
 
-function ReceiptCheckout({ count, url }) {
-	if (count >= MIN_ORDER_TREATS && url) {
-		return (
-			<a
-				className="ticket-checkout"
-				href={url}
-				target="_blank"
-				rel="noopener noreferrer"
-				title="Open your order in WhatsApp"
-			>
-				Checkout
-			</a>
-		);
-	}
-
-	const remaining = MIN_ORDER_TREATS - count;
+function ReceiptCheckout({ count, url, onPickMore, onPickHint }) {
+	if (count === 0) return null;
+	const ready = count >= MIN_ORDER_TREATS;
+	const label = ready ? "Checkout" : `Pick ${MIN_ORDER_TREATS - count} more`;
 	return (
-		<button
-			className="ticket-checkout"
-			type="button"
-			disabled
-			title={`Add ${remaining} more ${remaining === 1 ? "treat" : "treats"} to check out`}
-		>
-			Checkout
-		</button>
+		<span className="ticket-action">
+			<span className="ticket-action-face" data-ready={ready} aria-hidden="true">
+				<RollingTicketText value={count} text={label} />
+				<span>→</span>
+			</span>
+			{ready ? (
+				<a
+					className="ticket-checkout"
+					href={url}
+					aria-label={label}
+					target="_blank"
+					rel="noopener noreferrer"
+					title="Open your order in WhatsApp"
+				/>
+			) : (
+				<button
+					type="button"
+					className="ticket-checkout"
+					aria-label={label}
+					onPointerEnter={(event) => {
+						if (event.pointerType !== "touch") onPickHint();
+					}}
+					onFocus={(event) => {
+						if (event.currentTarget.matches(":focus-visible")) onPickHint();
+					}}
+					onClick={onPickMore}
+				/>
+			)}
+		</span>
 	);
 }
 
 export default function HeroOrderBox({
 	showCheckout = false,
+	onPickMore,
+	onPickHint,
 	featured,
 	featuredVegan = false,
 	addTreat,
@@ -120,7 +131,7 @@ export default function HeroOrderBox({
 					aria-live="polite"
 					aria-atomic="true"
 				>
-					<TicketNumber
+					<RollingTicketText
 						value={itemCount}
 						text={`${itemCount} ${itemCount === 1 ? "treat" : "treats"}`}
 						delay={85}
@@ -134,19 +145,21 @@ export default function HeroOrderBox({
 			>
 				{items.length === 0 && (
 					<li style={{ "--row-index": 0 }}>
-						<div className="treat-ticket-cell treat-ticket-placeholder">
-							<button
-								type="button"
-								className="treat-ticket-well"
-								aria-label={`Add ${featured.name} (${featuredVegan ? "Vegan" : "Classic"}) to your box`}
-								onClick={(event) =>
-									addTreat(featured, featuredVegan, event.currentTarget)
-								}
-							>
-								+
-							</button>
-							<span className="ticket-placeholder-copy" aria-hidden="true" />
-						</div>
+						<button
+							type="button"
+							className="treat-ticket-cell treat-ticket-placeholder"
+							onClick={(event) =>
+								addTreat(featured, featuredVegan, event.currentTarget.querySelector(".treat-ticket-well"))
+							}
+						>
+							<span className="treat-ticket-well" aria-hidden="true">+</span>
+							<span className="treat-ticket-description">
+								Add your first treat
+								<small className="treat-ticket-recipe">
+									{displayNames[featured.image]} · {featuredVegan ? "Vegan" : "Classic"}
+								</small>
+							</span>
+						</button>
 					</li>
 				)}
 				{newestFirst.map((item, index) => {
@@ -181,7 +194,7 @@ export default function HeroOrderBox({
 										−
 									</button>
 									<strong>
-										<TicketNumber
+										<RollingTicketText
 											value={item.quantity}
 											text={`×${item.quantity}`}
 										/>
@@ -204,7 +217,7 @@ export default function HeroOrderBox({
 			</ul>
 			<div className="treat-ticket-total">
 				{showCheckout ? (
-					<ReceiptCheckout count={itemCount} url={checkoutUrl} />
+					<ReceiptCheckout count={itemCount} url={checkoutUrl} onPickMore={onPickMore} onPickHint={onPickHint} />
 				) : (
 					<span className="ticket-total-label">Box total</span>
 				)}
@@ -213,7 +226,7 @@ export default function HeroOrderBox({
 					{quote.saved > 0 && (
 						<del>
 							<span className="sr-only">Before discount </span>
-							<TicketNumber
+							<RollingTicketText
 								value={quote.was}
 								text={formatEuro(quote.was)}
 								delay={135}
@@ -224,7 +237,7 @@ export default function HeroOrderBox({
 						{quote.saved > 0 && (
 							<span className="sr-only">After discount </span>
 						)}
-						<TicketNumber
+						<RollingTicketText
 							value={quote.total}
 							text={formatEuro(quote.total)}
 							delay={180}

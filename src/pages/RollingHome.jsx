@@ -42,16 +42,22 @@ const titles = {
 
 export default function RollingHome() {
 	const rootRef = useRef(null);
+	const featuredButton = useRef(null);
 	const activeRef = useRef(openingIndex);
 	const navigateRef = useRef(null);
 	const [active, setActive] = useState(openingIndex);
 	const [preferVegan, setPreferVegan] = useState(false);
 	const [settledTreat, setSettledTreat] = useState(null);
 	const [hasBrowsed, setHasBrowsed] = useState(false);
+	const [pickCue, setPickCue] = useState(0);
 	const { message, showAddHint } = useBakerConversation(settledTreat, hasBrowsed);
 	const { addTreat } = useTreatFlight(rootRef);
 	const cookie = cookies[active];
 	const vegan = cookie.vegan !== false && preferVegan;
+
+	function pointToCookie() {
+		setPickCue((cue) => cue + 1);
+	}
 
 	useEffect(() => {
 		const htmlOverflow = document.documentElement.style.overflow;
@@ -379,6 +385,11 @@ export default function RollingHome() {
 					<div className="rolling-stage">
 						<HeroOrderBox
 							showCheckout
+							onPickHint={pointToCookie}
+							onPickMore={() => {
+								featuredButton.current?.focus({ preventScroll: true });
+								pointToCookie();
+							}}
 							featured={cookie}
 							featuredVegan={vegan}
 							addTreat={addTreat}
@@ -414,6 +425,8 @@ export default function RollingHome() {
 									type="button"
 									className="rolling-cookie"
 									key={item.name}
+									ref={item === cookie ? featuredButton : null}
+									onBlur={() => setPickCue(0)}
 									data-product={item.image}
 									data-featured={item === cookie}
 									aria-label={
@@ -428,6 +441,7 @@ export default function RollingHome() {
 												".rolling-stage[data-resting]",
 											)
 										) {
+											setPickCue(0);
 											addTreat(item, vegan);
 										} else {
 											navigateRef.current?.(i);
@@ -445,10 +459,10 @@ export default function RollingHome() {
 										fetchPriority={isOpeningNeighbour(i) ? "high" : "low"}
 										draggable={false}
 									/>
-									{showAddHint && item === settledTreat && item === cookie && (
-										<span className="rolling-add-hint" aria-hidden="true">
+									{(showAddHint || pickCue > 0) && item === settledTreat && item === cookie && (
+										<span className="rolling-add-hint" data-guided={pickCue > 0 || undefined} aria-hidden="true">
 											<span>click me</span>
-											<svg viewBox="0 0 52 35" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+											<svg key={pickCue} viewBox="0 0 52 35" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 												<path d="M47 3C46 16 31 29 5 28m8-7-9 7 11 4" />
 											</svg>
 										</span>
