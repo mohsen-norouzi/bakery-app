@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import HeroOrderBox from "../components/HeroOrderBox";
+import { HomeOrderBox } from "../components/HeroOrderBox";
 import Logo from "../components/Logo";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { COOKIES } from "../lib/cookies";
@@ -100,9 +100,10 @@ export default function RollingHome() {
 		let ticking = false;
 		let resting = false;
 		let lastSettledTreat = null;
-		let distance;
+		let leftReach;
+		let rightReach;
+		let peek;
 		let radius;
-		let visibleReach;
 		let opening = true;
 		let entranceTimer;
 		let disposed = false;
@@ -121,8 +122,9 @@ export default function RollingHome() {
 			for (let i = 0; i < groups.length; i++) {
 				const offset = wrapOffset(i - value);
 				thumbs[i].style.setProperty("--picker-offset", offset);
-				const travel = offset * distance;
-				const show = Math.abs(travel) < visibleReach;
+				const reach = offset < 0 ? leftReach : rightReach;
+				const travel = offset * (reach - peek);
+				const show = Math.abs(travel) < reach;
 				if (visible[i] !== show) {
 					opacity[i](Number(show));
 					groups[i].inert = !show;
@@ -151,12 +153,15 @@ export default function RollingHome() {
 			stepHeight = firstStop.getBoundingClientRect().height;
 			radius = groups[0].getBoundingClientRect().width / 2;
 			const halfWidth = scope.getBoundingClientRect().width / 2;
-			// Half a radius beyond either edge leaves a quarter of the cookie in view.
-			distance = halfWidth + radius / 2;
-			visibleReach = halfWidth + radius;
+			// On phones the featured cookie sits left of centre to leave room for Bavo.
+			const phone = window.matchMedia("(max-width: 600px)").matches;
+			const centre = phone ? stage.getBoundingClientRect().left + groups[0].offsetLeft + radius : halfWidth;
+			leftReach = centre + radius;
+			rightReach = halfWidth * 2 - centre + radius;
+			peek = phone ? 12 : radius / 2;
 			if (opening) {
 				// Even the right-hand neighbour starts completely beyond the left edge.
-				const startX = -(visibleReach + distance + 2);
+				const startX = -(leftReach + rightReach - peek + 2);
 				track.style.setProperty("--arrival-x", `${startX}px`);
 				track.style.setProperty("--arrival-turn", `${rollingAngle(startX, Math.max(1, radius))}rad`);
 			}
@@ -310,7 +315,7 @@ export default function RollingHome() {
 		// Some mice end a native gesture after every notch. Leave snapping off
 		// throughout a burst, then settle the scroll surface once on release.
 		const wheel = (event) => {
-			if (event.target.closest(".treat-ticket-rows")) return;
+			if (event.target.closest(".treat-ticket-rows, .strip-items")) return;
 			if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
 			clearTimeout(wheelTimer);
 			scope.classList.add("rolling-free-scroll");
@@ -383,7 +388,7 @@ export default function RollingHome() {
 						</nav>
 					</header>
 					<div className="rolling-stage">
-						<HeroOrderBox
+						<HomeOrderBox
 							showCheckout
 							onPickHint={pointToCookie}
 							onPickMore={() => {
@@ -416,6 +421,14 @@ export default function RollingHome() {
 							) : (
 								<p className="rolling-recipe-only">Classic</p>
 							)}
+						</div>
+						<div className="rolling-browse" role="group" aria-label="Browse treats">
+							<button type="button" aria-label="Previous treat" onClick={() => navigateRef.current?.(active - 1, -1)}>
+								<span aria-hidden="true">‹</span> Prev
+							</button>
+							<button type="button" aria-label="Next treat" onClick={() => navigateRef.current?.(active + 1, 1)}>
+								Next <span aria-hidden="true">›</span>
+							</button>
 						</div>
 						<BakerConversation message={message} />
 						<div className="rolling-ground" aria-hidden="true" />

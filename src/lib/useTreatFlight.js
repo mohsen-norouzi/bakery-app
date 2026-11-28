@@ -32,12 +32,14 @@ function landingBounds(destination, fallbackRatio) {
 	const end = artworkBounds(destination, false, fallbackRatio);
 	const row = destination.closest("li");
 	const list = row.parentElement;
-	const rect = row.getBoundingClientRect();
-	const restingTop =
-		list.getBoundingClientRect().top + list.clientTop + rowOffset(row, rect.height) - list.scrollTop;
-	end.y += restingTop - rect.top;
+	if (list.classList.contains("treat-ticket-rows")) {
+		const rect = row.getBoundingClientRect();
+		const restingTop =
+			list.getBoundingClientRect().top + list.clientTop + rowOffset(row, rect.height) - list.scrollTop;
+		end.y += restingTop - rect.top;
+	}
 	// A treat added during the ticket entrance lands after the ticket settles.
-	const transform = getComputedStyle(list.parentElement).transform;
+	const transform = getComputedStyle(destination.closest(".hero-order-box")).transform;
 	if (transform !== "none") end.y -= new DOMMatrixReadOnly(transform).m42;
 	return end;
 }
@@ -90,7 +92,7 @@ function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, runn
 	});
 
 	document.body.append(copy);
-	const firstCell = fillsEmptyBox ? destination.closest(".treat-ticket-cell") : null;
+	const firstCell = fillsEmptyBox ? destination.closest("[data-product]") : null;
 	if (firstCell) firstCell.dataset.firstArrival = "flying";
 	const hide =
 		newLine &&
@@ -157,8 +159,9 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 	const running = useRef(new Map());
 
 	function addTreat(product, vegan = false, trigger) {
+		const compact = rootRef.current?.querySelector(".strip-items");
 		const existing = items.some(
-			(item) => item.name === product.name && item.vegan === vegan,
+			(item) => item.name === product.name && (compact || item.vegan === vegan),
 		);
 		const artwork = window.matchMedia(reduceMotion).matches
 			? null
@@ -190,18 +193,26 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 	useLayoutEffect(() => {
 		cancelMovedFlights(running.current);
 		for (const addition of pending.current.splice(0)) {
+			const product = `[data-product="${addition.product.image}"]`;
 			const destination = rootRef.current.querySelector(
-				`.treat-ticket-cell[data-product="${addition.product.image}"][data-vegan="${addition.vegan}"] .treat-ticket-well img`,
+				`:is(.strip-treat${product}, .treat-ticket-cell${product}[data-vegan="${addition.vegan}"]) .treat-ticket-well img`,
 			);
 			if (!destination) continue;
 			const row = destination.closest("li");
 			const list = row.parentElement;
-			const height = row.getBoundingClientRect().height;
-			const top = rowOffset(row, height);
-			const bottom = top + height;
-			if (top < list.scrollTop) list.scrollTop = top;
-			else if (bottom > list.scrollTop + list.clientHeight)
-				list.scrollTop = Math.min(top, bottom - list.clientHeight);
+			if (list.classList.contains("strip-items")) {
+				const bounds = row.getBoundingClientRect();
+				const viewport = list.getBoundingClientRect();
+				if (bounds.left < viewport.left) list.scrollLeft += bounds.left - viewport.left;
+				else if (bounds.right > viewport.right) list.scrollLeft += bounds.right - viewport.right;
+			} else {
+				const height = row.getBoundingClientRect().height;
+				const top = rowOffset(row, height);
+				const bottom = top + height;
+				if (top < list.scrollTop) list.scrollTop = top;
+				else if (bottom > list.scrollTop + list.clientHeight)
+					list.scrollTop = Math.min(top, bottom - list.clientHeight);
+			}
 			if (addition.source) flyToSlot(addition, destination, running.current);
 		}
 	});

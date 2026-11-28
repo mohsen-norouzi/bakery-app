@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart } from "../context/CartContext";
 import { COOKIES } from "../lib/cookies";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
@@ -111,6 +111,145 @@ function ReceiptCheckout({ count, url, onPickMore, onPickHint }) {
 	);
 }
 
+const phoneWidth = "(max-width: 600px)";
+function subscribeToPhoneWidth(notify) {
+	const query = window.matchMedia(phoneWidth);
+	query.addEventListener("change", notify);
+	return () => query.removeEventListener("change", notify);
+}
+const isPhoneWidth = () => window.matchMedia(phoneWidth).matches;
+
+export function HomeOrderBox(props) {
+	const mobile = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => false);
+	return mobile ? <MobileOrderBox {...props} /> : <HeroOrderBox {...props} />;
+}
+
+function MobileOrderBox(props) {
+	const { items, itemCount, quote, checkoutUrl } = useCart();
+	const [expanded, setExpanded] = useState(false);
+	const [capacity, setCapacity] = useState(1);
+	const stripRef = useRef(null);
+	const toggle = useRef(null);
+	const wasExpanded = useRef(false);
+	useLayoutEffect(() => {
+		if (expanded) return;
+		const strip = stripRef.current;
+		const stage = strip.closest(".rolling-stage");
+		const recipe = stage.querySelector(".rolling-recipe");
+		const list = strip.querySelector(".strip-items");
+		function fitStrip() {
+			// Use the resting layout so the entrance animation cannot change the decision.
+			const gap = recipe.offsetTop - strip.offsetTop - strip.offsetHeight;
+			const css = getComputedStyle(strip);
+			const required = parseFloat(css.getPropertyValue("--shelf-drop"))
+				+ parseFloat(css.getPropertyValue("--shelf-height")) + 16;
+			strip.toggleAttribute("data-hanging", gap >= required);
+			const spacing = parseFloat(getComputedStyle(list).columnGap);
+			const slot = list.querySelector(".strip-treat").offsetWidth;
+			setCapacity(Math.max(1, Math.floor((list.clientWidth + spacing) / (slot + spacing))));
+		}
+		fitStrip();
+		const observer = new ResizeObserver(fitStrip);
+		for (const element of [stage, recipe, strip, list]) observer.observe(element);
+		return () => observer.disconnect();
+	}, [expanded, props.featured]);
+	useLayoutEffect(() => {
+		if (expanded || wasExpanded.current) toggle.current?.focus({ preventScroll: true });
+		wasExpanded.current = expanded;
+	}, [expanded]);
+	useEffect(() => {
+		if (!expanded) return;
+		function escape(event) {
+			if (event.key === "Escape") setExpanded(false);
+		}
+		window.addEventListener("keydown", escape);
+		return () => window.removeEventListener("keydown", escape);
+	}, [expanded]);
+	if (expanded) {
+		return (
+			<HeroOrderBox
+				{...props}
+				toggleRef={toggle}
+				onCollapse={() => setExpanded(false)}
+				onPickMore={() => {
+					wasExpanded.current = false;
+					setExpanded(false);
+					props.onPickMore();
+				}}
+			/>
+		);
+	}
+	const quantities = new Map();
+	for (const { name, quantity } of items) {
+		quantities.set(name, (quantities.get(name) ?? 0) + quantity);
+	}
+	return (
+		<aside ref={stripRef} className="hero-order-box mobile-order-strip" aria-label="Your treat box">
+			<div className="strip-awning" aria-hidden="true" />
+			<div className="strip-line">
+				<ul className="strip-items" aria-label="Treats in your box" style={{ "--strip-capacity": capacity }}>
+					{Array.from(quantities, ([name, quantity]) => {
+						const product = products.get(name);
+						return (
+							<li key={product.image}>
+								<button type="button" className="strip-treat" data-product={product.image}
+									aria-label={`Review ${name}, quantity ${quantity}`} onClick={() => setExpanded(true)}>
+									<span className="treat-ticket-well"><img src={`/img/rolling/thumb-${product.image}.webp`} alt="" /></span>
+									<span className="strip-quantity" aria-hidden="true"><RollingTicketText value={quantity} /></span>
+								</button>
+							</li>
+						);
+					})}
+					{Array.from({ length: Math.max(0, capacity - quantities.size) }, (_, index) => {
+						if (index === 0 && !quantities.has(props.featured.name)) {
+							return (
+								<li key="add-featured">
+									<button type="button" className="strip-treat treat-ticket-placeholder"
+										aria-label={`${itemCount ? "Add" : "Add your first treat:"} ${props.featured.name}, ${props.featuredVegan ? "Vegan" : "Classic"}`}
+										onClick={() => props.addTreat(props.featured, props.featuredVegan)}>
+										<span className="treat-ticket-well" aria-hidden="true">+</span>
+									</button>
+								</li>
+							);
+						}
+						return (
+							<li key={`empty-${index}`} aria-hidden="true">
+								<span className="strip-treat strip-vacancy"><span className="treat-ticket-well" /></span>
+							</li>
+						);
+					})}
+				</ul>
+				<div className="strip-footer">
+					{itemCount === 0 && <span className="strip-total-label">Total</span>}
+					<ReceiptCheckout count={itemCount} url={checkoutUrl} onPickMore={props.onPickMore} onPickHint={props.onPickHint} />
+					<button ref={toggle} type="button" className="strip-total" aria-expanded={false}
+						aria-label={`Review your treat box, ${itemCount} ${itemCount === 1 ? "treat" : "treats"}, ${formatEuro(quote.total)}`}
+						onClick={() => setExpanded(true)}>
+						<TicketPrices quote={quote} />
+					</button>
+				</div>
+			</div>
+		</aside>
+	);
+}
+
+function TicketPrices({ quote }) {
+	return (
+		<span className="ticket-prices">
+			{quote.saved > 0 && (
+				<del>
+					<span className="sr-only">Before discount </span>
+					<RollingTicketText value={quote.was} text={formatEuro(quote.was)} delay={135} />
+				</del>
+			)}
+			<strong>
+				<span className="sr-only">{quote.saved > 0 ? "After discount " : "Box total "}</span>
+				<RollingTicketText value={quote.total} text={formatEuro(quote.total)} delay={180} />
+			</strong>
+		</span>
+	);
+}
+
 export default function HeroOrderBox({
 	showCheckout = false,
 	onPickMore,
@@ -118,16 +257,24 @@ export default function HeroOrderBox({
 	featured,
 	featuredVegan = false,
 	addTreat,
+	onCollapse,
+	toggleRef,
 }) {
 	const { items, itemCount, quote, removeItem, checkoutUrl } = useCart();
 	const newestFirst = [...items].reverse();
+	const CountTag = onCollapse ? "button" : "span";
 	return (
-		<aside className="hero-order-box" aria-label="Your treat box">
+		<aside className="hero-order-box" data-mobile-expanded={onCollapse ? true : undefined} aria-label="Your treat box">
 			<div className="treat-ticket-paper" aria-hidden="true" />
 			<div className="treat-ticket-heading">
 				<h2 id="your-box-heading">Your treat box</h2>
-				<span
+				<CountTag
 					className="treat-ticket-count"
+					ref={toggleRef}
+					type={onCollapse ? "button" : undefined}
+					onClick={onCollapse}
+					aria-label={onCollapse ? "Close treat box details" : undefined}
+					aria-expanded={onCollapse ? true : undefined}
 					aria-live="polite"
 					aria-atomic="true"
 				>
@@ -136,7 +283,8 @@ export default function HeroOrderBox({
 						text={`${itemCount} ${itemCount === 1 ? "treat" : "treats"}`}
 						delay={85}
 					/>
-				</span>
+					{onCollapse && <span aria-hidden="true">⌃</span>}
+				</CountTag>
 			</div>
 			<ul
 				className="treat-ticket-rows"
@@ -221,29 +369,7 @@ export default function HeroOrderBox({
 				) : (
 					<span className="ticket-total-label">Box total</span>
 				)}
-				<div className="ticket-prices">
-					{showCheckout && <span className="sr-only">Box total </span>}
-					{quote.saved > 0 && (
-						<del>
-							<span className="sr-only">Before discount </span>
-							<RollingTicketText
-								value={quote.was}
-								text={formatEuro(quote.was)}
-								delay={135}
-							/>
-						</del>
-					)}
-					<strong>
-						{quote.saved > 0 && (
-							<span className="sr-only">After discount </span>
-						)}
-						<RollingTicketText
-							value={quote.total}
-							text={formatEuro(quote.total)}
-							delay={180}
-						/>
-					</strong>
-				</div>
+				<TicketPrices quote={quote} />
 			</div>
 		</aside>
 	);
