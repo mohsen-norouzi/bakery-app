@@ -1,0 +1,185 @@
+/* All seasonal paint belongs to the storefront. The regular layout owns sizing and motion. */
+.rolling-home[data-theme="christmas"] {
+	--pine: #11382c;
+	--ivory: #fff0cf;
+	--brass: #c4a067;
+	--counter-band: clamp(34px, 10.5svh, 118px);
+	--brick-length: clamp(152px, 17.4vw, 334px);
+	/* Both strips have four source pixels per CSS pixel. Repeat them at their natural scale on every viewport. */
+	--snow-width: 904px;
+	--snow-dusting: url("/src/assets/christmas/snow-crystals.webp");
+	--snow-rim: url("/src/assets/christmas/snow-ledge.webp");
+	--glaze: url("/src/assets/christmas/pine-glaze.webp");
+	--ticket-art: url("/src/assets/christmas/brass-ticket.webp");
+	--tray-art: url("/src/assets/christmas/ivory-tray.webp");
+	--marker-art: url("/src/assets/christmas/cranberry-marker.webp");
+	--marker-well: radial-gradient(circle closest-side, #f6e5c5 0 86%, #e2c79a 91%, #ac8049 96%, #ffe5aa 98%, transparent 100%);
+	--moulding-art: url("/src/assets/christmas/counter-moulding.webp");
+
+	.rolling-frame {
+		background: #204b3c;
+	}
+
+	.rolling-header {
+		color: var(--ivory);
+		background:
+			var(--snow-rim) 117px top / var(--snow-width) auto repeat-x,
+			linear-gradient(100deg, #062b21a6, #08291ea1 65%, #092b22a3),
+			var(--pine) var(--glaze) center / 360px;
+		border-bottom-color: var(--brass);
+		box-shadow: inset 0 -1px #ffe0a5, 0 1px 2px #092319a1;
+	}
+
+	.rolling-header .font-logo { color: #ffecbf; }
+	.rolling-header .text-tan { color: #e4c48a; }
+	.rolling-header .uppercase { color: #e2d2af; }
+	.rolling-header > a img { filter: brightness(0) saturate(100%) invert(90%) sepia(33%) saturate(515%) hue-rotate(344deg); }
+
+	.rolling-stage::before {
+		content: "";
+		position: absolute;
+		inset: 0 -3.2vw;
+		pointer-events: none;
+		opacity: 1;
+		background:
+			var(--snow-dusting) center top / var(--snow-width) auto repeat-x,
+			radial-gradient(ellipse at 45% 39%, #426b5014, #08291e17 76%, #08291e35),
+			#204b3c url("/src/assets/christmas/evergreen-brick.webp") repeat -31px -4px / calc(var(--brick-length) * 3) auto;
+	}
+
+	.rolling-recipe, .rolling-add-hint { color: var(--ivory); }
+	.rolling-recipe h1 em { color: #eed8ac; }
+	.rolling-recipe-options input { border-color: #dfc99d; }
+	.rolling-recipe-options input:checked { background: radial-gradient(circle, #ffe8b8 0 43%, transparent 48%); }
+	:is(.rolling-header, .rolling-recipe, .rolling-cookie) :focus-visible,
+	.rolling-cookie:focus-visible { outline-color: #ffe6ae; }
+
+	.rolling-stage .hero-order-box::before,
+	.rolling-stage .hero-order-box::after {
+		border-color: #91713f;
+		background:
+			radial-gradient(circle at 50% calc(100% - clamp(4px, 1.4cqw, 6px)), #805e34 0 1.3px, transparent 1.7px),
+			linear-gradient(90deg, #927140, #e8c080 20%, #ffeac2 35%, #c3a16a 65%, #9a7745 89%, #d5b480);
+		box-shadow: 1px 2px 2px #472c1159;
+	}
+
+	.treat-ticket-paper {
+		/* Size the nine slices against the 1000px artwork so the enamel and corner studs retain their shape as rows grow. */
+		border-width: 15cqw 7cqw 7.5cqw;
+		border-image: var(--ticket-art) 150 70 75 fill / 1 / 0 stretch;
+		filter: drop-shadow(0 1px 1px #271b12aa) drop-shadow(1px 5px 5px #061c17a3);
+	}
+	.treat-ticket-total { padding-inline: 1.5cqw; }
+	.treat-ticket-total::before {
+		content: "";
+		position: absolute;
+		inset: -1.5cqw 0 auto;
+		border-top: 1px dashed #bca58199;
+		pointer-events: none;
+	}
+	.treat-ticket-count { background-color: #efdbb8; }
+	.ticket-action-face[data-ready="true"] { background-color: #792a31; }
+	.bubble-outline { fill: #fff2db; stroke: #bfa176; }
+
+	.rolling-ground {
+		pointer-events: none;
+		background: var(--pine);
+		border-color: var(--brass);
+	}
+	.rolling-ground::before {
+		content: "";
+		position: absolute;
+		inset: auto 0 100%;
+		height: var(--counter-band);
+		background: #143b2d url("/src/assets/christmas/diamond-inlay.webp") center / auto 100% repeat-x;
+	}
+	.rolling-ground::after {
+		content: "";
+		position: absolute;
+		inset: auto 0 100%;
+		height: 19px;
+		background: var(--snow-rim) -215px top / var(--snow-width) auto repeat-x;
+		transform: scaleY(-1);
+		mask-image: linear-gradient(90deg, black, #0003 14%, transparent 32% 68%, #0003 86%, black);
+	}
+
+	.rolling-controls {
+		background: #103727 url("/src/assets/christmas/cranberry-inlay.webp") center / auto 100% repeat-x;
+	}
+	.rolling-controls::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		height: clamp(4px, .75svh, 9px);
+		pointer-events: none;
+		background: #bf965d var(--moulding-art) center / 520px 100% repeat-x;
+		box-shadow: 0 2px 3px #001e1680;
+	}
+	.rolling-controls::after {
+		background: #ad844c var(--moulding-art) 87px center / 490px 100% repeat-x;
+		border: none;
+		height: 4px;
+	}
+	.rolling-flavours {
+		background: transparent;
+		border-color: transparent;
+		/* Keep the rolled brass corners round even as the tray changes length. */
+		border-image: var(--tray-art) 86 96 fill / 16px 18px / 0 stretch;
+		box-shadow: none;
+	}
+}
+
+@media (min-width: 800px) {
+	.rolling-home[data-theme="christmas"] .rolling-flavours::before {
+		--well-size: calc(var(--thumb-photo-size) + 4px);
+		border: 0;
+		background: var(--marker-well) center / var(--well-size) var(--well-size) no-repeat, var(--marker-art) center / 100% 100% no-repeat;
+		filter: drop-shadow(0 2px 2px #381c1199);
+	}
+	.rolling-home[data-theme="christmas"] .rolling-flavours::after {
+		background: linear-gradient(90deg, #d9b578, #fff0bd 42%, #d6ae6b);
+		border-radius: 2px;
+	}
+}
+
+@media (width < 800px) {
+	.rolling-home[data-theme="christmas"] {
+		--counter-band: clamp(30px, 6svh, 54px);
+		.rolling-controls { overflow: clip; }
+		.rolling-flavours { border-image-width: 11px 13px; }
+		.rolling-thumb[aria-current="true"] {
+			background: var(--marker-well) center / 39px 39px no-repeat, var(--marker-art) center / 100% 100% no-repeat;
+			--color-brown: #fae6b1;
+		}
+		.rolling-thumb[aria-current="true"]::after { bottom: 2px; }
+	}
+}
+
+@media (max-width: 600px) {
+	.rolling-home[data-theme="christmas"] {
+		/* The awning spacer keeps the slots aligned while the backing paints the complete sign. */
+		.strip-awning::before { content: none; }
+		.mobile-order-strip {
+			background: transparent;
+			border-color: transparent;
+			border-image: var(--ticket-art) 150 70 75 fill / clamp(19px, 8.6vw, 42px) 7% clamp(10px, 3vw, 15px) / 0 stretch;
+			box-shadow: 1px 4px 7px #061c1773;
+		}
+		.rolling-browse {
+			background-color: #fff3de;
+			border-color: var(--brass);
+		}
+		.mobile-order-strip[data-hanging] .strip-footer {
+			background: linear-gradient(120deg, #ffedce, #f4e3c7 67%, #f7e8cf);
+			border-color: var(--brass);
+		}
+		.mobile-order-strip[data-hanging] .strip-footer {
+			box-shadow: inset 0 0 0 1px #e9c98e, inset 0 -2px 0 #ac854c, 0 2px 2px #1d20155c, 1px 4px 7px #061c1759;
+		}
+		.mobile-order-strip[data-hanging] .strip-footer::before,
+		.mobile-order-strip[data-hanging] .strip-footer::after {
+			border-color: #947446;
+			background: #debf87;
+		}
+	}
+}

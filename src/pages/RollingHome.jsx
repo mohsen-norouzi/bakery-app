@@ -13,6 +13,9 @@ import {
 } from "../lib/rollingPhysics.js";
 import { useTreatFlight } from "../lib/useTreatFlight";
 import "./RollingHome.css";
+import "./RollingHome.christmas.css";
+
+const homeTheme = import.meta.env.VITE_HOME_THEME ?? "christmas";
 
 // The opening strip reads left to right, with Sea Salt in the centre.
 const leftOfSeaSalt = ["brownie", "brownie-cookie", "triple-chocolate", "raisin"];
@@ -397,7 +400,7 @@ export default function RollingHome() {
 	}, []);
 
 	return (
-		<main id="main-content" className="rolling-home" ref={rootRef}>
+		<main id="main-content" className="rolling-home" data-theme={homeTheme} ref={rootRef}>
 			<div className="rolling-viewport">
 				<div className="rolling-frame">
 					<header className="rolling-header">
