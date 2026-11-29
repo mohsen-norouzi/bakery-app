@@ -62,6 +62,17 @@ export default function RollingHome() {
 	const cookie = cookies[active];
 	const vegan = cookie.vegan !== false && preferVegan;
 
+	useLayoutEffect(() => {
+		const selected = rootRef.current.querySelector('.rolling-thumb[aria-current="true"]');
+		const strip = selected.parentElement;
+		if (window.innerWidth >= 800 || strip.scrollWidth <= strip.clientWidth) return;
+		const left = selected.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+		strip.scrollBy({
+			left: left + (selected.offsetWidth - strip.clientWidth) / 2,
+			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+		});
+	}, [active]);
+
 	function pointToCookie() {
 		setPickCue((cue) => cue + 1);
 	}
@@ -322,6 +333,8 @@ export default function RollingHome() {
 		// Some mice end a native gesture after every notch. Leave snapping off
 		// throughout a burst, then settle the scroll surface once on release.
 		const wheel = (event) => {
+			const strip = event.target.closest(".rolling-flavours");
+			if (strip && window.innerWidth < 800 && strip.scrollWidth > strip.clientWidth && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
 			if (event.target.closest(".treat-ticket-rows, .strip-items")) return;
 			if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
 			clearTimeout(wheelTimer);
@@ -501,7 +514,11 @@ export default function RollingHome() {
 									key={item.name}
 									className="rolling-thumb"
 									data-product={item.image}
-									style={{ "--picker-offset": wrapPickerOffset(i - openingIndex) }}
+									title={item.name}
+									style={{
+										"--picker-offset": wrapPickerOffset(i - openingIndex),
+										"--thumb-photo": `url("${getCookieThumbnail(item)}")`,
+									}}
 									onClick={() => navigateRef.current?.(i)}
 									aria-label={`Show ${item.name}`}
 									aria-current={i === active ? "true" : undefined}

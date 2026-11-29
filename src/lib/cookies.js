@@ -81,23 +81,26 @@ const christmasCookies = [
 	{
 		name: "Brownie Cookie",
 		image: "brownie-cookie",
+		cutout: new URL("../assets/christmas/brownie-cookie.webp", import.meta.url).pathname,
+		thumbnail: new URL("../assets/christmas/thumb-brownie-cookie.webp", import.meta.url).pathname,
 		price: 4,
 		description: "A fudgy brownie cookie filled with cheesecake cream and topped with a little Christmas tree.",
 		bakerLine: ["A little tree on top,", "cheesecake cream inside."],
 	},
 ].map((cookie) => ({
-	...cookie,
 	cutout: `/img/christmas/${cookie.image}.webp`,
 	thumbnail: `/img/christmas/thumb-${cookie.image}.webp`,
+	...cookie,
 }));
 
-export const COOKIES = ACTIVE_COLLECTION === "christmas" ? christmasCookies : everydayCookies;
-// Keep historical order items resolvable. Only COOKIES is offered for sale.
-const archivedCookies = ACTIVE_COLLECTION === "christmas" ? everydayCookies : christmasCookies;
+// Christmas photos take precedence for matching flavours. Every regular treat stays on sale.
+const christmas = ACTIVE_COLLECTION === "christmas";
+const [featured, other] = christmas ? [christmasCookies, everydayCookies] : [everydayCookies, christmasCookies];
 export const ALL_PRODUCTS = [
-	...COOKIES,
-	...archivedCookies.filter((cookie) => !COOKIES.some((active) => active.name === cookie.name)),
+	...featured,
+	...other.filter((cookie) => !featured.some((item) => item.image === cookie.image)),
 ];
+export const COOKIES = christmas ? ALL_PRODUCTS : everydayCookies;
 
 /** Whether this product can be ordered vegan. */
 export function hasVeganOption(name) {

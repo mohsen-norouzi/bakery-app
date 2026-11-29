@@ -499,6 +499,16 @@
 	align-items: center;
 	gap: clamp(6px, 0.8vw, 13px);
 }
+@media (width < 800px) {
+	.rolling-flavours {
+		max-width: calc(100vw - 16px);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		padding-block: 4px;
+	}
+	.rolling-flavours .rolling-thumb { flex: 0 0 44px; }
+}
 @media (min-width: 800px) {
 	.rolling-home {
 		--breadboard-height: clamp(76px, 11.667svh, 126px);
@@ -534,12 +544,14 @@
 	}
 	.rolling-flavours {
 		--thumb-width: clamp(46px, 3.4vw, 64px);
+		--thumb-photo-size: clamp(36px, 4.5svh, 48px);
 		--thumb-step: calc(var(--thumb-width) + clamp(9px, 0.85vw, 16px));
+		--picker-lap: calc(var(--picker-count) * var(--thumb-step));
 		--picker-center: calc(50% + var(--picker-bias) * var(--thumb-step));
 		translate: calc(-1 * var(--picker-bias) * var(--thumb-step)) 0;
 		position: relative;
 		height: min(clamp(54px, 6.5svh, 70px), calc(var(--breadboard-height) * .58));
-		width: calc(var(--picker-count) * var(--thumb-step) + 2px);
+		width: calc(var(--picker-lap) + 2px);
 		clip-path: inset(-20% 0);
 		border: 1px solid #d5c0a1;
 		background: #fbf4e8;
@@ -575,17 +587,25 @@
 		width: var(--thumb-width);
 		height: 100%;
 		transform: translateX(calc(var(--picker-offset) * var(--thumb-step)));
-		/* The outgoing thumbnail fades at the seam before it wraps around. */
-		opacity: clamp(0, calc(var(--picker-count) - 2 * abs(var(--picker-offset) + var(--picker-bias))), 1);
 	}
 	.rolling-flavours .rolling-thumb img {
-		width: clamp(36px, 4.5svh, 48px);
-		height: clamp(36px, 4.5svh, 48px);
+		width: var(--thumb-photo-size);
+		height: var(--thumb-photo-size);
 	}
+	/* At the loop boundary, the strip clips the same photo at both ends. */
 	.rolling-flavours .rolling-thumb::before,
 	.rolling-flavours .rolling-thumb::after {
-		content: none;
+		content: "";
+		inset: 0;
+		width: auto;
+		height: auto;
+		background: var(--thumb-photo) center / var(--thumb-photo-size) var(--thumb-photo-size) no-repeat;
+		opacity: 1;
+		transition: none;
+		pointer-events: auto;
 	}
+	.rolling-flavours .rolling-thumb::before { transform: translateX(calc(-1 * var(--picker-lap))); }
+	.rolling-flavours .rolling-thumb::after { transform: translateX(var(--picker-lap)); }
 }
 .rolling-thumb {
 	position: relative;

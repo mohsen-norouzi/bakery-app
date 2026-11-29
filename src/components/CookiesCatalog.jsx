@@ -36,7 +36,7 @@ function CookiesCatalog() {
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div>
 							<p className="season-eyebrow">
-								<Sparkle /> {ACTIVE_COLLECTION === "christmas" ? "THE CHRISTMAS COLLECTION" : "THE EVERYDAY FAVOURITES"}
+								<Sparkle /> {ACTIVE_COLLECTION === "christmas" ? "CHRISTMAS & EVERYDAY FAVOURITES" : "THE EVERYDAY FAVOURITES"}
 							</p>
 							<h2 className="mt-4 font-display text-4xl leading-tight text-brown">
 								Handmade cookies,
