@@ -1,6 +1,4 @@
-import { Link } from "react-router-dom";
 import { Sparkle } from "./BakeryDecor";
-import { ArrowRightIcon } from "./icons";
 import Reveal from "./Reveal";
 
 function OurStory() {
@@ -33,9 +31,6 @@ function OurStory() {
 					to fragrant cardamom and pistachio, every batch is made with care,
 					from our home to yours.
 				</p>
-				<Link className="season-text-link" to="/about">
-					The story behind the cookies <ArrowRightIcon />
-				</Link>
 			</Reveal>
 		</section>
 	);

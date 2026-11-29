@@ -22,7 +22,6 @@ export default function StorefrontHeader() {
 			{storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo compact />}
 			<nav aria-label="Main navigation">
 				<Link to="/cookies">Explore cookies</Link>
-				<Link to="/about">Our story</Link>
 			</nav>
 		</header>
 	);

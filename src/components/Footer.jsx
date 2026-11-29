@@ -35,10 +35,7 @@ function Footer({ storefront = false }) {
 						/>
 						<FooterColumn
 							title="INFO"
-							links={[
-								{ label: "About Us", to: "/about" },
-								{ label: "Contact", to: "/contact" },
-							]}
+							links={[{ label: "Contact", to: "/contact" }]}
 						/>
 						<FooterColumn title="CONNECT" links={CONNECT_LINKS} />
 

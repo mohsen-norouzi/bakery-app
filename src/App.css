@@ -327,9 +327,6 @@ body {
 	margin-top: 24px;
 	max-width: 420px;
 }
-.story-content .season-text-link {
-	margin-top: 24px;
-}
 .season-footer {
 	border-top: 1px solid var(--brand-line);
 }
@@ -422,9 +419,6 @@ body {
 	}
 	.hero-actions {
 		gap: 15px;
-	}
-	.hero-actions .season-text-link {
-		font-size: 11px;
 	}
 	.hero-scroll {
 		left: 32px;
@@ -524,10 +518,6 @@ body {
 		min-height: 49px;
 		padding: 14px 18px;
 		gap: 13px;
-	}
-	.hero-actions .season-text-link {
-		font-size: 10px;
-		gap: 8px;
 	}
 	.hero-footnote {
 		margin-top: 19px;
@@ -636,13 +626,6 @@ body {
 		padding-inline: 12px;
 		font-size: 10px;
 		gap: 8px;
-	}
-	.hero-actions .season-text-link {
-		font-size: 9px;
-		gap: 6px;
-	}
-	.hero-actions .season-text-link svg {
-		width: 12px;
 	}
 	.season-ribbon span {
 		font-size: 6px;
@@ -781,11 +764,6 @@ body {
 		padding: 10px 12px;
 		font-size: 9px;
 		gap: 7px;
-	}
-	.hero-actions .season-text-link {
-		font-size: 8px;
-		gap: 5px;
-		white-space: nowrap;
 	}
 	.hero-actions svg {
 		width: 12px;

@@ -47,11 +47,6 @@ const PAGES = {
 			? "Explore our Christmas cookies and the original Fudgy Brownie. Baked fresh to order in Barcelona, with delivery and pickup available."
 			: "Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
 	},
-	"/about": {
-		title: "About Us | Bavo Bakes",
-		description:
-			"Learn about Bavo Bakes — a small Barcelona bakery making homemade cookies with real ingredients, baked fresh in small batches.",
-	},
 	"/feedback": {
 		title: "Customer Feedback | Bavo Bakes",
 		description:

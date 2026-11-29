@@ -6,7 +6,6 @@ import PageEnter from "./components/PageEnter";
 import PageMeta from "./components/PageMeta";
 import StorefrontHeader from "./components/StorefrontHeader";
 import { CartProvider } from "./context/CartContext";
-import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Cookies from "./pages/Cookies";
 import Feedback from "./pages/Feedback";
@@ -30,7 +29,6 @@ function SiteLayout() {
 					<Route path="/old" element={<Home />} />
 					<Route path="/order" element={<Order />} />
 					<Route path="/cookies" element={<Cookies />} />
-					<Route path="/about" element={<About />} />
 					<Route path="/feedback" element={<Feedback />} />
 					<Route path="/contact" element={<Contact />} />
 					<Route path="/privacy" element={<Privacy />} />

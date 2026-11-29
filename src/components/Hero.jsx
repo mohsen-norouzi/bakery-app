@@ -33,9 +33,6 @@ function Hero() {
 						<Link className="season-button" to="/cookies#classics">
 							Choose your cookies <ArrowRightIcon />
 						</Link>
-						<Link className="season-text-link" to="/about">
-							Our story <ArrowRightIcon />
-						</Link>
 					</div>
 					<p className="hero-footnote">
 						<span /> Classic &amp; vegan options. Baked to order.
