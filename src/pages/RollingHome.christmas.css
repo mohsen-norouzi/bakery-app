@@ -81,6 +81,58 @@
 	.ticket-action-face[data-ready="true"] { background-color: #792a31; }
 	.bubble-outline { fill: #fff2db; stroke: #bfa176; }
 
+	/* Split each 640 × 806 pose at the collar. The hand and its ink marks stay on the body. */
+	.christmas-pose {
+		--neck-y: 35.55%;
+		--head-edge: 61%;
+		position: absolute;
+		inset: 0 auto 0 0;
+		height: 100%;
+		width: auto;
+		aspect-ratio: 200 / 252;
+	}
+	.christmas-pose > img {
+		clip-path: polygon(0 var(--neck-y), var(--head-edge) var(--neck-y), var(--head-edge) 0, 100% 0, 100% 100%, 0 100%);
+	}
+	.chef-neck, .chef-head-art {
+		position: absolute;
+		inset: 0;
+		transform-origin: 42% var(--neck-y);
+	}
+	.chef-head-art {
+		background: var(--pose-art) center / 100% 100% no-repeat;
+		/* A few pixels of neck tuck behind the collar as her head tilts. */
+		clip-path: inset(0 calc(100% - var(--head-edge)) calc(100% - var(--neck-y) - .45%) 0);
+	}
+
+	/* The Santa hat lowers the face on the shared sprite frame. */
+	.chef-eye {
+		top: 23.15%;
+		width: 3.65%;
+		height: 3.65%;
+		--lid-color: #f4d9b2;
+	}
+	.chef-eye-left { left: 36.05%; }
+	.chef-eye-right { left: 47.85%; }
+	.chef-speaking-brows, .chef-speaking-mouth {
+		background-image: var(--pose-art);
+	}
+	.chef-speaking-brows {
+		mask-image: radial-gradient(ellipse 2.8% 1.55% at 38% 20.65%, black 70%, transparent),
+			radial-gradient(ellipse 2.8% 1.55% at 48.75% 20.65%, black 70%, transparent);
+	}
+	.chef-speaking-mouth {
+		mask-image: radial-gradient(ellipse 5.9% 2.25% at 43.45% 30%, black 72%, transparent);
+		transform-origin: 43.45% 28.85%;
+	}
+	.chef-speaking-mouth::after {
+		left: 40.65%;
+		top: 30.2%;
+		width: 5.55%;
+		height: .85%;
+		background: #40250f;
+	}
+
 	.rolling-ground {
 		pointer-events: none;
 		background: var(--pine);
@@ -127,6 +179,26 @@
 		border-image: var(--tray-art) 86 96 fill / 16px 18px / 0 stretch;
 		box-shadow: none;
 	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.rolling-home[data-theme="christmas"] {
+		.chef-neck { transition: transform 280ms ease-out; }
+		.chef-smile .chef-neck { transform: rotate(5deg) scaleX(.96); }
+		.rolling-stage[data-resting] .chef-profile .chef-neck { transform: rotate(-3deg); }
+		.rolling-stage[data-resting] .chef-smile .chef-neck {
+			transform: none;
+			transition-delay: var(--flavour-reveal-delay);
+		}
+		.rolling-stage[data-resting] .chef-head-art[data-line] {
+			animation: christmas-chef-nod 950ms 120ms ease-in-out both;
+		}
+	}
+}
+@keyframes christmas-chef-nod {
+	0%, 100% { transform: none; }
+	28% { transform: translateY(.35%) rotate(3.5deg); }
+	64% { transform: rotate(-1.75deg); }
 }
 
 @media (min-width: 800px) {

@@ -453,7 +453,7 @@ export default function RollingHome() {
 								Next <span aria-hidden="true">›</span>
 							</button>
 						</div>
-						<BakerConversation message={message} />
+						<BakerConversation message={message} christmas={homeTheme === "christmas"} />
 						<div className="rolling-ground" aria-hidden="true" />
 						<div className="rolling-cookie-track">
 							{cookies.map((item, i) => (

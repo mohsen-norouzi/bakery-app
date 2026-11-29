@@ -983,18 +983,17 @@
 	object-fit: contain;
 }
 .rolling-home:not([data-entrance]) :is(.rolling-cookie-track, .rolling-presenter),
-.rolling-home:not([data-entrance="ready"]) .rolling-flavours {
+.rolling-home:not([data-entrance="ready"]) :is(.hero-order-box, .rolling-flavours) {
 	visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.rolling-home:not([data-entrance]) .hero-order-box {
-		visibility: hidden;
+	.rolling-home:not([data-entrance="ready"]) .hero-order-box {
 		transform: translate3d(0, calc(-100% - var(--ticket-top) - 1px), 0);
 	}
-	.rolling-home:not([data-entrance]) .mobile-order-strip[data-hanging] {
+	.rolling-home:not([data-entrance="ready"]) .mobile-order-strip[data-hanging] {
 		transform: translateY(calc(-100% - var(--ticket-top) - var(--shelf-drop) - var(--shelf-height) - 1px));
 	}
-	.rolling-home[data-entrance] .hero-order-box {
+	.rolling-home[data-entrance="ready"] .hero-order-box {
 		transition: transform 760ms cubic-bezier(.35,.04,.18,1);
 	}
 	.rolling-home[data-entrance="rolling"] {

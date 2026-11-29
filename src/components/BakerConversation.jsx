@@ -131,10 +131,10 @@ export function useBakerConversation(treat, hasBrowsed) {
 	};
 }
 
-export default function BakerConversation({ message }) {
+export default function BakerConversation({ message, christmas }) {
 	return (
 		<div className="rolling-presenter">
-			<StandingChef speech={message?.id} />
+			<StandingChef speech={message?.id} christmas={christmas} />
 			{message?.mark && (
 				<span key={message.id} className="chef-reaction" aria-hidden="true">
 					{message.mark}
