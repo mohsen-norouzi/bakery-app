@@ -10,9 +10,27 @@
 	top: 0;
 	width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
 	aspect-ratio: 87 / 96;
-	background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
 	animation: icing-crystal-fall linear infinite backwards;
-	animation-delay: var(--entry-delay);
+	/* Start partway through the fall; the artwork fades in independently. */
+	animation-delay: calc(-3s - var(--entry-delay) * 0.72);
+}
+
+.icing-snow > span::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.icing-snow > span::before {
+		animation: icing-crystal-appear 1.2s ease-out var(--reveal-delay) backwards;
+	}
+}
+
+@keyframes icing-crystal-appear {
+	from { opacity: 0; }
+	to { opacity: 1; }
 }
 
 @keyframes icing-crystal-fall {

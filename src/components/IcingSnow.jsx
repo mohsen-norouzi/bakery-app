@@ -14,6 +14,7 @@ const crystals = Array.from({ length: 42 }, (_, index) => {
 				"--sway": `${(index % 2 ? -1 : 1) * (7 + (index % 9))}px`,
 				"--flake-opacity": 0.54 + (index % 6) * 0.075,
 				"--entry-delay": `${phase * duration}s`,
+				"--reveal-delay": `${index * 45}ms`,
 				"--still-y": `${phase * 100}%`,
 				animationDuration: `${duration}s`,
 			}}

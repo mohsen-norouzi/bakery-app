@@ -41,10 +41,6 @@
 	@media (max-width: 600px) {
 		.icing-snow > span:nth-child(n + 19) { display: none; }
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		&:not([data-entrance="ready"]) .icing-snow { visibility: hidden; }
-		&:not([data-entrance="ready"]) .icing-snow > span { animation-play-state: paused; }
-	}
 
 	.rolling-recipe, .rolling-add-hint { color: var(--ivory); }
 	.rolling-recipe h1 em { color: #eed8ac; }
