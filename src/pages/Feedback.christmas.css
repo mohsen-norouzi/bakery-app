@@ -1,6 +1,7 @@
 .feedback-wall[data-theme="christmas"] {
 	--rim-height: clamp(18px, 2vw, 28px);
 	--paper-edges: url("../assets/christmas/note-edge-masks.webp");
+	--review-stock: #f3e2cb url("../assets/christmas/review-stock.webp") center / cover no-repeat;
 	isolation: isolate;
 	overflow: clip;
 	padding-bottom: clamp(1rem, 2vw, 1.75rem);
@@ -109,7 +110,7 @@
 	[data-note="main"] {
 		isolation: isolate;
 		border-radius: 3px;
-		background: #f7ead8 url("/img/feedbacks/note-2.webp") center 53% / 138% auto no-repeat;
+		background: var(--review-stock);
 		box-shadow: 0 2px 4px #071c1666;
 	}
 	[data-note="main"] > img {
@@ -120,10 +121,23 @@
 		mix-blend-mode: darken;
 	}
 	[data-note^="note-"] {
+		isolation: isolate;
 		filter: drop-shadow(0 3px 2px #071c1680);
 	}
+	/* Lay the photographed tape, clip and ink over the stock inside the same cutout. */
+	[data-note^="note-"]::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: var(--review-stock);
+	}
+	[data-note^="note-"]::before,
 	[data-note^="note-"] > img {
 		mask: var(--paper-edges) var(--cutout, 0% 0%) / 300% 200% no-repeat;
+	}
+	[data-note^="note-"] > img {
+		mix-blend-mode: darken;
 	}
 	[data-note="note-2"] { --cutout: 50% 0%; }
 	[data-note="note-3"] { --cutout: 100% 0%; }
