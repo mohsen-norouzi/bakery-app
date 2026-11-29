@@ -44,7 +44,7 @@ const PAGES = {
 	"/cookies": {
 		title: "Cookies | Bavo Bakes",
 		description: ACTIVE_COLLECTION === "christmas"
-			? "Explore our Christmas cookies alongside everyday favourites and the original Fudgy Brownie. Baked fresh to order in Barcelona, with delivery and pickup available."
+			? "Explore our Christmas cookies and the original Fudgy Brownie. Baked fresh to order in Barcelona, with delivery and pickup available."
 			: "Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
 	},
 	"/about": {

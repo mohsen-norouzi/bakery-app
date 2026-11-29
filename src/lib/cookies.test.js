@@ -1,15 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ACTIVE_COLLECTION, COOKIES } from "./cookies.js";
+import { ACTIVE_COLLECTION, ALL_PRODUCTS, COOKIES } from "./cookies.js";
 import { getQuote } from "./pricing.js";
 
-test("every regular treat stays on the menu when a seasonal collection is added", () => {
-	const names = COOKIES.map((product) => product.name);
+test("the full everyday collection is retained between seasons", () => {
+	const names = ALL_PRODUCTS.map((product) => product.name);
 	for (const name of ["Sea Salt Chocolate Chip", "Cardamom & Pistachio", "Hazelnut + Chocolate",
 		"Fudgy Brownie", "Chocolate Chip", "Triple Chocolate", "Raisin Cookie"]) {
 		assert.ok(names.includes(name), name);
 	}
 	assert.equal(new Set(names).size, names.length);
+});
+
+test("the Christmas menu offers the six seasonal cookies and the original brownie", {
+	skip: ACTIVE_COLLECTION !== "christmas",
+}, () => {
+	assert.deepEqual(COOKIES.map((item) => item.name).sort(), [
+		"Brownie Cookie", "Fudgy Brownie", "Ginger Cookie", "Raisin Cookie",
+		"Red Velvet", "Sea Salt Chocolate Chip", "Triple Chocolate",
+	]);
 });
 
 test("the Christmas Brownie Cookie and the original brownie can be ordered together", {

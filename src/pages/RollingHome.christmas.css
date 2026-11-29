@@ -56,10 +56,6 @@
 		visibility: hidden;
 	}
 	&[data-entrance="ready"] .icing-snow { visibility: visible; }
-	.icing-snow[data-still-start] {
-		--delay-direction: -1;
-		visibility: visible;
-	}
 	.icing-snow > span {
 		position: absolute;
 		top: 0;
@@ -67,10 +63,19 @@
 		aspect-ratio: 87 / 96;
 		background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
 		animation: icing-crystal-fall linear infinite backwards paused;
-		animation-delay: calc(var(--delay-direction, 1) * var(--entry-delay));
+		animation-delay: var(--entry-delay);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		&[data-entrance="ready"] .icing-snow > span { animation-play-state: running; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.icing-snow { visibility: visible; }
+		.icing-snow > span {
+			animation: none;
+			top: var(--still-y);
+			opacity: var(--flake-opacity);
+			transform: rotate(var(--turn));
+		}
 	}
 	@media (max-width: 900px) {
 		.icing-snow > span:nth-child(n + 31) { display: none; }
@@ -109,7 +114,7 @@
 		border-top: 1px dashed #bca58199;
 		pointer-events: none;
 	}
-	.treat-ticket-count { background-color: #efdbb8; }
+	.treat-ticket-count { background-color: transparent; }
 	.ticket-action-face[data-ready="true"] { background-color: #792a31; }
 	.bubble-outline { fill: #fff2db; stroke: #bfa176; }
 

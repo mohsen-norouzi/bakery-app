@@ -25,7 +25,7 @@ function Cookies() {
 						<em>Find your favourites.</em>
 					</h1>
 					<p>
-						{ACTIVE_COLLECTION === "christmas" ? "Christmas cookies, everyday favourites and fudgy brownies" : "Cookies and fudgy brownies"},
+						{ACTIVE_COLLECTION === "christmas" ? "Christmas cookies and our original Fudgy Brownie" : "Cookies and fudgy brownies"},
 						{" "}handmade in Barcelona and baked to order. Find your favourite flavours and make a box of your own.
 					</p>
 					<a className="season-text-link" href="#classics">

@@ -93,14 +93,15 @@ const christmasCookies = [
 	...cookie,
 }));
 
-// Christmas photos take precedence for matching flavours. Every regular treat stays on sale.
 const christmas = ACTIVE_COLLECTION === "christmas";
+export const COOKIES = christmas ? [...christmasCookies, everyday.brownie] : everydayCookies;
+
+// Keep both collections available for product lookups, preferring the active photos.
 const [featured, other] = christmas ? [christmasCookies, everydayCookies] : [everydayCookies, christmasCookies];
 export const ALL_PRODUCTS = [
 	...featured,
 	...other.filter((cookie) => !featured.some((item) => item.image === cookie.image)),
 ];
-export const COOKIES = christmas ? ALL_PRODUCTS : everydayCookies;
 
 /** Whether this product can be ordered vegan. */
 export function hasVeganOption(name) {

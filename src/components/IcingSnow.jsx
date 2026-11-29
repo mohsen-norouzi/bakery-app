@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 // Distribute even the first few flakes across the wall so the smaller phone set covers it too.
 const crystals = Array.from({ length: 42 }, (_, index) => {
 	const duration = 24 + ((index * 7) % 17);
@@ -14,6 +12,7 @@ const crystals = Array.from({ length: 42 }, (_, index) => {
 				"--sway": `${(index % 2 ? -1 : 1) * (7 + (index % 9))}px`,
 				"--flake-opacity": 0.54 + (index % 6) * 0.075,
 				"--entry-delay": `${phase * duration}s`,
+				"--still-y": `${phase * 100}%`,
 				animationDuration: `${duration}s`,
 			}}
 		/>
@@ -21,7 +20,5 @@ const crystals = Array.from({ length: 42 }, (_, index) => {
 });
 
 export default function IcingSnow() {
-	// Start reduced-motion visits with settled crystals. Later preference changes simply pause or resume.
-	const [stillStart] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-	return <div className="icing-snow" data-still-start={stillStart || undefined} aria-hidden="true">{crystals}</div>;
+	return <div className="icing-snow" aria-hidden="true">{crystals}</div>;
 }
