@@ -275,17 +275,39 @@
 
 @media (max-width: 600px) {
 	.rolling-home[data-theme="christmas"] {
-		/* The awning spacer keeps the slots aligned while the backing paints the complete sign. */
-		.strip-awning::before { content: none; }
+		[data-mobile-expanded] .treat-ticket-paper {
+			--cap-top: 15cqw;
+			--cap-bottom: 7.5cqw;
+		}
+		[data-mobile-expanded] .treat-ticket-rows {
+			box-sizing: content-box;
+			border-top: 1px solid #c6a583;
+			box-shadow: none;
+		}
 		.mobile-order-strip {
+			--strip-rim: 1.25cqw;
+			--cap-top: clamp(19px, 8.6vw, 42px);
+			--cap-bottom: clamp(10px, 3vw, 15px);
 			background: transparent;
-			border-color: transparent;
-			border-image: var(--ticket-art) 150 70 75 fill / clamp(19px, 8.6vw, 42px) 7% clamp(10px, 3vw, 15px) / 0 stretch;
 			box-shadow: 1px 4px 7px #061c1773;
 		}
-		.rolling-browse {
-			background-color: #fff3de;
-			border-color: var(--brass);
+		/* Keep the awning and studded foot full-width. Overlap their joins by one
+		   pixel with the middle 303px of the 528px artwork, including both rails. */
+		[data-mobile-expanded] .treat-ticket-paper, .mobile-order-strip {
+			border: 1px solid transparent;
+			border-image: var(--ticket-art) 150 0 75 / var(--cap-top) 0 var(--cap-bottom) stretch;
+		}
+		[data-mobile-expanded] .treat-ticket-paper::before, .strip-awning::before {
+			content: "";
+			position: absolute;
+			inset: calc(var(--cap-top) - 2px) -1px calc(var(--cap-bottom) - 2px);
+			background: var(--ticket-art) center 66.666667% / 100% calc(100% * 528 / 303) no-repeat;
+			pointer-events: none;
+		}
+		.strip-awning::before {
+			z-index: -1;
+			aspect-ratio: auto;
+			transform: none;
 		}
 		.mobile-order-strip[data-hanging] .strip-footer {
 			background: linear-gradient(120deg, #ffedce, #f4e3c7 67%, #f7e8cf);

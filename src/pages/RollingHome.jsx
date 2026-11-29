@@ -63,22 +63,12 @@ export default function RollingHome() {
 	const [preferVegan, setPreferVegan] = useState(false);
 	const [settledTreat, setSettledTreat] = useState(null);
 	const [hasBrowsed, setHasBrowsed] = useState(false);
+	const [showSwipeHint, setShowSwipeHint] = useState(false);
 	const [pickCue, setPickCue] = useState(0);
 	const { message, showAddHint } = useBakerConversation(settledTreat, hasBrowsed);
 	const { addTreat } = useTreatFlight(rootRef);
 	const cookie = cookies[active];
 	const vegan = cookie.vegan !== false && preferVegan;
-
-	useLayoutEffect(() => {
-		const selected = rootRef.current.querySelector('.rolling-thumb[aria-current="true"]');
-		const strip = selected.parentElement;
-		if (window.innerWidth >= 800 || strip.scrollWidth <= strip.clientWidth) return;
-		const left = selected.getBoundingClientRect().left - strip.getBoundingClientRect().left;
-		strip.scrollBy({
-			left: left + (selected.offsetWidth - strip.clientWidth) / 2,
-			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-		});
-	}, [active]);
 
 	function pointToCookie() {
 		setPickCue((cue) => cue + 1);
@@ -99,6 +89,7 @@ export default function RollingHome() {
 	useLayoutEffect(() => {
 		const scope = rootRef.current;
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const mobile = window.matchMedia("(width < 800px), (pointer: coarse)");
 		const motion = {
 			position: openingStop,
 			velocity: 0,
@@ -121,7 +112,8 @@ export default function RollingHome() {
 		let scrolling = false;
 		let idleTimer;
 		let wheelTimer;
-		let stepHeight;
+		let horizontal;
+		let stepSize;
 		let ticking = false;
 		let resting = false;
 		let lastSettledTreat = null;
@@ -131,6 +123,9 @@ export default function RollingHome() {
 		let radius;
 		let opening = true;
 		let entranceTimer;
+		let swipeHintTimer;
+		let swipeOrigin = null;
+		let hasSwiped = false;
 		let disposed = false;
 
 		function draw() {
@@ -170,12 +165,24 @@ export default function RollingHome() {
 		}
 
 		function readScroll() {
-			return scope.scrollTop / firstStop.getBoundingClientRect().height;
+			return (horizontal ? scope.scrollLeft : scope.scrollTop) / stepSize;
+		}
+
+		function scrollToStop(stop, behavior = reduced.matches ? "instant" : "smooth") {
+			// A thumbnail tap, resize or loop correction is not a swipe.
+			swipeOrigin = null;
+			scope.scrollTo({
+				left: horizontal ? stop * stepSize : 0,
+				top: horizontal ? 0 : stop * stepSize,
+				behavior,
+			});
 		}
 
 		function measure() {
-			const oldStep = stepHeight;
-			stepHeight = firstStop.getBoundingClientRect().height;
+			const oldAxis = horizontal;
+			const oldStep = stepSize;
+			horizontal = mobile.matches;
+			stepSize = horizontal ? firstStop.offsetWidth : firstStop.offsetHeight;
 			radius = groups[0].getBoundingClientRect().width / 2;
 			const halfWidth = scope.getBoundingClientRect().width / 2;
 			// On phones the featured cookie sits left of centre to leave room for Bavo.
@@ -190,8 +197,8 @@ export default function RollingHome() {
 				track.style.setProperty("--arrival-x", `${startX}px`);
 				track.style.setProperty("--arrival-turn", `${rollingAngle(startX, Math.max(1, radius))}rad`);
 			}
-			if (oldStep !== stepHeight) {
-				scope.scrollTo({ top: target * stepHeight, behavior: "instant" });
+			if (oldAxis !== horizontal || oldStep !== stepSize) {
+				scrollToStop(target, "instant");
 			}
 			draw();
 		}
@@ -207,7 +214,7 @@ export default function RollingHome() {
 			if (!shift) return;
 			target += shift;
 			motion.position += shift;
-			scope.scrollTo({ top: target * stepHeight, behavior: "instant" });
+			scrollToStop(target, "instant");
 		}
 
 		function tick(_time, elapsedMs) {
@@ -232,7 +239,12 @@ export default function RollingHome() {
 		function followScroll() {
 			resting = false;
 			if (opening) return;
-			if (reduced.matches) {
+			if (horizontal && destination === null) {
+				// Follow the finger and the browser's snap on both mobile surfaces.
+				motion.position = target;
+				motion.velocity = 0;
+				tick(0, 0);
+			} else if (reduced.matches) {
 				tick(0, 0);
 			} else if (!ticking) {
 				ticking = true;
@@ -240,18 +252,11 @@ export default function RollingHome() {
 			}
 		}
 
-		function scrollToStop(stop) {
-			scope.scrollTo({
-				top: stop * stepHeight,
-				behavior: reduced.matches ? "instant" : "smooth",
-			});
-		}
-
 		function scrollEnded() {
 			if (scope.classList.contains("rolling-free-scroll")) return;
 			clearTimeout(idleTimer);
 			const stop = Math.round(readScroll());
-			if (Math.abs(scope.scrollTop - stop * stepHeight) > 1) {
+			if (Math.abs(readScroll() - stop) * stepSize > 1) {
 				scrollToStop(stop);
 				return;
 			}
@@ -262,8 +267,19 @@ export default function RollingHome() {
 		}
 
 		function onScroll() {
+			if (horizontal !== mobile.matches) measure();
+			if (swipeOrigin !== null && Math.abs(scope.scrollLeft - swipeOrigin) >= 8) {
+				hasSwiped = true;
+				swipeOrigin = null;
+				clearTimeout(swipeHintTimer);
+				setShowSwipeHint(false);
+				setHasBrowsed(true);
+			}
 			const actual = readScroll();
 			if (actual === target) return;
+			if (horizontal && destination !== null && Math.abs(actual - destination) * stepSize > 1) {
+				destination = null;
+			}
 			target = actual;
 			scrolling = true;
 			followScroll();
@@ -290,7 +306,7 @@ export default function RollingHome() {
 						? stop - cookies.length
 						: stop;
 			// The scroll surface records the choice. The cookie supplies the motion.
-			scope.scrollTo({ top: destination * stepHeight, behavior: "instant" });
+			scrollToStop(destination, "instant");
 			onScroll();
 			draw();
 		}
@@ -298,6 +314,8 @@ export default function RollingHome() {
 		function finishEntrance() {
 			opening = false;
 			scope.dataset.entrance = "ready";
+			clearTimeout(swipeHintTimer);
+			if (!hasSwiped) swipeHintTimer = setTimeout(() => setShowSwipeHint(true), 3000);
 			if (motion.position === target) tick(0, 0);
 			else followScroll();
 		}
@@ -316,10 +334,7 @@ export default function RollingHome() {
 		function motionPreferenceChanged() {
 			if (reduced.matches && scope.dataset.entrance === "rolling") finishEntrance();
 			endWheel();
-			scope.scrollTo({
-				top: Math.round(readScroll()) * stepHeight,
-				behavior: "instant",
-			});
+			scrollToStop(Math.round(readScroll()), "instant");
 			scrollEnded();
 		}
 
@@ -327,6 +342,7 @@ export default function RollingHome() {
 		const layoutObserver = new ResizeObserver(measure);
 		layoutObserver.observe(stage);
 		layoutObserver.observe(firstStop);
+		mobile.addEventListener("change", measure);
 		track.addEventListener("animationend", entranceEnded);
 		// Prepare the featured cookie and both peeking neighbours before revealing the track.
 		Promise.allSettled(photos.filter((_, i) => isOpeningNeighbour(i)).map((photo) => photo.decode()))
@@ -337,34 +353,39 @@ export default function RollingHome() {
 			});
 		navigateRef.current = go;
 
+		function watchSwipe(event) {
+			if (horizontal && !hasSwiped && !event.target.closest(".hero-order-box")) {
+				swipeOrigin = scope.scrollLeft;
+			}
+		}
+
 		// Some mice end a native gesture after every notch. Leave snapping off
 		// throughout a burst, then settle the scroll surface once on release.
 		const wheel = (event) => {
-			const strip = event.target.closest(".rolling-flavours");
-			if (strip && window.innerWidth < 800 && strip.scrollWidth > strip.clientWidth && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
 			if (event.target.closest(".treat-ticket-rows, .strip-items")) return;
 			if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
+			if (horizontal) {
+				if (swipeOrigin === null && Math.abs(event.deltaX) > Math.abs(event.deltaY)) watchSwipe(event);
+				return;
+			}
 			clearTimeout(wheelTimer);
 			scope.classList.add("rolling-free-scroll");
 			if (destination !== null && ticking && !reduced.matches) {
 				// Take over from the cookie on screen when a click is interrupted.
-				scope.scrollTo({
-					top: motion.position * stepHeight,
-					behavior: "instant",
-				});
+				scrollToStop(motion.position, "instant");
 			}
 			destination = null;
 			if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
 				event.preventDefault();
 				const unit =
-					event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stepHeight : 1;
+					event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stepSize : 1;
 				scope.scrollBy({ top: event.deltaX * unit, behavior: "instant" });
 			}
 			wheelTimer = setTimeout(() => {
 				const stop = Math.round(readScroll());
 				endWheel();
 				scrollToStop(stop);
-				if (Math.abs(scope.scrollTop - stop * stepHeight) <= 1) scrollEnded();
+				if (Math.abs(readScroll() - stop) * stepSize <= 1) scrollEnded();
 			}, 145);
 		};
 		const keys = (event) => {
@@ -380,6 +401,7 @@ export default function RollingHome() {
 				navigateRef.current?.(activeRef.current + step, step);
 			}
 		};
+		scope.addEventListener("pointerdown", watchSwipe, { passive: true });
 		scope.addEventListener("wheel", wheel, { passive: false });
 		scope.addEventListener("scroll", onScroll, { passive: true });
 		scope.addEventListener("scrollend", scrollEnded);
@@ -388,13 +410,16 @@ export default function RollingHome() {
 		return () => {
 			disposed = true;
 			clearTimeout(entranceTimer);
+			clearTimeout(swipeHintTimer);
 			track.removeEventListener("animationend", entranceEnded);
 			delete scope.dataset.entrance;
+			scope.removeEventListener("pointerdown", watchSwipe);
 			scope.removeEventListener("wheel", wheel);
 			scope.removeEventListener("scroll", onScroll);
 			scope.removeEventListener("scrollend", scrollEnded);
 			window.removeEventListener("keydown", keys);
 			layoutObserver.disconnect();
+			mobile.removeEventListener("change", measure);
 			reduced.removeEventListener("change", motionPreferenceChanged);
 			clearTimeout(idleTimer);
 			endWheel();
@@ -449,14 +474,11 @@ export default function RollingHome() {
 							) : (
 								<p className="rolling-recipe-only">Classic</p>
 							)}
-						</div>
-						<div className="rolling-browse" role="group" aria-label="Browse treats">
-							<button type="button" aria-label="Previous treat" onClick={() => navigateRef.current?.(active - 1, -1)}>
-								<span aria-hidden="true">‹</span> Prev
-							</button>
-							<button type="button" aria-label="Next treat" onClick={() => navigateRef.current?.(active + 1, 1)}>
-								Next <span aria-hidden="true">›</span>
-							</button>
+							<p className="rolling-swipe-hint" aria-hidden={!showSwipeHint}>
+								<span aria-hidden="true">←</span>
+								Swipe<span className="sr-only"> left or right to browse treats</span>
+								<span aria-hidden="true">→</span>
+							</p>
 						</div>
 						<BakerConversation message={message} christmas={homeTheme === "christmas"} />
 						<div className="rolling-ground" aria-hidden="true" />

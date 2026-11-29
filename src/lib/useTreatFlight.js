@@ -44,7 +44,7 @@ function landingBounds(destination, fallbackRatio) {
 	return end;
 }
 
-function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, running) {
+function flyToSlot({ source, origin, newLine, fillsEmptyBox, addMarkOpacity }, destination, running) {
 	const end = landingBounds(destination, origin.width / origin.height);
 	if (!origin.width || !end.width) return;
 	// Copy the already decoded photo, including the actual cutout on the hero
@@ -94,7 +94,10 @@ function flyToSlot({ source, origin, newLine, fillsEmptyBox }, destination, runn
 	document.body.append(copy);
 	const cell = destination.closest("[data-product]");
 	const fillsPlaceholder = fillsEmptyBox || (newLine && cell.matches(".strip-treat"));
-	if (fillsPlaceholder) cell.dataset.firstArrival = "flying";
+	if (fillsPlaceholder) {
+		if (addMarkOpacity !== undefined) cell.style.setProperty("--arrival-mark-opacity", addMarkOpacity);
+		cell.dataset.firstArrival = "flying";
+	}
 	const hide =
 		newLine &&
 		destination.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -160,15 +163,17 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 	const running = useRef(new Map());
 
 	function addTreat(product, vegan = false, trigger) {
-		const compact = rootRef.current?.querySelector(".strip-items");
-		const matchesSlot = (name, recipe) => name === product.name && (compact || recipe === vegan);
+		const matchesSlot = (name, recipe) => name === product.name && recipe === vegan;
 		const existing = items.some((item) => matchesSlot(item.name, item.vegan))
 			|| pending.current.some((addition) => matchesSlot(addition.product.name, addition.vegan));
 		const artwork = window.matchMedia(reduceMotion).matches
 			? null
 			: getSource(rootRef.current, product, trigger);
 		const fillsEmptyBox = items.length === 0 && pending.current.length === 0;
-		pending.current.push({ ...artwork, product, vegan, newLine: !existing, fillsEmptyBox });
+		// The mobile landing slot inherits the plus exactly as it looked at the tap.
+		const addWell = artwork && !existing && rootRef.current.querySelector(".strip-treat.treat-ticket-placeholder .treat-ticket-well");
+		const addMarkOpacity = addWell ? getComputedStyle(addWell, "::after").opacity : undefined;
+		pending.current.push({ ...artwork, product, vegan, newLine: !existing, fillsEmptyBox, addMarkOpacity });
 		addItem(product.name, vegan);
 	}
 
@@ -196,7 +201,7 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 		for (const addition of pending.current.splice(0)) {
 			const product = `[data-product="${addition.product.image}"]`;
 			const destination = rootRef.current.querySelector(
-				`:is(.strip-treat${product}, .treat-ticket-cell${product}[data-vegan="${addition.vegan}"]) .treat-ticket-well img`,
+				`:is(.strip-treat, .treat-ticket-cell)${product}[data-vegan="${addition.vegan}"] .treat-ticket-well img`,
 			);
 			if (!destination) continue;
 			const row = destination.closest("li");
@@ -204,8 +209,15 @@ export function useTreatFlight(rootRef, getSource = rollingSource) {
 			if (list.classList.contains("strip-items")) {
 				const bounds = row.getBoundingClientRect();
 				const viewport = list.getBoundingClientRect();
+				// On a crowded tray, leave the next plus in view beside the landing cookie.
+				const nextSlot = addition.newLine && list.querySelector(".treat-ticket-placeholder")?.closest("li");
+				let right = bounds.right;
+				if (nextSlot) {
+					const paddedRight = nextSlot.getBoundingClientRect().right + parseFloat(getComputedStyle(list).paddingRight);
+					right = Math.max(right, Math.min(paddedRight, bounds.left + viewport.width));
+				}
 				if (bounds.left < viewport.left) list.scrollLeft += bounds.left - viewport.left;
-				else if (bounds.right > viewport.right) list.scrollLeft += bounds.right - viewport.right;
+				else if (right > viewport.right) list.scrollLeft += right - viewport.right;
 			} else {
 				const height = row.getBoundingClientRect().height;
 				const top = rowOffset(row, height);

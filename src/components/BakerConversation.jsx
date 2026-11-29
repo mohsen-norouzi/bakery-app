@@ -76,12 +76,12 @@ export function useBakerConversation(treat, hasBrowsed) {
 			};
 			readingTime = 3800;
 		} else if (message.id === "add-hint" && !hasBrowsed) {
-			const touch = window.matchMedia("(pointer: coarse)").matches;
+			const sideways = window.matchMedia("(width < 800px), (pointer: coarse)").matches;
 			next = {
 				id: "browse-hint",
 				lines: [
 					"I’ve got more!",
-					touch ? "Swipe up for a peek." : "Scroll for a peek.",
+					sideways ? "Swipe left for a peek." : "Scroll for a peek.",
 				],
 			};
 			readingTime = 4500;

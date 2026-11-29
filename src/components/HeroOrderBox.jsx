@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart } from "../context/CartContext";
 import { ALL_PRODUCTS } from "../lib/cookies";
 import { getCookieThumbnail } from "../lib/cookieImages";
 import { formatEuro, MIN_ORDER_TREATS } from "../lib/pricing";
+import { LeafIcon } from "./icons";
 
 const displayNames = {
 	"sea-salt-chocolate-chip": "Sea salt",
@@ -135,10 +136,22 @@ export function HomeOrderBox(props) {
 function MobileOrderBox(props) {
 	const { items, itemCount, quote, checkoutUrl } = useCart();
 	const [expanded, setExpanded] = useState(false);
-	const [capacity, setCapacity] = useState(1);
+	const [{ columns, maxRows }, setLayout] = useState({ columns: 1, maxRows: 1 });
+	const rows = Math.min(maxRows, Math.ceil((items.length + 1) / columns));
+	const emptySlots = Math.max(1, columns * rows - items.length);
+	const slotRow = index => 1 + Math.floor(index / columns) % rows;
 	const stripRef = useRef(null);
 	const toggle = useRef(null);
 	const wasExpanded = useRef(false);
+	const previousBox = useRef(null);
+	const showDetails = useCallback((open) => {
+		const box = toggle.current.closest(".hero-order-box");
+		previousBox.current = {
+			height: box.getBoundingClientRect().height,
+			footerTop: box.querySelector(".strip-footer, .treat-ticket-total").getBoundingClientRect().top,
+		};
+		setExpanded(open);
+	}, []);
 	useLayoutEffect(() => {
 		if (expanded) return;
 		const strip = stripRef.current;
@@ -146,76 +159,103 @@ function MobileOrderBox(props) {
 		const recipe = stage.querySelector(".rolling-recipe");
 		const list = strip.querySelector(".strip-items");
 		function fitStrip() {
-			// Use the resting layout so the entrance animation cannot change the decision.
-			const gap = recipe.offsetTop - strip.offsetTop - strip.offsetHeight;
+			// Budget from a single row, independently of the current or animated panel height.
+			const slot = list.querySelector(".strip-treat");
+			const slotHeight = slot.offsetHeight;
+			const listStyle = getComputedStyle(list);
+			const lineStyle = getComputedStyle(list.parentElement);
+			const firstRowBottom = list.offsetTop + slotHeight + parseFloat(listStyle.paddingTop)
+				+ parseFloat(listStyle.paddingBottom) + parseFloat(lineStyle.paddingBottom) + strip.clientTop * 2;
+			const spare = recipe.offsetTop - strip.offsetTop - firstRowBottom - 16;
 			const css = getComputedStyle(strip);
-			const required = parseFloat(css.getPropertyValue("--shelf-drop"))
-				+ parseFloat(css.getPropertyValue("--shelf-height")) + 16;
-			strip.toggleAttribute("data-hanging", gap >= required);
-			const spacing = parseFloat(getComputedStyle(list).columnGap);
-			const slot = list.querySelector(".strip-treat").offsetWidth;
-			setCapacity(Math.max(1, Math.floor((list.clientWidth + spacing) / (slot + spacing))));
+			const shelfHeight = parseFloat(css.getPropertyValue("--shelf-drop")) + parseFloat(css.getPropertyValue("--shelf-height"));
+			const hanging = spare >= shelfHeight;
+			strip.toggleAttribute("data-hanging", hanging);
+			const width = list.clientWidth - parseFloat(listStyle.paddingLeft) - parseFloat(listStyle.paddingRight);
+			const gap = parseFloat(listStyle.columnGap);
+			const columns = Math.max(1, Math.floor((width + gap) / (slot.offsetWidth + gap)));
+			const maxRows = 1 + Math.floor(Math.max(0, spare - (hanging ? shelfHeight : 0)) / (slotHeight + gap));
+			setLayout(old => old.columns === columns && old.maxRows === maxRows ? old : { columns, maxRows });
 		}
 		fitStrip();
 		const observer = new ResizeObserver(fitStrip);
-		for (const element of [stage, recipe, strip, list]) observer.observe(element);
+		for (const element of [stage, recipe, list]) observer.observe(element);
 		return () => observer.disconnect();
 	}, [expanded, props.featured]);
 	useLayoutEffect(() => {
 		if (expanded || wasExpanded.current) toggle.current?.focus({ preventScroll: true });
 		wasExpanded.current = expanded;
+		const previous = previousBox.current;
+		previousBox.current = null;
+		if (!previous || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const box = toggle.current.closest(".hero-order-box");
+		const timing = { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" };
+		const resize = box.animate([{ height: `${previous.height}px` }, { height: `${box.offsetHeight}px` }], timing);
+		const footer = box.querySelector(".strip-footer, .treat-ticket-total");
+		const dy = previous.footerTop - footer.getBoundingClientRect().top;
+		const slide = footer.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], timing);
+		return () => { resize.cancel(); slide.cancel(); };
 	}, [expanded]);
 	useEffect(() => {
 		if (!expanded) return;
-		function escape(event) {
-			if (event.key === "Escape") setExpanded(false);
+		const box = toggle.current.closest(".hero-order-box");
+		function closeOnOutsideClick(event) {
+			if (box.contains(event.target)) return;
+			// Let the outside control keep focus when the box folds away.
+			wasExpanded.current = false;
+			showDetails(false);
 		}
+		function escape(event) {
+			if (event.key === "Escape") showDetails(false);
+		}
+		document.addEventListener("click", closeOnOutsideClick, true);
 		window.addEventListener("keydown", escape);
-		return () => window.removeEventListener("keydown", escape);
-	}, [expanded]);
+		return () => {
+			document.removeEventListener("click", closeOnOutsideClick, true);
+			window.removeEventListener("keydown", escape);
+		};
+	}, [expanded, showDetails]);
 	if (expanded) {
 		return (
 			<HeroOrderBox
 				{...props}
 				toggleRef={toggle}
-				onCollapse={() => setExpanded(false)}
+				onCollapse={() => showDetails(false)}
 				onPickMore={() => {
 					wasExpanded.current = false;
-					setExpanded(false);
+					showDetails(false);
 					props.onPickMore();
 				}}
 			/>
 		);
 	}
-	const quantities = new Map();
-	for (const { name, quantity } of items) {
-		quantities.set(name, (quantities.get(name) ?? 0) + quantity);
-	}
 	return (
 		<aside ref={stripRef} className="hero-order-box mobile-order-strip" aria-label="Your treat box">
 			<div className="strip-awning" aria-hidden="true" />
 			<div className="strip-line">
-				<ul className="strip-items" aria-label="Treats in your box" style={{ "--strip-capacity": capacity }}>
-					{Array.from(quantities, ([name, quantity]) => {
+				<ul className="strip-items" aria-label="Treats in your box" style={{ "--strip-capacity": columns, "--strip-rows": rows }}>
+					{items.map(({ name, vegan, quantity }, index) => {
 						const product = products.get(name);
+						const recipe = vegan ? "Vegan" : "Classic";
 						return (
-							<li key={product.image}>
-								<button type="button" className="strip-treat" data-product={product.image}
-									aria-label={`Review ${name}, quantity ${quantity}`} onClick={() => setExpanded(true)}>
+							<li key={`${product.image}-${recipe}`} style={{ gridRow: slotRow(index) }}>
+								<button type="button" className="strip-treat" data-product={product.image} data-vegan={vegan}
+									aria-label={`Review ${name} (${recipe}), quantity ${quantity}`} onClick={() => showDetails(true)}>
 									<span className="treat-ticket-well"><img src={getCookieThumbnail(product)} alt="" /></span>
+									{vegan && <span className="strip-vegan-badge" aria-hidden="true"><LeafIcon /></span>}
 									<span className="strip-quantity" aria-hidden="true"><RollingTicketText value={quantity} /></span>
 								</button>
 							</li>
 						);
 					})}
-					{Array.from({ length: Math.max(0, capacity - quantities.size) }, (_, index) => {
-						if (index === 0 && !quantities.has(props.featured.name)) {
+					{Array.from({ length: emptySlots }, (_, index) => {
+						if (index === 0) {
 							return (
-								<li key="add-featured">
+								<li key="add-featured" style={{ gridRow: slotRow(items.length) }}>
 									<button type="button" className="strip-treat treat-ticket-placeholder"
 										aria-label={`${itemCount ? "Add" : "Add your first treat:"} ${props.featured.name}, ${props.featuredVegan ? "Vegan" : "Classic"}`}
 										onClick={() => props.addTreat(props.featured, props.featuredVegan)}>
-										<span className="treat-ticket-well" aria-hidden="true">+</span>
+										<span className="treat-ticket-well" aria-hidden="true" />
 									</button>
 								</li>
 							);
@@ -232,7 +272,7 @@ function MobileOrderBox(props) {
 					<ReceiptCheckout count={itemCount} url={checkoutUrl} onPickMore={props.onPickMore} onPickHint={props.onPickHint} />
 					<button ref={toggle} type="button" className="strip-total" aria-expanded={false}
 						aria-label={`Review your treat box, ${itemCount} ${itemCount === 1 ? "treat" : "treats"}, ${formatEuro(quote.total)}`}
-						onClick={() => setExpanded(true)}>
+						onClick={() => showDetails(true)}>
 						<TicketPrices quote={quote} />
 					</button>
 				</div>
@@ -246,7 +286,7 @@ function TicketPrices({ quote }) {
 	const original = quote.saved > 0 ? formatEuro(quote.was) : null;
 	const label = original ? `Before discount ${original}, after discount ${total}` : `Box total ${total}`;
 	return (
-		<span className="ticket-prices">
+		<span className="ticket-prices" data-total={total}>
 			<RollingTicketText value={quote.total} text={label} delay={180}>
 				{original && <del>{original}</del>}
 				<strong>{total}</strong>
