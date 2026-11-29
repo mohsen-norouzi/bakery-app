@@ -73,18 +73,18 @@ export const WALL_STATS = [
 		id: "rating",
 		icon: "heart",
 		value: `${Number.isInteger(averageRating) ? averageRating : averageRating.toFixed(1)} / 5`,
-		label: "Average Rating",
+		label: "Average rating",
 	},
 	{
 		id: "notes",
 		icon: "mail",
 		value: count.format(QUOTES.length),
-		label: "Love Notes",
+		label: "Love notes",
 	},
 	{
 		id: "cookies",
 		icon: "cookie",
 		value: count.format(total("cookies")),
-		label: "Cookies Delivered",
+		label: "Cookies delivered",
 	},
 ];

@@ -1,6 +1,15 @@
 import { HeartIcon } from "../icons";
 
-function WallIntro() {
+function WallIntro({ simple = false }) {
+	if (simple) {
+		return (
+			<h1 className="flex items-center justify-center gap-2 font-display text-[clamp(1.625rem,3vw,2.25rem)] leading-tight text-brown">
+				Kind words
+				<HeartIcon className="size-[0.72em]" />
+			</h1>
+		);
+	}
+
 	return (
 		<div className="text-center">
 			<p className="flex items-center justify-center gap-2 text-xs font-medium tracking-[0.25em] text-brown/70">

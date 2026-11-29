@@ -1,11 +1,9 @@
 import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import christmasLogo from "../assets/christmas/gift-cookie-logo.webp";
-import compactChristmasLogo from "../assets/christmas/gift-cookie-logo-compact.webp";
 import { HomeOrderBox } from "../components/HeroOrderBox";
 import IcingSnow from "../components/IcingSnow";
-import Logo from "../components/Logo";
+import StorefrontHeader from "../components/StorefrontHeader";
+import { storefrontTheme } from "../lib/storefrontTheme";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
 import { getCookieThumbnail, getRollingPhoto } from "../lib/cookieImages";
@@ -17,8 +15,6 @@ import {
 import { useTreatFlight } from "../lib/useTreatFlight";
 import "./RollingHome.css";
 import "./RollingHome.christmas.css";
-
-const homeTheme = import.meta.env.VITE_HOME_THEME ?? "christmas";
 
 const holidayMenu = ACTIVE_COLLECTION === "christmas";
 const openingFlavour = holidayMenu ? "red-velvet" : "sea-salt-chocolate-chip";
@@ -431,25 +427,12 @@ export default function RollingHome() {
 	}, []);
 
 	return (
-		<main id="main-content" className="rolling-home" data-theme={homeTheme} ref={rootRef}>
+		<main id="main-content" className="rolling-home" data-theme={storefrontTheme} ref={rootRef}>
 			<div className="rolling-viewport">
 				<div className="rolling-frame">
-					<header className="rolling-header">
-						{homeTheme === "christmas" ? (
-							<Link to="/" className="christmas-logo">
-								<picture>
-									<source media="(max-width: 639px)" srcSet={compactChristmasLogo} width="636" height="125" />
-									<img src={christmasLogo} width="828" height="240" alt="Bavo Bakes home" />
-								</picture>
-							</Link>
-						) : <Logo compact />}
-						<nav aria-label="Main navigation">
-							<Link to="/cookies">Explore cookies</Link>
-							<Link to="/about">Our story</Link>
-						</nav>
-					</header>
+					<StorefrontHeader />
 					<div className="rolling-stage">
-						{homeTheme === "christmas" && <IcingSnow />}
+						{storefrontTheme === "christmas" && <IcingSnow />}
 						<HomeOrderBox
 							showCheckout
 							onPickHint={pointToCookie}
@@ -489,7 +472,7 @@ export default function RollingHome() {
 								<span aria-hidden="true">→</span>
 							</p>
 						</div>
-						<BakerConversation message={message} christmas={homeTheme === "christmas"} />
+						<BakerConversation message={message} christmas={storefrontTheme === "christmas"} />
 						<div className="rolling-ground" aria-hidden="true" />
 						<div className="rolling-cookie-track">
 							{cookies.map((item, i) => (

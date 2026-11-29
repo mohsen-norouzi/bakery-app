@@ -1,0 +1,133 @@
+.feedback-wall[data-theme="christmas"] {
+	--rim-height: clamp(18px, 2vw, 28px);
+	--paper-edges: url("../assets/christmas/note-edge-masks.webp");
+	isolation: isolate;
+	overflow: clip;
+	padding-bottom: clamp(1rem, 2vw, 1.75rem);
+	background:
+		linear-gradient(100deg, #06271940, #173c2c0d 48%, #082b203b),
+		#173b2e url("../assets/christmas/evergreen-brick.webp") center top /
+		clamp(420px, 50vw, 840px) auto repeat;
+}
+
+.feedback-wall[data-theme="christmas"]::before {
+	content: "";
+	display: block;
+	position: sticky;
+	top: 0;
+	z-index: 11;
+	height: var(--rim-height);
+	margin-bottom: calc(-1 * var(--rim-height));
+	pointer-events: none;
+	border-bottom: 2px solid #b69758;
+	box-shadow: 0 1px 2px #09231880;
+	background:
+		url("../assets/christmas/snow-crystals.webp") center top / 720px auto repeat-x,
+		#103828 url("../assets/christmas/pine-glaze.webp") center / 360px;
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-intro {
+	--color-brown: #fff0cf;
+	padding-block: calc(var(--rim-height) + clamp(10px, 1.3vw, 18px)) clamp(12px, 1.5vw, 20px);
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-notes {
+	max-width: 46rem;
+	margin-inline: auto;
+}
+
+@media (min-width: 80rem) {
+	.feedback-wall[data-theme="christmas"] .feedback-wall-notes {
+		max-width: 68rem;
+	}
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-note {
+	margin-bottom: clamp(8px, 1.2vw, 16px);
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-stats {
+	margin-top: clamp(6px, 1vw, 14px);
+	padding-inline: clamp(8px, 2vw, 20px);
+}
+
+.feedback-stat-slips {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(0px, 0.5vw, 6px);
+}
+
+.feedback-stat-slip {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 22% 5% 16%;
+	color: var(--color-brown);
+	font-family: var(--font-display);
+	text-align: center;
+}
+
+/* Each third contains a different taped slip, including its deckled edge. */
+.feedback-stat-slip::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: url("../assets/christmas/stat-slips.webp") left center / 300% 100% no-repeat;
+	filter: drop-shadow(0 1px 1px rgb(3 17 10 / 48%))
+		drop-shadow(1px 5px 4px rgb(3 17 10 / 55%));
+}
+
+.feedback-stat-slip:nth-child(2)::before {
+	background-position-x: center;
+}
+
+.feedback-stat-slip:nth-child(3)::before {
+	background-position-x: right;
+}
+
+.feedback-stat-slip dd {
+	order: -1;
+	font-size: clamp(1.5rem, 3vw, 2.25rem);
+	font-weight: 500;
+	line-height: 1.05;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+.feedback-stat-slip dt {
+	margin-top: 4px;
+	font-size: clamp(0.75rem, 1.4vw, 1rem);
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+/* The photographs include shadows on cream. Mask off that matte and cast
+   the shadows on the tile. The six cutouts occupy a 3 × 2 sheet in note order. */
+.feedback-wall[data-theme="christmas"] {
+	[data-note="main"] {
+		isolation: isolate;
+		border-radius: 3px;
+		background: #f7ead8 url("/img/feedbacks/note-2.webp") center 53% / 138% auto no-repeat;
+		box-shadow: 0 2px 4px #071c1666;
+	}
+	[data-note="main"] > img {
+		inset: 5%;
+		width: 90%;
+		height: 90%;
+		filter: brightness(1.05);
+		mix-blend-mode: darken;
+	}
+	[data-note^="note-"] {
+		filter: drop-shadow(0 3px 2px #071c1680);
+	}
+	[data-note^="note-"] > img {
+		mask: var(--paper-edges) var(--cutout, 0% 0%) / 300% 200% no-repeat;
+	}
+	[data-note="note-2"] { --cutout: 50% 0%; }
+	[data-note="note-3"] { --cutout: 100% 0%; }
+	[data-note="note-4"] { --cutout: 0% 100%; }
+	[data-note="note-5"] { --cutout: 50% 100%; }
+
+}

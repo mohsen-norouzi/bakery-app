@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { storefrontTheme } from "../lib/storefrontTheme";
 import FooterColumn from "./FooterColumn";
 import { HeartIcon } from "./icons";
 import Logo from "./Logo";
+import { ChristmasLogo } from "./StorefrontHeader";
 
 const CONNECT_LINKS = [
 	{ label: "Instagram", to: "https://instagram.com/bavobakes" },
@@ -9,22 +11,27 @@ const CONNECT_LINKS = [
 	{ label: "Email", to: "mailto:hello@bavobakes.com" },
 ];
 
-function Footer() {
+function Footer({ storefront = false }) {
 	return (
-		<footer className="season-footer bg-cream">
-			<div className="season-footer-note">
-				<HeartIcon /> Good cookies. Made with love.
-			</div>
+		<footer className="season-footer bg-cream" data-theme={storefront ? storefrontTheme : undefined}>
+			{!storefront && (
+				<div className="season-footer-note">
+					<HeartIcon /> Good cookies. Made with love.
+				</div>
+			)}
 			<div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
 				<div className="grid gap-12 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
 					<div className="flex justify-center lg:justify-start">
-						<Logo stacked large />
+						{storefront && storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo stacked large />}
 					</div>
 
 					<div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-4">
 						<FooterColumn
 							title="SHOP"
-							links={[{ label: "All Cookies", to: "/cookies#classics" }]}
+							links={storefront ? [
+								{ label: "Explore cookies", to: "/cookies" },
+								{ label: "Your order", to: "/order" },
+							] : [{ label: "All Cookies", to: "/cookies#classics" }]}
 						/>
 						<FooterColumn
 							title="INFO"

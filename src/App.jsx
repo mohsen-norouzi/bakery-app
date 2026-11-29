@@ -1,9 +1,10 @@
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useMatch } from "react-router-dom";
 import "./App.css";
 import FloatingOrderButton from "./components/FloatingOrderButton";
 import Header from "./components/Header";
 import PageEnter from "./components/PageEnter";
 import PageMeta from "./components/PageMeta";
+import StorefrontHeader from "./components/StorefrontHeader";
 import { CartProvider } from "./context/CartContext";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -19,9 +20,10 @@ import Terms from "./pages/Terms";
 function SiteLayout() {
 	const { pathname } = useLocation();
 	const isRollingHome = pathname === "/";
+	const isFeedback = useMatch("/feedback");
 	return (
 		<div className="bg-cream font-sans">
-			{!isRollingHome && <Header />}
+			{!isRollingHome && (isFeedback ? <StorefrontHeader /> : <Header />)}
 			<PageEnter>
 				<Routes>
 					<Route path="/" element={<RollingHome />} />
