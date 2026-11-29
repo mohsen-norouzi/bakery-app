@@ -1,0 +1,34 @@
+.icing-snow {
+	--fall-distance: 100cqh;
+	container-type: size;
+	overflow: clip;
+	pointer-events: none;
+}
+
+.icing-snow > span {
+	position: absolute;
+	top: 0;
+	width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
+	aspect-ratio: 87 / 96;
+	background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
+	animation: icing-crystal-fall linear infinite backwards;
+	animation-delay: var(--entry-delay);
+}
+
+@keyframes icing-crystal-fall {
+	from { opacity: 0; transform: translate(0, calc(-100% - 8px)) rotate(var(--turn)); }
+	6%, 90% { opacity: var(--flake-opacity); }
+	25% { transform: translate(var(--sway), calc(var(--fall-distance) * .25 - 24px)) rotate(calc(var(--turn) + 55deg)); }
+	50% { transform: translate(0, calc(var(--fall-distance) * .5 - 16px)) rotate(calc(var(--turn) + 110deg)); }
+	75% { transform: translate(calc(-1 * var(--sway)), calc(var(--fall-distance) * .75 - 8px)) rotate(calc(var(--turn) + 165deg)); }
+	to { opacity: var(--end-opacity, var(--flake-opacity)); transform: translate(0, calc(var(--fall-distance) + 32px)) rotate(calc(var(--turn) + 220deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icing-snow > span {
+		animation: none;
+		top: var(--still-y);
+		opacity: var(--flake-opacity);
+		transform: rotate(var(--turn));
+	}
+}

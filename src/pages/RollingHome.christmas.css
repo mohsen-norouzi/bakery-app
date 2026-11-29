@@ -34,38 +34,16 @@
 	.icing-snow {
 		position: absolute;
 		inset: 0 -3.2vw;
-		container-type: size;
-		overflow: clip;
-		pointer-events: none;
-		visibility: hidden;
-	}
-	&[data-entrance="ready"] .icing-snow { visibility: visible; }
-	.icing-snow > span {
-		position: absolute;
-		top: 0;
-		width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
-		aspect-ratio: 87 / 96;
-		background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
-		animation: icing-crystal-fall linear infinite backwards paused;
-		animation-delay: var(--entry-delay);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		&[data-entrance="ready"] .icing-snow > span { animation-play-state: running; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.icing-snow { visibility: visible; }
-		.icing-snow > span {
-			animation: none;
-			top: var(--still-y);
-			opacity: var(--flake-opacity);
-			transform: rotate(var(--turn));
-		}
 	}
 	@media (max-width: 900px) {
 		.icing-snow > span:nth-child(n + 31) { display: none; }
 	}
 	@media (max-width: 600px) {
 		.icing-snow > span:nth-child(n + 19) { display: none; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		&:not([data-entrance="ready"]) .icing-snow { visibility: hidden; }
+		&:not([data-entrance="ready"]) .icing-snow > span { animation-play-state: paused; }
 	}
 
 	.rolling-recipe, .rolling-add-hint { color: var(--ivory); }
@@ -220,15 +198,6 @@
 	0%, 100% { transform: none; }
 	28% { transform: translateY(.35%) rotate(3.5deg); }
 	64% { transform: rotate(-1.75deg); }
-}
-
-@keyframes icing-crystal-fall {
-	from { opacity: 0; transform: translate(0, calc(-100% - 8px)) rotate(var(--turn)); }
-	6% { opacity: var(--flake-opacity); }
-	25% { transform: translate(var(--sway), calc(25cqh - 24px)) rotate(calc(var(--turn) + 55deg)); }
-	50% { transform: translate(0, calc(50cqh - 16px)) rotate(calc(var(--turn) + 110deg)); }
-	75% { transform: translate(calc(-1 * var(--sway)), calc(75cqh - 8px)) rotate(calc(var(--turn) + 165deg)); }
-	to { opacity: var(--flake-opacity); transform: translate(0, calc(100cqh + 32px)) rotate(calc(var(--turn) + 220deg)); }
 }
 
 @media (min-width: 800px) {

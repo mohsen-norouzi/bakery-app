@@ -1,3 +1,5 @@
+import "./IcingSnow.css";
+
 // Distribute even the first few flakes across the wall so the smaller phone set covers it too.
 const crystals = Array.from({ length: 42 }, (_, index) => {
 	const duration = 24 + ((index * 7) % 17);
