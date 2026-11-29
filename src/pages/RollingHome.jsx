@@ -2,9 +2,10 @@ import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { HomeOrderBox } from "../components/HeroOrderBox";
+import IcingSnow from "../components/IcingSnow";
 import Logo from "../components/Logo";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
-import { COOKIES } from "../lib/cookies";
+import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
 import { getCookieThumbnail, getRollingPhoto } from "../lib/cookieImages";
 import {
 	advanceCookieRoll,
@@ -17,13 +18,16 @@ import "./RollingHome.christmas.css";
 
 const homeTheme = import.meta.env.VITE_HOME_THEME ?? "christmas";
 
-// The opening strip reads left to right, with Sea Salt in the centre.
-const leftOfSeaSalt = ["brownie", "brownie-cookie", "triple-chocolate", "raisin"];
+const holidayMenu = ACTIVE_COLLECTION === "christmas";
+const openingFlavour = holidayMenu ? "red-velvet" : "sea-salt-chocolate-chip";
+const shelfOrder = holidayMenu
+	? ["brownie", "raisin", "sea-salt-chocolate-chip", "brownie-cookie", "red-velvet", "triple-chocolate"]
+	: ["brownie", "triple-chocolate", "raisin"];
 const cookies = [
-	...leftOfSeaSalt.map((image) => COOKIES.find((product) => product.image === image)).filter(Boolean),
-	...COOKIES.filter((product) => !leftOfSeaSalt.includes(product.image)),
+	...shelfOrder.map((image) => COOKIES.find((product) => product.image === image)).filter(Boolean),
+	...COOKIES.filter((product) => !shelfOrder.includes(product.image)),
 ];
-const openingIndex = cookies.findIndex((product) => product.image === "sea-salt-chocolate-chip");
+const openingIndex = cookies.findIndex((product) => product.image === openingFlavour);
 const openingStop = cookies.length + openingIndex;
 const wrapOffset = gsap.utils.wrap(-cookies.length / 2, cookies.length / 2);
 // An even shelf has one extra treat on the left of the centred selection.
@@ -411,6 +415,7 @@ export default function RollingHome() {
 						</nav>
 					</header>
 					<div className="rolling-stage">
+						{homeTheme === "christmas" && <IcingSnow />}
 						<HomeOrderBox
 							showCheckout
 							onPickHint={pointToCookie}
