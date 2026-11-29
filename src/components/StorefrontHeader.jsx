@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import compactChristmasLogo from "../assets/christmas/gift-cookie-logo-compact.webp";
 import christmasLogo from "../assets/christmas/gift-cookie-logo.webp";
 import { storefrontTheme } from "../lib/storefrontTheme";
@@ -21,7 +21,8 @@ export default function StorefrontHeader() {
 		<header className="rolling-header" data-theme={storefrontTheme}>
 			{storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo compact />}
 			<nav aria-label="Main navigation">
-				<Link to="/cookies">Explore cookies</Link>
+				<NavLink to="/cookies">Cookies</NavLink>
+				<NavLink to="/feedback">Feedback</NavLink>
 			</nav>
 		</header>
 	);
