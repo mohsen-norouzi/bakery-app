@@ -1,7 +1,6 @@
 import { storefrontTheme } from "../lib/storefrontTheme";
 import { TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
-import Reveal from "./Reveal";
 import NotePaper from "./wall/NotePaper";
 import StatsBar from "./wall/StatsBar";
 import TestimonialCard from "./wall/TestimonialCard";
@@ -53,11 +52,9 @@ function FeedbackWall() {
 				</div>
 			)}
 
-			<Reveal>
-				<div className="feedback-wall-stats relative z-10 mx-auto mt-14 max-w-2xl px-5 sm:px-8">
-					<StatsBar stats={WALL_STATS} slips={christmas} />
-				</div>
-			</Reveal>
+			<div className="feedback-wall-stats relative z-10 mx-auto mt-14 max-w-2xl px-5 sm:px-8">
+				<StatsBar stats={WALL_STATS} slips={christmas} />
+			</div>
 		</section>
 	);
 }

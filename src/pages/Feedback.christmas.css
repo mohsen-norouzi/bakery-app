@@ -1,35 +1,19 @@
 .feedback-wall[data-theme="christmas"] {
-	--rim-height: clamp(18px, 2vw, 28px);
 	--paper-edges: url("../assets/christmas/note-edge-masks.webp");
 	--review-stock: #f3e2cb url("../assets/christmas/review-stock.webp") center / cover no-repeat;
 	isolation: isolate;
 	overflow: clip;
 	padding-bottom: clamp(1rem, 2vw, 1.75rem);
 	background:
+		url("../assets/christmas/snow-crystals.webp") center top / 904px auto repeat-x,
 		linear-gradient(100deg, #06271940, #173c2c0d 48%, #082b203b),
 		#173b2e url("../assets/christmas/evergreen-brick.webp") center top /
 		clamp(420px, 50vw, 840px) auto repeat;
 }
 
-.feedback-wall[data-theme="christmas"]::before {
-	content: "";
-	display: block;
-	position: sticky;
-	top: 0;
-	z-index: 11;
-	height: var(--rim-height);
-	margin-bottom: calc(-1 * var(--rim-height));
-	pointer-events: none;
-	border-bottom: 2px solid #b69758;
-	box-shadow: 0 1px 2px #09231880;
-	background:
-		url("../assets/christmas/snow-crystals.webp") center top / 720px auto repeat-x,
-		#103828 url("../assets/christmas/pine-glaze.webp") center / 360px;
-}
-
 .feedback-wall[data-theme="christmas"] .feedback-wall-intro {
 	--color-brown: #fff0cf;
-	padding-block: calc(var(--rim-height) + clamp(10px, 1.3vw, 18px)) clamp(12px, 1.5vw, 20px);
+	padding-block: clamp(28px, 3.3vw, 46px) clamp(12px, 1.5vw, 20px);
 }
 
 .feedback-wall[data-theme="christmas"] .feedback-wall-notes {
