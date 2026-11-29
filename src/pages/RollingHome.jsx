@@ -1,6 +1,8 @@
 import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import christmasLogo from "../assets/christmas/gift-cookie-logo.webp";
+import compactChristmasLogo from "../assets/christmas/gift-cookie-logo-compact.webp";
 import { HomeOrderBox } from "../components/HeroOrderBox";
 import IcingSnow from "../components/IcingSnow";
 import Logo from "../components/Logo";
@@ -433,7 +435,14 @@ export default function RollingHome() {
 			<div className="rolling-viewport">
 				<div className="rolling-frame">
 					<header className="rolling-header">
-						<Logo compact />
+						{homeTheme === "christmas" ? (
+							<Link to="/" className="christmas-logo">
+								<picture>
+									<source media="(max-width: 639px)" srcSet={compactChristmasLogo} width="636" height="125" />
+									<img src={christmasLogo} width="828" height="240" alt="Bavo Bakes home" />
+								</picture>
+							</Link>
+						) : <Logo compact />}
 						<nav aria-label="Main navigation">
 							<Link to="/cookies">Explore cookies</Link>
 							<Link to="/about">Our story</Link>
