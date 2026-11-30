@@ -5,7 +5,7 @@ import { HeartIcon } from "./icons";
 import Reveal from "./Reveal";
 import RevealStagger from "./RevealStagger";
 
-const FAQS = [
+export const FAQS = [
 	{
 		question: "How does pricing work?",
 		answer: [

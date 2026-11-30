@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { storefrontTheme } from "../lib/storefrontTheme";
 import FooterColumn from "./FooterColumn";
 import { HeartIcon } from "./icons";
@@ -19,19 +18,16 @@ function Footer({ storefront = false }) {
 					<HeartIcon /> Good cookies. Made with love.
 				</div>
 			)}
-			<div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
-				<div className="grid gap-12 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
+			<div className="footer-inner mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
+				<div className="footer-main grid gap-12 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
 					<div className="flex justify-center lg:justify-start">
 						{storefront && storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo stacked large />}
 					</div>
 
-					<div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-4">
+					<div className="footer-columns grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-4">
 						<FooterColumn
 							title="SHOP"
-							links={storefront ? [
-								{ label: "Explore cookies", to: "/cookies" },
-								{ label: "Your order", to: "/order" },
-							] : [{ label: "All Cookies", to: "/cookies#classics" }]}
+							links={[{ label: "Explore cookies", to: "/" }]}
 						/>
 						<FooterColumn
 							title="INFO"
@@ -40,7 +36,7 @@ function Footer({ storefront = false }) {
 						<FooterColumn title="CONNECT" links={CONNECT_LINKS} />
 
 						<div>
-							<div className="flex items-center gap-2 text-xs font-medium tracking-[0.15em] text-brown/50">
+							<div className="footer-love-heading flex items-center gap-2 text-xs font-medium tracking-[0.15em] text-brown/50">
 								<span>MADE WITH LOVE</span>
 								<HeartIcon className="h-3 w-3 text-brown" />
 							</div>
@@ -54,7 +50,7 @@ function Footer({ storefront = false }) {
 					</div>
 				</div>
 
-				<div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-brown/15 pt-8 text-xs text-brown/60 sm:flex-row">
+				<div className="footer-legal mt-14 flex flex-col items-center justify-between gap-4 border-t border-brown/15 pt-8 text-xs text-brown/60 sm:flex-row">
 					<p>© 2026 Bavo Bakes. All rights reserved.</p>
 					<p>
 						Design &amp; build —{" "}
@@ -67,14 +63,6 @@ function Footer({ storefront = false }) {
 							Mohsen
 						</a>
 					</p>
-					<div className="flex gap-6">
-						<Link to="/privacy" className="transition-colors hover:text-brown">
-							Privacy Policy
-						</Link>
-						<Link to="/terms" className="transition-colors hover:text-brown">
-							Terms &amp; Conditions
-						</Link>
-					</div>
 				</div>
 			</div>
 		</footer>

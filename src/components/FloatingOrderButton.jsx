@@ -76,7 +76,7 @@ function FloatingOrderButton() {
 			} transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none`}
 		>
 			<Link
-				to={checkoutUrl ?? "/order"}
+				to={checkoutUrl ?? "/"}
 				target={checkoutUrl ? "_blank" : undefined}
 				rel="noopener noreferrer"
 				aria-label={

@@ -1,3 +1,6 @@
+:root {
+	--hanging-sign-timing: 760ms cubic-bezier(.35,.04,.18,1);
+}
 .rolling-header {
 	display: flex;
 	justify-content: space-between;

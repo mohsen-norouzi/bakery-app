@@ -1,5 +1,5 @@
 import { getCookieImageSrc } from "./cookieImages";
-import { ACTIVE_COLLECTION, COOKIES } from "./cookies";
+import { COOKIES } from "./cookies";
 import { getFlavorPrice } from "./pricing";
 
 export const SITE_URL = "https://www.bavobakes.com";
@@ -26,26 +26,10 @@ const COOKIE_PRODUCTS = COOKIES.map((cookie) => ({
 }));
 
 const PAGES = {
-	"/old": {
-		title: "Previous Homepage | Bavo Bakes",
-		description: SITE.description,
-		robots: "noindex, follow",
-	},
 	"/": {
 		title: "Homemade Cookies in Barcelona | Bavo Bakes",
 		description:
 			"Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available.",
-	},
-	"/order": {
-		title: "Build Your Cookie Box | Bavo Bakes",
-		description:
-			"Choose a box of 4, 6 or 12 handmade cookies and fill it with your favourite classic and vegan flavours.",
-	},
-	"/cookies": {
-		title: "Cookies | Bavo Bakes",
-		description: ACTIVE_COLLECTION === "christmas"
-			? "Explore our Christmas cookies and the original Fudgy Brownie. Baked fresh to order in Barcelona, with delivery and pickup available."
-			: "Explore our handmade cookies and fudgy brownies. Baked fresh to order in Barcelona, with delivery and pickup available.",
 	},
 	"/feedback": {
 		title: "Customer Feedback | Bavo Bakes",
@@ -56,16 +40,6 @@ const PAGES = {
 		title: "Contact & Order | Bavo Bakes",
 		description:
 			"Order cookies on WhatsApp, ask about delivery across Barcelona, or get in touch. We're happy to help you find your perfect box.",
-	},
-	"/privacy": {
-		title: "Privacy Policy | Bavo Bakes",
-		description:
-			"How Bavo Bakes collects and uses personal information when you contact us or order homemade cookies in Barcelona.",
-	},
-	"/terms": {
-		title: "Terms & Conditions | Bavo Bakes",
-		description:
-			"Order, delivery, pickup, and product terms for Bavo Bakes homemade cookies in Barcelona.",
 	},
 };
 
@@ -142,7 +116,7 @@ export function getCookieProductsJsonLd(origin = SITE_URL) {
 					availability: cookie.available
 						? "https://schema.org/InStock"
 						: "https://schema.org/PreOrder",
-					url: `${origin}/cookies`,
+					url: `${origin}/`,
 				},
 			};
 		}),

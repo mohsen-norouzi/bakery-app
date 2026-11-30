@@ -21,8 +21,8 @@ export default function StorefrontHeader() {
 		<header className="rolling-header" data-theme={storefrontTheme}>
 			{storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo compact />}
 			<nav aria-label="Main navigation">
-				<NavLink to="/cookies">Cookies</NavLink>
 				<NavLink to="/feedback">Feedback</NavLink>
+				<NavLink to="/contact">Contact</NavLink>
 			</nav>
 		</header>
 	);

@@ -1010,7 +1010,7 @@
 		transform: translateY(calc(-100% - var(--ticket-top) - var(--shelf-drop) - var(--shelf-height) - 1px));
 	}
 	.rolling-home[data-entrance="ready"] .hero-order-box {
-		transition: transform 760ms cubic-bezier(.35,.04,.18,1);
+		transition: transform var(--hanging-sign-timing);
 	}
 	.rolling-home[data-entrance="rolling"] {
 		--arrival-timing: 1500ms cubic-bezier(.37,0,.28,1) both;

@@ -82,7 +82,7 @@ function PageMeta() {
 		upsertLink("canonical", seo.canonical);
 		upsertJsonLd("bakery-jsonld", getBakeryJsonLd(SITE_URL));
 
-		if (pathname === "/cookies") {
+		if (pathname === "/") {
 			upsertJsonLd("products-jsonld", getCookieProductsJsonLd(SITE_URL));
 		} else {
 			removeJsonLd("products-jsonld");
