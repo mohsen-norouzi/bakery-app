@@ -37,6 +37,7 @@
 
 .apron-note {
 	--pocket-art: url("../assets/christmas/apron-cranberry.webp");
+	--pocket-color: #6e1927;
 	--paper-inset: 2.75%;
 	position: relative;
 	isolation: isolate;
@@ -59,6 +60,7 @@
 
 .apron-note:not(.apron-thanks):nth-child(4n + 2) {
 	--pocket-art: url("../assets/christmas/apron-pocket.webp");
+	--pocket-color: #193e31;
 	--paper-inset: 3.9%;
 	--corner-art: url("../assets/christmas/note-gift-bow.webp");
 	--corner-width: 40px;
@@ -67,6 +69,7 @@
 
 .apron-note:not(.apron-thanks):nth-child(4n + 3) {
 	--pocket-art: url("../assets/christmas/apron-berries.webp");
+	--pocket-color: #4c4844;
 }
 
 .apron-note:not(.apron-thanks):nth-child(4n) {
@@ -101,16 +104,18 @@
 .apron-note::after {
 	inset: auto 0 0;
 	aspect-ratio: 491 / 64;
-	background: var(--pocket-art) center bottom / 100% auto no-repeat;
+	background:
+		var(--pocket-art) center bottom / 100% auto no-repeat,
+		linear-gradient(var(--pocket-color), var(--pocket-color)) center 92% / 98% 52% no-repeat;
 	filter: drop-shadow(0 2px 2px #041c146e);
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-	.apron-note::after {
+	.apron-note-grid .apron-note::after {
 		animation: apron-pocket-fade 380ms ease-out backwards;
 	}
 
-	.apron-paper {
+	.apron-note-grid .apron-paper {
 		animation: apron-paper-rise 1.15s cubic-bezier(.23, .68, .29, 1)
 			calc(380ms + var(--paper-delay, 0ms)) backwards;
 	}

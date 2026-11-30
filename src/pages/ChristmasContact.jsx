@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import seatedBavo from "../assets/christmas/bavo-seated.webp";
-import brassTicket from "../assets/christmas/brass-ticket.webp";
 import { FAQS } from "../components/FaqSection";
 import Footer from "../components/Footer";
 import {
@@ -12,25 +11,10 @@ import {
 } from "../components/icons";
 import { useCart } from "../context/CartContext";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
-import "./ChristmasContact.css";
 
 export default function ChristmasContact() {
 	const dialog = useRef(null);
 	const [section, setSection] = useState("order");
-	const [signReady, setSignReady] = useState(false);
-
-	useEffect(() => {
-		let mounted = true;
-		const artwork = [brassTicket, seatedBavo].map((src) => {
-			const image = new Image();
-			image.src = src;
-			return image.decode();
-		});
-		Promise.allSettled(artwork).then(() => {
-			if (mounted) setSignReady(true);
-		});
-		return () => { mounted = false; };
-	}, []);
 	const { checkoutUrl } = useCart();
 	const whatsapp = checkoutUrl ?? buildWhatsAppOrderUrl();
 
@@ -46,7 +30,7 @@ export default function ChristmasContact() {
 				id="main-content"
 				aria-labelledby="contact-title"
 			>
-				<div className="contact-sign" data-ready={signReady}>
+				<div className="contact-sign">
 					<img className="contact-seated-bavo" src={seatedBavo} alt="" width="238" height="502" draggable="false" />
 					<h1 id="contact-title">
 						Say <em>hello.</em>

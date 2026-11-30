@@ -49,8 +49,12 @@
 	user-select: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.contact-sign[data-ready="false"] { visibility: hidden; }
-	.contact-sign[data-ready="true"] { animation: contact-sign-arrival var(--hanging-sign-timing) backwards; }
+	.contact-sign { animation: contact-sign-arrival var(--hanging-sign-timing) backwards; }
+}
+.contact-wall .contact-sign {
+	background-color: #f3e2cb;
+	background-clip: padding-box;
+	border-radius: 2%;
 }
 @keyframes contact-sign-arrival {
 	from { transform: translate3d(0, calc(-100% - var(--strap) - var(--bavo-height) * .284 - 1px), 0); }
@@ -100,13 +104,6 @@
 .contact-help button { min-height: 33px; }
 .contact-help::before { content: ""; order: 1; height: .85em; border-left: 1px solid #b18d54a6; }
 .contact-help button:last-child { order: 2; }
-.contact-storefront .footer-inner { width: 100%; padding: clamp(14px, 2.5dvh, 27px) 3.2% 10px; }
-.contact-storefront .footer-main { display: grid; grid-template-columns: minmax(125px,.75fr) 3fr; gap: clamp(12px, 4vw, 62px); align-items: start; }
-.contact-storefront .footer-columns { display: grid; grid-template-columns: .9fr .65fr .9fr 1.25fr; gap: 12px; }
-.contact-storefront .footer-main .christmas-logo { width: min(100%, 174px); }
-.contact-storefront .footer-columns :is(ul,p) { margin-top: 4px; }
-.contact-storefront .footer-columns li { margin-block: 0; line-height: 1.45; }
-.contact-storefront .footer-legal { margin-top: 11px; padding-top: 7px; gap: 4px 12px; }
 .contact-dialog {
 	position: fixed;
 	inset: 0;
@@ -152,13 +149,6 @@
 	.contact-sign a, .contact-help button { min-height: 30px; }
 	.contact-facts { gap: 2px 12px; max-width: calc(100% - 62px); }
 	.contact-seated-bavo { left: auto; right: -9px; transform: translateY(28.4%); }
-	.contact-storefront .footer-main { display: flex; flex-direction: column; gap: 10px; }
-	.contact-storefront .footer-main .christmas-logo { width: 116px; }
-	.contact-storefront .footer-columns { width: 100%; gap: 8px; }
-	.contact-storefront .footer-columns :is(h3,.footer-love-heading) { font-size: 9px; letter-spacing: .09em; }
-	.contact-storefront .footer-columns :is(a,p) { font-size: 11px; line-height: 1.35; }
-	.contact-storefront .footer-columns li { line-height: 1.2; }
-	.contact-storefront .footer-legal { flex-flow: row wrap; justify-content: space-between; font-size: 9px; }
 }
 @media (max-width: 380px) {
 	.contact-facts { flex-direction: column; }
@@ -169,8 +159,6 @@
 	.contact-sign h1 { font-size: 36px; margin-bottom: 3px; }
 	.contact-channels a, .contact-sign .contact-instagram, .contact-help button { min-height: 25px; }
 	.contact-facts { margin-top: 3px; padding-top: 4px; }
-	.contact-storefront .footer-inner { padding-block: 8px; }
-	.contact-storefront .footer-main { gap: 4px; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
 	.contact-storefront .rolling-header { min-height: 44px; }
@@ -184,8 +172,4 @@
 	.contact-sign::before, .contact-sign::after { top: calc(-1 * var(--strap)); }
 	.contact-channels { flex-direction: row; }
 	.contact-facts, .contact-help { margin-top: 0; }
-	.contact-storefront .footer-main { display: grid; grid-template-columns: 100px 1fr; gap: 14px; }
-	.contact-storefront .footer-main .christmas-logo { width: 95px; }
-	.contact-storefront .footer-inner { padding-block: 6px; }
-	.contact-storefront .footer-legal { margin-top: 3px; padding-top: 3px; }
 }

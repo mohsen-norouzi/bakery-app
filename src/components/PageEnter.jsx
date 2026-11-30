@@ -1,18 +1,19 @@
 import { useLayoutEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 function PageEnter({ children }) {
 	const location = useLocation();
+	const navigation = useNavigationType();
 
 	useLayoutEffect(() => {
 		const { hash } = location;
 		if (hash) {
 			const target = document.getElementById(hash.slice(1));
 			target?.scrollIntoView({ behavior: "instant", block: "start" });
-		} else {
+		} else if (navigation !== "POP") {
 			window.scrollTo({ top: 0, behavior: "instant" });
 		}
-	}, [location]);
+	}, [location, navigation]);
 
 	return <div>{children}</div>;
 }

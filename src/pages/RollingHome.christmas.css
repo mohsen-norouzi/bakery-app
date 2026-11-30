@@ -37,6 +37,11 @@
 		.icing-snow > span:nth-child(n + 19) { display: none; }
 	}
 
+	/* The first cookie can roll before any external photo arrives. */
+	.rolling-cookie[data-product="red-velvet"] .rolling-photo:not([data-loaded]) {
+		background-image: var(--cookie-preview), url("../assets/christmas/red-velvet-preview.webp?inline");
+	}
+
 	.rolling-recipe, .rolling-add-hint { color: var(--ivory); }
 	.rolling-recipe h1 em { color: #eed8ac; }
 	.rolling-recipe-options input { border-color: #dfc99d; }
@@ -171,6 +176,11 @@
 	}
 }
 
+.rolling-home[data-theme="christmas"] :is(.treat-ticket-paper, .mobile-order-strip, .rolling-flavours) {
+	background-color: #f3e2cb;
+	background-clip: padding-box;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.rolling-home[data-theme="christmas"] {
 		.chef-neck { transition: transform 280ms ease-out; }
@@ -232,7 +242,8 @@
 			--strip-rim: 1.25cqw;
 			--cap-top: clamp(19px, 8.6vw, 42px);
 			--cap-bottom: clamp(10px, 3vw, 15px);
-			background: transparent;
+			background: #f3e2cb;
+			background-clip: padding-box;
 			box-shadow: 1px 4px 7px #061c1773;
 		}
 		/* Keep the awning and studded foot full-width. Overlap their joins by one

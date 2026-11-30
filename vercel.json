@@ -1,3 +1,7 @@
 {
-	"rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+	"rewrites": [
+		{ "source": "/feedback", "destination": "/feedback/index.html" },
+		{ "source": "/contact", "destination": "/contact/index.html" },
+		{ "source": "/(.*)", "destination": "/index.html" }
+	]
 }

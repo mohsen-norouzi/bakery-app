@@ -81,8 +81,6 @@ const christmasCookies = [
 	{
 		name: "Brownie Cookie",
 		image: "brownie-cookie",
-		cutout: new URL("../assets/christmas/brownie-cookie.webp", import.meta.url).pathname,
-		thumbnail: new URL("../assets/christmas/thumb-brownie-cookie.webp", import.meta.url).pathname,
 		price: 4,
 		description: "A fudgy brownie cookie filled with cheesecake cream and topped with a little Christmas tree.",
 		bakerLine: ["A little tree on top,", "cheesecake cream inside."],

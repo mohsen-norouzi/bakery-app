@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes, useMatch } from "react-router-dom";
-import "./App.css";
 import FloatingOrderButton from "./components/FloatingOrderButton";
 import PageEnter from "./components/PageEnter";
 import PageMeta from "./components/PageMeta";
@@ -10,7 +9,7 @@ import Contact from "./pages/Contact";
 import Feedback from "./pages/Feedback";
 import RollingHome from "./pages/RollingHome";
 
-function SiteLayout() {
+export function SiteLayout() {
 	const isFeedback = useMatch("/feedback");
 	const contactRoute = useMatch("/contact");
 	const seasonalContact = contactRoute && storefrontTheme === "christmas";

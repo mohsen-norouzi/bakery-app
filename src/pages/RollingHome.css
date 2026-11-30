@@ -83,6 +83,14 @@
 	height: var(--cookie-size);
 	opacity: 0;
 }
+/* Position the opening three even if the controller is still downloading. */
+.rolling-home[data-entrance="rolling"] .rolling-cookie[data-opening-offset] { opacity: 1; }
+.rolling-home[data-entrance="rolling"] .rolling-cookie[data-opening-offset="-1"]:not([data-in-view]) {
+	left: calc(-3.2vw - var(--cookie-size) + var(--opening-peek));
+}
+.rolling-home[data-entrance="rolling"] .rolling-cookie[data-opening-offset="1"]:not([data-in-view]) {
+	left: calc(100% + 3.2vw - var(--opening-peek));
+}
 .rolling-cookie[data-in-view],
 .rolling-cookie[data-in-view] .rolling-photo {
 	will-change: transform;
@@ -94,6 +102,9 @@
 	width: 100%;
 	height: 100%;
 	overflow: visible;
+}
+.rolling-photo:not([data-loaded]) {
+	background: var(--cookie-preview) center bottom / contain no-repeat;
 }
 .rolling-ground {
 	position: absolute;
@@ -353,6 +364,7 @@
 	/* The 1050 × 718 brownie sits at the foot of its square rolling stage. */
 	--photo-height: calc(var(--cookie-size) * 718 / 1050);
 }
+.rolling-home[data-entrance="rolling"] .rolling-recipe,
 .rolling-stage[data-resting] .rolling-recipe {
 	visibility: visible;
 	opacity: 1;
@@ -998,37 +1010,34 @@
 .rolling-thumb img {
 	object-fit: contain;
 }
-.rolling-home:not([data-entrance]) :is(.rolling-cookie-track, .rolling-presenter),
-.rolling-home:not([data-entrance="ready"]) :is(.hero-order-box, .rolling-flavours) {
-	visibility: hidden;
+.rolling-home {
+	--opening-peek: calc(var(--cookie-size) / 4);
+	--cookie-roll-time: 1500ms;
+	--arrival-x: calc(-100vw - var(--cookie-size) + var(--opening-peek) - 2px);
+	--arrival-turn: -1turn;
+}
+@supports (rotate: calc(1px / 1px * 1rad)) {
+	.rolling-home { --arrival-turn: calc(var(--arrival-x) / var(--cookie-size) * 2rad); }
+}
+@media (max-width: 600px) {
+	.rolling-home { --opening-peek: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-	.rolling-home:not([data-entrance="ready"]) .hero-order-box {
-		transform: translate3d(0, calc(-100% - var(--ticket-top) - 1px), 0);
+	.rolling-home[data-entrance="rolling"] .rolling-cookie-track,
+	.rolling-home[data-entrance="rolling"] .rolling-cookie[data-opening-offset] .rolling-photo:not(.rolling-brownie-photo) {
+		animation: rolling-track-arrival var(--cookie-roll-time) cubic-bezier(.37,0,.28,1) backwards;
 	}
-	.rolling-home:not([data-entrance="ready"]) .mobile-order-strip[data-hanging] {
-		transform: translateY(calc(-100% - var(--ticket-top) - var(--shelf-drop) - var(--shelf-height) - 1px));
-	}
-	.rolling-home[data-entrance="ready"] .hero-order-box {
-		transition: transform var(--hanging-sign-timing);
-	}
-	.rolling-home[data-entrance="rolling"] {
-		--arrival-timing: 1500ms cubic-bezier(.37,0,.28,1) both;
-	}
-	.rolling-home[data-entrance="rolling"] .rolling-cookie-track {
-		animation: rolling-track-arrival var(--arrival-timing);
-	}
-	.rolling-home[data-entrance="rolling"] .rolling-cookie[data-in-view] .rolling-photo:not(.rolling-brownie-photo) {
-		animation: rolling-photo-arrival var(--arrival-timing);
+	.rolling-home[data-entrance="rolling"] .rolling-cookie[data-opening-offset] .rolling-photo:not(.rolling-brownie-photo) {
+		animation-name: rolling-photo-arrival;
 	}
 	.rolling-home[data-entrance="rolling"] .rolling-presenter {
-		animation: rolling-scene-reveal 300ms ease-out both;
+		animation: rolling-scene-reveal 300ms ease-out backwards;
 	}
-	.rolling-home:not([data-entrance="ready"]) .rolling-flavours {
-		transform: translateY(150%);
+	.rolling-home:not([data-arrived]) .hero-order-box {
+		animation: rolling-ticket-arrival var(--hanging-sign-timing) var(--cookie-roll-time) backwards;
 	}
-	.rolling-home[data-entrance="ready"] .rolling-flavours {
-		transition: transform 720ms cubic-bezier(.25,.65,.25,1);
+	.rolling-home:not([data-arrived]) .rolling-flavours {
+		animation: rolling-tray-arrival 760ms cubic-bezier(.25,.65,.25,1) var(--cookie-roll-time) backwards;
 	}
 	.treat-ticket-rows {
 		transition: height 420ms cubic-bezier(.22,1,.36,1);
@@ -1065,6 +1074,15 @@
 		animation: ticket-type-in 360ms cubic-bezier(0.22, 1, 0.36, 1)
 			var(--flavour-reveal-delay) both;
 	}
+}
+@keyframes rolling-ticket-arrival {
+	from { transform: translateY(calc(-100% - var(--ticket-top) - var(--ticket-overhang, 0px) - 1px)); }
+	to { transform: translateY(0); }
+}
+.mobile-order-strip[data-hanging] { --ticket-overhang: calc(var(--shelf-drop) + var(--shelf-height)); }
+@keyframes rolling-tray-arrival {
+	from { transform: translateY(150%); }
+	to { transform: translateY(0); }
 }
 @keyframes rolling-track-arrival {
 	from { transform: translateX(var(--arrival-x)); }
@@ -1362,4 +1380,12 @@
 		.rolling-stage .mobile-order-strip { left: 0; translate: none; width: 39vw; }
 		.rolling-recipe { left: 73%; max-width: 51vw; }
 	}
+}
+
+/* Choose the correct first-paint box before the viewport subscription starts. */
+@media (width <= 600px) {
+	#root[data-first-paint] .hero-order-box:not(.mobile-order-strip) { display: none; }
+}
+@media (width > 600px) {
+	#root[data-first-paint] .mobile-order-strip { display: none; }
 }

@@ -1,4 +1,5 @@
-import "./IcingSnow.css";
+import { useEffect, useState } from "react";
+import crystal from "../assets/christmas/icing-crystal.png";
 
 // Distribute even the first few flakes across the wall so the smaller phone set covers it too.
 const crystals = Array.from({ length: 42 }, (_, index) => {
@@ -23,5 +24,15 @@ const crystals = Array.from({ length: 42 }, (_, index) => {
 });
 
 export default function IcingSnow() {
-	return <div className="icing-snow" aria-hidden="true">{crystals}</div>;
+	const [ready, setReady] = useState(false);
+	useEffect(() => {
+		let mounted = true;
+		const image = new Image();
+		image.src = crystal;
+		image.decode().then(() => {
+			if (mounted) setReady(true);
+		}, () => {});
+		return () => { mounted = false; };
+	}, []);
+	return <div className="icing-snow" aria-hidden="true">{ready && crystals}</div>;
 }
