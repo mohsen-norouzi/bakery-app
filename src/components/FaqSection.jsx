@@ -12,14 +12,14 @@ export const FAQS = [
 			`Every cookie is 100g, with prices starting at ${formatEuro(UNIT_PRICE)} each. Mix any flavors — box savings apply automatically from 2 cookies.`,
 			cookiePriceNotes,
 			brownieOnMenu && `Brownies are ${formatEuro(brownieOnMenu.price)} each and are priced separately from cookie boxes.`,
-			"We'll confirm the total when you order.",
+			"I'll confirm the total when you order.",
 		].filter(Boolean).join(" "),
 	},
 	{
 		question: "How do I place an order?",
 		answer: (
 			<>
-				Send us a message on WhatsApp with your order details and we&apos;ll
+				Send me your order details on WhatsApp, and I’ll
 				confirm your pickup or delivery time. Not on WhatsApp? Email{" "}
 				<a
 					href="mailto:hello@bavobakes.com"
@@ -27,30 +27,30 @@ export const FAQS = [
 				>
 					hello@bavobakes.com
 				</a>{" "}
-				or DM us on Instagram.
+				or DM me on Instagram.
 			</>
 		),
 	},
 	{
 		question: "How long do cookies stay fresh?",
 		answer: ACTIVE_COLLECTION === "christmas"
-			? "Ask us about storage when you order, especially for Red Velvet and Brownie Cookie, which are filled with cheesecake cream."
+			? "Ask me about storage when you order, especially for Red Velvet and Brownie Cookie, which are filled with cheesecake cream."
 			: "Enjoy them within 5 days at room temperature, or freeze them for up to 2 months.",
 	},
 	{
 		question: "Do you offer local delivery?",
 		answer:
-			"Yes! We deliver across Barcelona. Just let us know your address when you order.",
+			"Yes! I deliver across Barcelona. Just let me know your address when you order.",
 	},
 	{
 		question: "Can I pick up my order?",
 		answer:
-			"Of course — pickup is available at our kitchen in Les Corts, Barcelona.",
+			"Of course — pickup is available at my kitchen in Les Corts, Barcelona.",
 	},
 	{
 		question: "Do you offer gift notes?",
 		answer:
-			"Yes, add a personal note at checkout and we'll include it in your package.",
+			"Yes, add a personal note at checkout and I'll include it in your package.",
 	},
 	{
 		question: "Are your cookies suitable for gifting?",
@@ -78,7 +78,7 @@ function FaqSection() {
 							</h2>
 
 							<p className="mt-4 text-brown/70">
-								Everything you need to know about our cookies, orders, and
+								Everything you need to know about my cookies, orders, and
 								delivery.
 							</p>
 

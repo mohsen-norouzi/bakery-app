@@ -159,21 +159,21 @@ export default function ChristmasContact() {
 					) : (
 						<>
 							<p>
-								Send us a message on WhatsApp with your order details, and we’ll
+								Send me your order details on WhatsApp, and I’ll
 								confirm your pickup or delivery time.
 							</p>
 							<a href={whatsapp} target="_blank" rel="noreferrer">
-								Message us on WhatsApp ↗
+								Message me on WhatsApp ↗
 							</a>
 							<p>
-								You can also <a href="mailto:hello@bavobakes.com">email us</a>{" "}
+								You can also <a href="mailto:hello@bavobakes.com">email me</a>{" "}
 								or{" "}
 								<a
 									href="https://instagram.com/bavobakes"
 									target="_blank"
 									rel="noreferrer"
 								>
-									DM us on Instagram
+									DM me on Instagram
 								</a>
 								.
 							</p>

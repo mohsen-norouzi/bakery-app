@@ -27,7 +27,7 @@ function Hero() {
 					</h1>
 					<p className="hero-description">
 						Your favourite cookies and fudgy brownies, baked fresh in small
-						batches. From our kitchen in Barcelona to your happy moments.
+						batches. From my kitchen in Barcelona to your happy moments.
 					</p>
 					<div className="hero-actions">
 						<Link className="season-button" to="/cookies#classics">
@@ -42,7 +42,7 @@ function Hero() {
 			<a
 				className="hero-scroll"
 				href="#favourites"
-				aria-label="Discover our favourite cookies"
+				aria-label="Discover my favourite cookies"
 			>
 				<ArrowDownIcon />
 			</a>

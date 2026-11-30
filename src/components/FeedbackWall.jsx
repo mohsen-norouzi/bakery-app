@@ -2,7 +2,7 @@ import { storefrontTheme } from "../lib/storefrontTheme";
 import { CHRISTMAS_TESTIMONIALS, TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
 import ApronPocketNote from "./wall/ApronPocketNote";
-import NotePaper from "./wall/NotePaper";
+import { NOTES } from "../lib/notes";
 import StatsBar from "./wall/StatsBar";
 import TestimonialCard from "./wall/TestimonialCard";
 import Wall from "./wall/Wall";
@@ -48,7 +48,10 @@ function FeedbackWall() {
 						{TESTIMONIALS.map((item) => (
 							<WallItem key={item.id} rotate={item.rotate} className="feedback-wall-note">
 								{item.kind === "image" ? (
-									<NotePaper note={item.note} />
+									<aside className="classic-thanks" aria-label="A note from Bavo" style={{ aspectRatio: NOTES[item.note].ratio }}>
+										<img src={NOTES[item.note].src} alt="" loading="lazy" />
+										<p>{NOTES[item.note].alt}</p>
+									</aside>
 								) : (
 									<TestimonialCard {...item} />
 								)}

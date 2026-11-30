@@ -25,8 +25,7 @@
 	.rolling-recipe h1 em { color: #eed8ac; }
 	.rolling-recipe-options input { border-color: #dfc99d; }
 	.rolling-recipe-options input:checked { background: radial-gradient(circle, #ffe8b8 0 43%, transparent 48%); }
-	:is(.rolling-recipe, .rolling-cookie) :focus-visible,
-	.rolling-cookie:focus-visible { outline-color: #ffe6ae; }
+	.rolling-cookie::after { color: var(--ivory); }
 
 	.rolling-stage .hero-order-box::before,
 	.rolling-stage .hero-order-box::after {

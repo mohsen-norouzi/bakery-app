@@ -39,16 +39,32 @@ export default function StorefrontHeader({ showBasket = false }) {
 			delete menu.dataset.measured;
 			return;
 		}
+		const hover = window.matchMedia("(hover: hover)");
 		function alignUnderline() {
-			menu.style.setProperty("--underline-x", `${active.offsetLeft}px`);
-			menu.style.setProperty("--underline-width", `${active.offsetWidth}px`);
+			const focused = menu.querySelector("a:focus-visible");
+			const hovered = hover.matches && menu.querySelector("a:hover");
+			const link = focused || hovered || active;
+			menu.style.setProperty("--underline-x", `${link.offsetLeft}px`);
+			menu.style.setProperty("--underline-width", `${link.getBoundingClientRect().width}px`);
 			menu.dataset.measured = "";
 		}
+		// Read after focus and hover have settled, including when Tab leaves the menu.
+		let frame;
+		function scheduleAlignment() {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(alignUnderline);
+		}
+		const events = ["focusin", "focusout", "pointerover", "pointerout"];
+		for (const event of events) menu.addEventListener(event, scheduleAlignment);
 		alignUnderline();
 		const observer = new ResizeObserver(alignUnderline);
 		observer.observe(menu);
 		for (const link of menu.querySelectorAll("a")) observer.observe(link);
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+			for (const event of events) menu.removeEventListener(event, scheduleAlignment);
+		};
 	}, [pathname]);
 
 	return (
@@ -59,6 +75,7 @@ export default function StorefrontHeader({ showBasket = false }) {
 					<NavLink className="storefront-menu-link" to="/" end>Cookies</NavLink>
 					<NavLink className="storefront-menu-link" to="/feedback">Feedback</NavLink>
 					<NavLink className="storefront-menu-link" to="/contact">Contact</NavLink>
+					<span className="storefront-menu-indicator" aria-hidden="true" />
 				</div>
 				<div className="storefront-basket-slot" inert={!showBasket}>
 					<div>

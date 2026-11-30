@@ -692,9 +692,12 @@
 .rolling-thumb[aria-current="true"]::after {
 	opacity: 1;
 }
-.rolling-frame :focus-visible {
-	outline: 2px solid var(--color-brown);
-	outline-offset: 5px;
+.rolling-thumb img {
+	border-bottom: var(--link-underline-thickness) solid transparent;
+}
+.rolling-thumb:focus-visible img { border-bottom-color: currentColor; }
+@media (hover: hover) {
+	.rolling-thumb:hover img { border-bottom-color: currentColor; }
 }
 .rolling-frame button:disabled {
 	cursor: default;
@@ -847,10 +850,6 @@
 	background: #f1dfc5;
 	border-color: #b5936e;
 }
-.treat-ticket-quantity button:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 1px;
-}
 .treat-ticket-well {
 	width: 10cqw;
 	aspect-ratio: 1;
@@ -888,10 +887,6 @@
 }
 [data-first-arrival="flying"] .treat-ticket-well::before {
 	opacity: 1;
-}
-.treat-ticket-placeholder:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: -2px;
 }
 .treat-ticket-well img {
 	display: block;
@@ -951,10 +946,6 @@
 	border-radius: inherit;
 	background: transparent;
 }
-.ticket-checkout:focus-visible {
-	outline: 2px solid #573116;
-	outline-offset: 2px;
-}
 .treat-ticket-total strong {
 	font: 600 6.8cqw / 1 var(--font-sans);
 	letter-spacing: -0.04em;
@@ -1000,10 +991,6 @@
 .rolling-cookie[data-in-view] {
 	cursor: pointer;
 	pointer-events: auto;
-}
-.rolling-cookie:focus-visible {
-	outline-offset: -3px;
-	border-radius: 50%;
 }
 .treat-in-flight {
 	position: fixed;
@@ -1357,7 +1344,6 @@
 	}
 	.mobile-order-strip:not([data-hanging]) .strip-total .ticket-number { grid-area: 1 / 1; }
 	.strip-footer .ticket-checkout::after { content: ""; position: absolute; inset: -5px 0; }
-	.strip-treat:focus-visible { outline-offset: -2px; }
 	[data-mobile-expanded] .treat-ticket-count {
 		display: inline-flex;
 		align-items: center;

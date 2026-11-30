@@ -27,9 +27,9 @@ function OurStory() {
 					cookies should make people smile.
 				</p>
 				<p>
-					That’s still our favourite ingredient. From chocolate-studded classics
+					That’s still my favourite ingredient. From chocolate-studded classics
 					to fragrant cardamom and pistachio, every batch is made with care,
-					from our home to yours.
+					from my home to yours.
 				</p>
 			</Reveal>
 		</section>

@@ -39,7 +39,7 @@ const PAGES = {
 	"/contact": {
 		title: "Contact & Order | Bavo Bakes",
 		description:
-			"Order cookies on WhatsApp, ask about delivery across Barcelona, or get in touch. We're happy to help you find your perfect box.",
+			"Order cookies on WhatsApp, ask about delivery across Barcelona, or get in touch. I'm happy to help you find your perfect box.",
 	},
 };
 
