@@ -14,7 +14,7 @@ import Logo from "./Logo";
 export function ChristmasLogo({ footer = false }) {
 	const sizes = footer ? "(max-width: 700px) 116px, 174px" : "(max-width: 639px) clamp(144px,42vw,198px), clamp(172px,16vw,200px)";
 	return (
-		<Link to="/" className="christmas-logo">
+		<Link to="/" className="storefront-logo christmas-logo">
 			<picture>
 				<source media="(max-width: 639px)" sizes={sizes}
 					srcSet={`${compactLogo200} 200w, ${compactLogo400} 400w, ${compactChristmasLogo} 636w`}
@@ -39,32 +39,17 @@ export default function StorefrontHeader({ showBasket = false }) {
 			delete menu.dataset.measured;
 			return;
 		}
-		const hover = window.matchMedia("(hover: hover)");
 		function alignUnderline() {
-			const focused = menu.querySelector("a:focus-visible");
-			const hovered = hover.matches && menu.querySelector("a:hover");
-			const link = focused || hovered || active;
-			menu.style.setProperty("--underline-x", `${link.offsetLeft}px`);
-			menu.style.setProperty("--underline-width", `${link.getBoundingClientRect().width}px`);
+			const bounds = active.getBoundingClientRect();
+			menu.style.setProperty("--underline-x", `${bounds.left - menu.getBoundingClientRect().left}px`);
+			menu.style.setProperty("--underline-width", `${bounds.width}px`);
 			menu.dataset.measured = "";
 		}
-		// Read after focus and hover have settled, including when Tab leaves the menu.
-		let frame;
-		function scheduleAlignment() {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(alignUnderline);
-		}
-		const events = ["focusin", "focusout", "pointerover", "pointerout"];
-		for (const event of events) menu.addEventListener(event, scheduleAlignment);
 		alignUnderline();
 		const observer = new ResizeObserver(alignUnderline);
 		observer.observe(menu);
 		for (const link of menu.querySelectorAll("a")) observer.observe(link);
-		return () => {
-			observer.disconnect();
-			cancelAnimationFrame(frame);
-			for (const event of events) menu.removeEventListener(event, scheduleAlignment);
-		};
+		return () => observer.disconnect();
 	}, [pathname]);
 
 	return (

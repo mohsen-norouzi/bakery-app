@@ -27,19 +27,25 @@ body {
 }
 :focus { outline: none; }
 :where(a, button, summary, select, label:has(input), .ticket-action-face) {
-	text-decoration: underline solid transparent var(--link-underline-thickness);
+	text-decoration: var(--idle-link-line, underline) solid transparent var(--link-underline-thickness);
 	text-underline-offset: var(--link-underline-offset);
 	text-decoration-skip-ink: none;
+}
+/* High-contrast palettes can turn transparent decorations into visible lines. */
+@media (forced-colors: active) {
+	:root { --idle-link-line: none; }
 }
 :where(a, button, summary, select):focus-visible,
 label:has(input:focus-visible),
 .ticket-action:has(.ticket-checkout:focus-visible) .ticket-action-face {
+	text-decoration-line: underline;
 	text-decoration-color: currentColor;
 }
 @media (hover: hover) {
 	:where(a, button, summary, select):hover,
 	label:has(input):hover,
 	.ticket-action:has(.ticket-checkout:hover) .ticket-action-face {
+		text-decoration-line: underline;
 		text-decoration-color: currentColor;
 	}
 }

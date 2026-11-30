@@ -34,7 +34,7 @@ function Logo({ stacked = false, large = false, compact = false, onNavigate }) {
 		<Link
 			to="/"
 			onClick={onNavigate}
-			className={`flex min-w-0 items-center ${
+			className={`storefront-logo flex min-w-0 items-center ${
 				stacked ? "flex-col gap-3" : compact ? "gap-2" : "gap-3"
 			}`}
 		>

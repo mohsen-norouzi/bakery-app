@@ -692,12 +692,9 @@
 .rolling-thumb[aria-current="true"]::after {
 	opacity: 1;
 }
-.rolling-thumb img {
-	border-bottom: var(--link-underline-thickness) solid transparent;
-}
-.rolling-thumb:focus-visible img { border-bottom-color: currentColor; }
+.rolling-thumb:focus-visible img { border-bottom: var(--link-underline-thickness) solid currentColor; }
 @media (hover: hover) {
-	.rolling-thumb:hover img { border-bottom-color: currentColor; }
+	.rolling-thumb:hover img { border-bottom: var(--link-underline-thickness) solid currentColor; }
 }
 .rolling-frame button:disabled {
 	cursor: default;

@@ -1,4 +1,8 @@
 :root {
+	--storefront-hover-ink: #805019;
+	--storefront-focus-ink: #792735;
+	--storefront-focus-fill: #f5d58d;
+	--storefront-on-focus: #322516;
 	--hanging-sign-timing: 760ms cubic-bezier(.35,.04,.18,1);
 }
 html[data-storefront-theme="christmas"] {
@@ -8,6 +12,7 @@ html[data-storefront-theme="christmas"] {
 		#173b2e url("../assets/christmas/evergreen-brick.webp") center top / clamp(420px, 50vw, 840px) auto repeat;
 }
 .rolling-header {
+	position: relative;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -16,7 +21,8 @@ html[data-storefront-theme="christmas"] {
 	padding: 22px 3.2%;
 	background-color: var(--color-cream);
 	border-bottom: 1px solid #d8c4a9;
-	z-index: 5;
+	/* Classic contact art extends behind the header at z-index 10. */
+	z-index: 11;
 }
 .rolling-header nav {
 	display: flex;
@@ -47,10 +53,16 @@ html[data-storefront-theme="christmas"] {
 	align-items: center;
 	min-height: 44px;
 }
-.storefront-menu:not([data-measured]) [aria-current="page"] {
-	text-decoration-color: currentColor;
+.storefront-menu-link,
+.storefront-logo,
+.storefront-basket {
+	text-decoration-line: none;
 }
-.storefront-menu[data-measured] .storefront-menu-link { text-decoration-line: none; }
+.storefront-menu:not([data-measured]) [aria-current="page"] {
+	text-decoration-line: underline;
+	text-decoration-color: var(--current-page-ink, var(--color-brown));
+}
+.storefront-menu:not([data-measured]) .storefront-menu-indicator { visibility: hidden; }
 
 /* The moving line sits on the menu text's baseline, just like a text underline. */
 .storefront-menu-indicator {
@@ -84,28 +96,76 @@ html[data-storefront-theme="christmas"] {
 	height: 44px;
 	margin-left: max(0px, calc(var(--menu-gap) - 10px));
 }
-/* Image-only controls draw the same line beneath their artwork. */
-:is(.storefront-basket, .christmas-logo, .rolling-cookie, .strip-treat, .rolling-thumb) {
+/* The underline belongs to the route. Pointer and keyboard cues stay on their own targets. */
+.storefront-menu-link, .storefront-basket { isolation: isolate; }
+.storefront-menu-link::before, .storefront-basket::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+	background-color: var(--storefront-focus-fill);
+	opacity: 0;
+}
+.storefront-menu-link::before {
+	inset: calc(50% - .72em) -.28em;
+	border-radius: .25em;
+}
+.storefront-basket::before {
+	inset: 0;
+	margin: auto;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+}
+@media (hover: hover) {
+	:is(.storefront-menu-link, .storefront-basket):hover:not(:focus-visible) {
+		color: var(--storefront-hover-ink);
+	}
+}
+:is(.storefront-menu-link, .storefront-basket):focus-visible {
+	color: var(--storefront-on-focus);
+}
+:is(.storefront-menu-link, .storefront-basket):focus-visible::before { opacity: 1; }
+.storefront-logo:focus-visible {
+	filter: drop-shadow(0 0 2px var(--storefront-focus-ink)) drop-shadow(0 0 4px var(--storefront-focus-ink));
+}
+:is(.footer-inner, .contact-hanging, .contact-dialog) :is(a, button, summary):not(.storefront-logo):focus-visible {
+	color: var(--storefront-focus-ink);
+}
+@media (forced-colors: active) {
+	:is(.storefront-menu-link, .storefront-basket):focus-visible {
+		forced-color-adjust: none;
+		--storefront-on-focus: HighlightText;
+		--storefront-focus-fill: Highlight;
+	}
+	.storefront-logo:focus-visible {
+		filter: none;
+		forced-color-adjust: none;
+		background-color: Highlight;
+	}
+}
+/* Cookie controls keep their own artwork indicators. */
+:is(.rolling-cookie, .strip-treat, .rolling-thumb) {
 	text-decoration-line: none;
 }
-:is(.storefront-basket, .christmas-logo, .rolling-cookie, .strip-treat)::after {
+:is(.rolling-cookie, .strip-treat)::after {
 	content: "";
 	position: absolute;
 	z-index: 1;
 	bottom: 2px;
 	left: 50%;
 	width: min(65%, 2em);
-	border-bottom: var(--link-underline-thickness) solid transparent;
+	border-bottom: var(--link-underline-thickness) solid currentColor;
+	opacity: 0;
 	transform: translateX(-50%);
 	pointer-events: none;
 }
-.christmas-logo::after { width: 100%; bottom: 0; }
-:is(.storefront-basket, .christmas-logo, .rolling-cookie, .strip-treat):focus-visible::after {
-	border-color: currentColor;
+:is(.rolling-cookie, .strip-treat):focus-visible::after {
+	opacity: 1;
 }
 @media (hover: hover) {
-	:is(.storefront-basket, .christmas-logo, .rolling-cookie, button.strip-treat):hover::after {
-		border-color: currentColor;
+	:is(.rolling-cookie, button.strip-treat):hover::after {
+		opacity: 1;
 	}
 }
 .storefront-basket-count {
@@ -122,14 +182,17 @@ html[data-storefront-theme="christmas"] {
 	text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
+	.storefront-menu-link, .storefront-basket { transition: color 160ms ease; }
+	.storefront-menu-link::before, .storefront-basket::before { transition: opacity 160ms ease; }
+	.storefront-logo { transition: filter 160ms ease; }
 	.storefront-menu[data-measured] .storefront-menu-indicator::after {
 		transition: transform 360ms cubic-bezier(.22,.7,.22,1), width 360ms ease;
 	}
 	:where(.footer-inner a, .contact-hanging a, .contact-hanging button, .contact-dialog a, .contact-dialog summary) {
 		transition: color 160ms ease, text-decoration-color 160ms ease;
 	}
-	:is(.storefront-basket, .christmas-logo, .rolling-cookie, button.strip-treat)::after {
-		transition: border-color 160ms ease;
+	:is(.rolling-cookie, button.strip-treat)::after {
+		transition: opacity 160ms ease;
 	}
 	.storefront-basket-slot {
 		transition: grid-template-columns 320ms cubic-bezier(.22,.7,.22,1), opacity 220ms ease;
@@ -159,6 +222,8 @@ html[data-storefront-theme="christmas"] {
 }
 
 :is(.rolling-header, .season-footer)[data-theme="christmas"] {
+	--storefront-hover-ink: #e5b56b;
+	--storefront-focus-ink: #ffe09a;
 	color: #fff0cf;
 	background:
 		url("../assets/christmas/snow-ledge.webp") 117px top / 904px auto repeat-x,
@@ -167,6 +232,7 @@ html[data-storefront-theme="christmas"] {
 }
 
 .rolling-header[data-theme="christmas"] {
+	--current-page-ink: #fff0cf;
 	column-gap: 12px;
 	padding-block: 0;
 	border-bottom-color: #c4a067;
