@@ -1,13 +1,19 @@
+import { ACTIVE_COLLECTION } from "../lib/cookies";
+import { brownieOnMenu, cookiePriceNotes, formatEuro, UNIT_PRICE } from "../lib/pricing";
 import FaqItem from "./FaqItem";
 import { HeartIcon } from "./icons";
 import Reveal from "./Reveal";
 import RevealStagger from "./RevealStagger";
 
-const FAQS = [
+export const FAQS = [
 	{
 		question: "How does pricing work?",
-		answer:
-			"Every cookie is 100g and €5 on its own. Mix any flavors — boxes of 2, 4, 6, 8, or 10 are a little less than paying €5 each. Cardamom & Pistachio is +€0.50 per cookie. Brownies are €4.50 each and are priced separately from cookie boxes. We'll confirm the total when you order.",
+		answer: [
+			`Every cookie is 100g, with prices starting at ${formatEuro(UNIT_PRICE)} each. Mix any flavors — box savings apply automatically from 2 cookies.`,
+			cookiePriceNotes,
+			brownieOnMenu && `Brownies are ${formatEuro(brownieOnMenu.price)} each and are priced separately from cookie boxes.`,
+			"We'll confirm the total when you order.",
+		].filter(Boolean).join(" "),
 	},
 	{
 		question: "How do I place an order?",
@@ -27,8 +33,9 @@ const FAQS = [
 	},
 	{
 		question: "How long do cookies stay fresh?",
-		answer:
-			"Enjoy them within 5 days at room temperature, or freeze them for up to 2 months.",
+		answer: ACTIVE_COLLECTION === "christmas"
+			? "Ask us about storage when you order, especially for Red Velvet and Brownie Cookie, which are filled with cheesecake cream."
+			: "Enjoy them within 5 days at room temperature, or freeze them for up to 2 months.",
 	},
 	{
 		question: "Do you offer local delivery?",
@@ -87,6 +94,7 @@ function FaqSection() {
 
 					<RevealStagger
 						className="rounded-2xl bg-sand px-8 py-2"
+						itemClassName="h-auto"
 						stagger={100}
 						delay={120}
 					>

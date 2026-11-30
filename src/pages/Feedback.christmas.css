@@ -1,0 +1,231 @@
+.feedback-wall[data-theme="christmas"] {
+	--review-stock: #f3e2cb url("../assets/christmas/review-stock.webp") center / cover no-repeat;
+	isolation: isolate;
+	overflow: clip;
+	padding-bottom: clamp(1rem, 2vw, 1.75rem);
+	background: var(--storefront-wall);
+}
+
+.feedback-wall > .icing-snow {
+	position: absolute;
+	inset: 0;
+	--fall-distance: min(75svh, 640px);
+	--end-opacity: 0;
+}
+
+/* Spread the starting points along the wall; each flake only travels a short distance. */
+@media (prefers-reduced-motion: no-preference) {
+	.feedback-wall > .icing-snow > span {
+		top: max(0px, calc(var(--still-y) - var(--fall-distance) / 2));
+	}
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-intro {
+	--color-brown: #fff0cf;
+	padding-block: clamp(28px, 3.3vw, 46px) clamp(12px, 1.5vw, 20px);
+}
+
+.apron-note-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 18.75rem));
+	align-items: start;
+	justify-content: center;
+	gap: clamp(14px, 1.6vw, 24px);
+	margin-inline: auto;
+	width: min(calc(100% - 32px), 60rem);
+}
+
+.apron-note {
+	--pocket-art: url("../assets/christmas/apron-cranberry.webp");
+	--paper-inset: 2.75%;
+	position: relative;
+	isolation: isolate;
+	color: #402913;
+	font: 1rem/1.3 Georgia, serif;
+	overflow-wrap: anywhere;
+}
+
+/* Conceal the sheet below the lip while leaving room above for its bow. */
+.apron-paper-window {
+	clip-path: inset(-16px -6px 6px);
+}
+
+.apron-paper {
+	position: relative;
+	isolation: isolate;
+	margin: 0;
+	padding: 13px 8% 35px;
+}
+
+.apron-note:not(.apron-thanks):nth-child(4n + 2) {
+	--pocket-art: url("../assets/christmas/apron-pocket.webp");
+	--paper-inset: 3.9%;
+	--corner-art: url("../assets/christmas/note-gift-bow.webp");
+	--corner-width: 40px;
+	--corner-lift: -6px;
+}
+
+.apron-note:not(.apron-thanks):nth-child(4n + 3) {
+	--pocket-art: url("../assets/christmas/apron-berries.webp");
+}
+
+.apron-note:not(.apron-thanks):nth-child(4n) {
+	--corner-art: url("../assets/christmas/note-striped-ribbon.webp");
+	--corner-width: 33px;
+	--corner-lift: -2px;
+}
+
+/* The paper grows with the quote. The stitched lip keeps its photographed proportions. */
+.apron-paper::before,
+.apron-paper::after,
+.apron-note::after {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+}
+
+.apron-paper::before {
+	z-index: -1;
+	inset: 0 var(--paper-inset) 10px;
+	border-radius: 8px 8px 4px 4px;
+	background: var(--review-stock);
+	box-shadow: inset 0 1px 0 #fff7e3, 0 2px 4px #071c1666;
+}
+
+.apron-paper::after {
+	inset: var(--corner-lift, 0) 0 0;
+	background: var(--corner-art, none) right var(--paper-inset) top / var(--corner-width, 0px) auto no-repeat;
+	filter: drop-shadow(0 2px 2px #041c146e);
+}
+
+.apron-note::after {
+	inset: auto 0 0;
+	aspect-ratio: 491 / 64;
+	background: var(--pocket-art) center bottom / 100% auto no-repeat;
+	filter: drop-shadow(0 2px 2px #041c146e);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+	.apron-note::after {
+		animation: apron-pocket-fade 380ms ease-out backwards;
+	}
+
+	.apron-paper {
+		animation: apron-paper-rise 1.15s cubic-bezier(.23, .68, .29, 1)
+			calc(380ms + var(--paper-delay, 0ms)) backwards;
+	}
+}
+
+@keyframes apron-pocket-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes apron-paper-rise {
+	from { transform: translateY(calc(100% + 12px)); }
+	to { transform: translateY(0); }
+}
+
+.apron-note blockquote,
+.apron-thanks p {
+	margin-block: 5px;
+}
+
+.apron-note figcaption {
+	color: #62432c;
+	font-size: 0.85rem;
+	line-height: 1.3;
+}
+
+.apron-thanks {
+	--corner-art: url("../assets/christmas/note-gold-bow.webp");
+	--corner-width: 42px;
+	--corner-lift: -6px;
+}
+
+.apron-thanks .apron-paper {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 54px;
+	column-gap: 4px;
+}
+
+.apron-thanks p {
+	grid-column: 1;
+	font-style: italic;
+}
+
+.apron-thanks-signature {
+	grid-column: 1;
+	width: 41px;
+}
+
+.apron-thanks-portrait {
+	grid-column: 2;
+	grid-row: 2 / 4;
+	align-self: end;
+	width: 100%;
+	transform: translateY(9px);
+}
+
+.apron-thanks svg {
+	width: 14px;
+	height: 14px;
+	color: #793e2e;
+}
+
+.feedback-wall[data-theme="christmas"] .feedback-wall-stats {
+	margin-top: clamp(6px, 1vw, 14px);
+	padding-inline: clamp(8px, 2vw, 20px);
+}
+
+.feedback-stat-slips {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(0px, 0.5vw, 6px);
+}
+
+.feedback-stat-slip {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 22% 5% 16%;
+	color: var(--color-brown);
+	font-family: var(--font-display);
+	text-align: center;
+}
+
+/* Each third contains a different taped slip, including its deckled edge. */
+.feedback-stat-slip::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: url("../assets/christmas/stat-slips.webp") left center / 300% 100% no-repeat;
+	filter: drop-shadow(0 1px 1px rgb(3 17 10 / 48%))
+		drop-shadow(1px 5px 4px rgb(3 17 10 / 55%));
+}
+
+.feedback-stat-slip:nth-child(2)::before {
+	background-position-x: center;
+}
+
+.feedback-stat-slip:nth-child(3)::before {
+	background-position-x: right;
+}
+
+.feedback-stat-slip dd {
+	order: -1;
+	font-size: clamp(1.5rem, 3vw, 2.25rem);
+	font-weight: 500;
+	line-height: 1.05;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+.feedback-stat-slip dt {
+	margin-top: 4px;
+	font-size: clamp(0.75rem, 1.4vw, 1rem);
+	line-height: 1.25;
+	text-wrap: balance;
+}

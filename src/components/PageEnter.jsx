@@ -1,22 +1,20 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 function PageEnter({ children }) {
-	const { pathname } = useLocation();
+	const location = useLocation();
 
-	useEffect(() => {
-		window.scrollTo(0, 0);
-	}, [pathname]);
+	useLayoutEffect(() => {
+		const { hash } = location;
+		if (hash) {
+			const target = document.getElementById(hash.slice(1));
+			target?.scrollIntoView({ behavior: "instant", block: "start" });
+		} else {
+			window.scrollTo({ top: 0, behavior: "instant" });
+		}
+	}, [location]);
 
-	return (
-		<div
-			key={pathname}
-			className="motion-safe:animate-page-enter"
-			style={{ animationFillMode: "both" }}
-		>
-			{children}
-		</div>
-	);
+	return <div>{children}</div>;
 }
 
 export default PageEnter;

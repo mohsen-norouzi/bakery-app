@@ -27,19 +27,9 @@ const COOKIE_PRODUCTS = COOKIES.map((cookie) => ({
 
 const PAGES = {
 	"/": {
-		title: "Bavo Bakes | Homemade Cookies in Barcelona",
+		title: "Homemade Cookies in Barcelona | Bavo Bakes",
 		description:
-			"Freshly baked homemade cookies in Barcelona. Crafted in small batches with quality ingredients, beautifully wrapped and baked to order.",
-	},
-	"/cookies": {
-		title: "Cookies | Bavo Bakes",
-		description:
-			"Browse our handmade 100g cookies and fudgy brownies. Mix any cookie flavors — €5 each, with box prices from two cookies. Brownies are €4.50. Baked fresh to order in Barcelona.",
-	},
-	"/about": {
-		title: "About Us | Bavo Bakes",
-		description:
-			"Learn about Bavo Bakes — a small Barcelona bakery making homemade cookies with real ingredients, baked fresh in small batches.",
+			"Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available.",
 	},
 	"/feedback": {
 		title: "Customer Feedback | Bavo Bakes",
@@ -50,16 +40,6 @@ const PAGES = {
 		title: "Contact & Order | Bavo Bakes",
 		description:
 			"Order cookies on WhatsApp, ask about delivery across Barcelona, or get in touch. We're happy to help you find your perfect box.",
-	},
-	"/privacy": {
-		title: "Privacy Policy | Bavo Bakes",
-		description:
-			"How Bavo Bakes collects and uses personal information when you contact us or order homemade cookies in Barcelona.",
-	},
-	"/terms": {
-		title: "Terms & Conditions | Bavo Bakes",
-		description:
-			"Order, delivery, pickup, and product terms for Bavo Bakes homemade cookies in Barcelona.",
 	},
 };
 
@@ -88,7 +68,7 @@ export function getPageSeo(pathname) {
 		description: page.description,
 		canonical: `${SITE_URL}${pathname === "/" ? "" : pathname}`,
 		ogImage: `${SITE_URL}${SITE.ogImage}`,
-		robots: "index, follow",
+		robots: page.robots ?? "index, follow",
 	};
 }
 
@@ -136,7 +116,7 @@ export function getCookieProductsJsonLd(origin = SITE_URL) {
 					availability: cookie.available
 						? "https://schema.org/InStock"
 						: "https://schema.org/PreOrder",
-					url: `${origin}/cookies`,
+					url: `${origin}/`,
 				},
 			};
 		}),

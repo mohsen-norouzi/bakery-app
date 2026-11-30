@@ -7,7 +7,7 @@ import { NOTES } from "../../lib/notes";
  * over the tape, holes, clip, or printed flower, and it is turned to
  * match however the paper lies in the photo.
  */
-function NotePaper({ note, children }) {
+function NotePaper({ note, children, src }) {
 	const paper = NOTES[note];
 	if (!paper) return null;
 
@@ -16,10 +16,11 @@ function NotePaper({ note, children }) {
 	return (
 		<div
 			className="relative flex flex-col justify-center"
+			data-note={note}
 			style={{ aspectRatio: paper.ratio }}
 		>
 			<img
-				src={paper.src}
+				src={src ?? paper.src}
 				alt={paper.alt ?? ""}
 				loading="lazy"
 				className="pointer-events-none absolute inset-0 size-full object-fill"

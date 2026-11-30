@@ -1,17 +1,32 @@
-import { formatCartContents, formatEuro, getQuote } from "./pricing";
+import { groupItems } from "./orderBoxes.js";
+import {
+	formatCartContents,
+	formatEuro,
+	getQuote,
+	isCookieItem,
+} from "./pricing.js";
 
 const WHATSAPP_NUMBER = "34666611091";
 
-export function buildWhatsAppOrderUrl(items = []) {
+export function buildWhatsAppOrderUrl(items = [], boxes = []) {
 	let message = "Hi Bavo! I'd like to place an order";
 
 	if (items.length > 0) {
-		const summary = items
-			.map(
-				(item) =>
-					`${item.quantity}x ${item.name}${item.vegan ? " (vegan)" : ""}`,
-			)
-			.join(", ");
+		const describe = (lines) =>
+			lines
+				.map(
+					(item) =>
+						`${item.quantity}x ${item.name}${item.vegan ? " (vegan)" : ""}`,
+				)
+				.join(", ");
+		const packed = boxes.filter((box) => box.slots.length > 0);
+		const parts = packed.map(
+			(box, index) =>
+				`Box ${index + 1} (${box.slots.length} of ${box.size}): ${describe(groupItems(box.slots))}`,
+		);
+		const extras = items.filter((item) => !isCookieItem(item.name));
+		if (extras.length) parts.push(`Extras: ${describe(extras)}`);
+		const summary = packed.length ? parts.join("\n") : describe(items);
 		const quote = getQuote(items);
 		const contents = formatCartContents(quote);
 

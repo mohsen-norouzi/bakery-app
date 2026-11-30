@@ -1,0 +1,71 @@
+{
+	"src": "/img/rolling/girl-push-walk-v1.png",
+	"width": 1774,
+	"height": 887,
+	"frames": [
+		{
+			"cell": [0, 0, 444, 444],
+			"viewBox": "52.06 80.6667 428.1333 329.3333",
+			"contactX": 161.203,
+			"sourceBaseline": 410,
+			"sourcePalm": [57, 163],
+			"scale": 1.214574898785425
+		},
+		{
+			"cell": [444, 0, 443, 444],
+			"viewBox": "496.06 80.6667 428.1333 329.3333",
+			"contactX": 162.0523,
+			"sourceBaseline": 410,
+			"sourcePalm": [501, 163],
+			"scale": 1.214574898785425
+		},
+		{
+			"cell": [887, 0, 444, 444],
+			"viewBox": "940.12 81.6667 422.9333 325.3333",
+			"contactX": 293.2569,
+			"sourceBaseline": 407,
+			"sourcePalm": [945, 163],
+			"scale": 1.2295081967213115
+		},
+		{
+			"cell": [1331, 0, 443, 444],
+			"viewBox": "1383.16 82.3333 419.4667 322.6667",
+			"contactX": 252.0227,
+			"sourceBaseline": 405,
+			"sourcePalm": [1388, 163],
+			"scale": 1.2396694214876034
+		},
+		{
+			"cell": [0, 444, 444, 443],
+			"viewBox": "52.06 524.6667 428.1333 329.3333",
+			"contactX": 180.8918,
+			"sourceBaseline": 854,
+			"sourcePalm": [57, 607],
+			"scale": 1.214574898785425
+		},
+		{
+			"cell": [444, 444, 443, 443],
+			"viewBox": "496.06 524.6667 428.1333 329.3333",
+			"contactX": 190.9402,
+			"sourceBaseline": 854,
+			"sourcePalm": [501, 607],
+			"scale": 1.214574898785425
+		},
+		{
+			"cell": [887, 444, 444, 443],
+			"viewBox": "940.06 523.6667 428.1333 329.3333",
+			"contactX": 311.228,
+			"sourceBaseline": 853,
+			"sourcePalm": [945, 606],
+			"scale": 1.214574898785425
+		},
+		{
+			"cell": [1331, 444, 443, 443],
+			"viewBox": "1383.04 524.3333 429.8667 330.6667",
+			"contactX": 150.1455,
+			"sourceBaseline": 855,
+			"sourcePalm": [1388, 607],
+			"scale": 1.2096774193548387
+		}
+	]
+}

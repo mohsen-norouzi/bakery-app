@@ -5,7 +5,11 @@ import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
 import Reveal from "../components/Reveal";
 
+import { storefrontTheme } from "../lib/storefrontTheme";
+import ChristmasContact from "./ChristmasContact";
+
 function Contact() {
+	if (storefrontTheme === "christmas") return <ChristmasContact />;
 	return (
 		<>
 			<PageHero src="/img/contact-bg.webp" tall>

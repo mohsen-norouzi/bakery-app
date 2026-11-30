@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { COOKIES } from "../lib/cookies";
+import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
+import { brownieOnMenu, getFlavorPrice } from "../lib/pricing";
+import { Sparkle } from "./BakeryDecor";
 import CookieCard from "./CookieCard";
 import CookiePrices from "./CookiePrices";
 import { GridIcon, ListIcon } from "./icons";
@@ -17,14 +19,26 @@ const SORT_OPTIONS = [
 function CookiesCatalog() {
 	const [sortBy, setSortBy] = useState(SORT_OPTIONS[0]);
 	const [view, setView] = useState("grid");
+	const sortedCookies = [...COOKIES].sort((a, b) => {
+		if (sortBy === "Price: Low to High")
+			return getFlavorPrice(a.name) - getFlavorPrice(b.name);
+		if (sortBy === "Price: High to Low")
+			return getFlavorPrice(b.name) - getFlavorPrice(a.name);
+		if (sortBy === "Newest")
+			return Number(b.badge === "New") - Number(a.badge === "New");
+		return 0;
+	});
 
 	return (
-		<section className="bg-cream">
-			<div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
+		<section id="classics" className="classic-catalog bg-cream">
+			<div className="season-container py-16 lg:py-24">
 				<Reveal className="relative z-20">
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div>
-							<h2 className="font-display text-4xl leading-tight text-brown">
+							<p className="season-eyebrow">
+								<Sparkle /> {ACTIVE_COLLECTION === "christmas" ? "THE CHRISTMAS MENU" : "THE EVERYDAY FAVOURITES"}
+							</p>
+							<h2 className="mt-4 font-display text-4xl leading-tight text-brown">
 								Handmade cookies,
 								<br />
 								<span className="italic">baked to perfection.</span>
@@ -83,8 +97,7 @@ function CookiesCatalog() {
 
 				<div className="mt-10 border-t border-brown/15 pt-6 text-xs font-medium tracking-widest text-brown/50">
 					{COOKIES.filter((item) => item.kind !== "brownie").length} COOKIES
-					{" · "}
-					{COOKIES.filter((item) => item.kind === "brownie").length} BROWNIE
+					{brownieOnMenu && " · 1 BROWNIE"}
 				</div>
 
 				<RevealStagger
@@ -97,7 +110,7 @@ function CookiesCatalog() {
 					stagger={120}
 					delay={100}
 				>
-					{COOKIES.map((cookie) => (
+					{sortedCookies.map((cookie) => (
 						<CookieCard key={cookie.name} {...cookie} layout={view} />
 					))}
 				</RevealStagger>

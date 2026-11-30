@@ -53,10 +53,13 @@ const THANK_YOU = {
 	rotate: 0.6,
 };
 
-const wall = [...QUOTES];
-wall.splice(Math.floor(wall.length / 2), 0, THANK_YOU);
+function wallWithThankYouAfter(count) {
+	return [...QUOTES.slice(0, count), THANK_YOU, ...QUOTES.slice(count)];
+}
 
-export const TESTIMONIALS = wall;
+export const TESTIMONIALS = wallWithThankYouAfter(Math.floor(QUOTES.length / 2));
+// The fifth pocket is the middle of the second row in the three-column layout.
+export const CHRISTMAS_TESTIMONIALS = wallWithThankYouAfter(4);
 
 const total = (field) =>
 	QUOTES.reduce((sum, quote) => sum + (quote[field] ?? 0), 0);
@@ -73,18 +76,18 @@ export const WALL_STATS = [
 		id: "rating",
 		icon: "heart",
 		value: `${Number.isInteger(averageRating) ? averageRating : averageRating.toFixed(1)} / 5`,
-		label: "Average Rating",
+		label: "Average rating",
 	},
 	{
 		id: "notes",
 		icon: "mail",
 		value: count.format(QUOTES.length),
-		label: "Love Notes",
+		label: "Love notes",
 	},
 	{
 		id: "cookies",
 		icon: "cookie",
 		value: count.format(total("cookies")),
-		label: "Cookies Delivered",
+		label: "Cookies delivered",
 	},
 ];

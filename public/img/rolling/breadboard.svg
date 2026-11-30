@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="126" viewBox="0 0 1920 126" preserveAspectRatio="none">
+  <defs>
+    <pattern id="surface" width="312" height="61" patternUnits="userSpaceOnUse">
+      <path d="m71 4-13 56" fill="none" stroke="#dbc3a5" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="edge" width="580" height="126" patternUnits="userSpaceOnUse">
+      <path d="M276 72v40" stroke="#ccb18e" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <path fill="#f0dfc8" d="M0 0h1920v126H0z"/>
+  <path fill="#f6e9d8" d="M0 0h1920v61H0z"/>
+  <path fill="url(#surface)" d="M0 0h1920v61H0z"/>
+  <path fill="url(#edge)" d="M0 71h1920v43H0z"/>
+  <path d="M0 1h1920" stroke="#997454" stroke-width="2"/>
+  <path d="M0 61h1920" stroke="#bfa381" stroke-width="2"/>
+  <path d="M0 64h1920" stroke="#ccb18e" stroke-width="1.6"/>
+  <path d="M0 70h1920" stroke="#f9eddf" stroke-width="3"/>
+  <path d="M0 114h1920" stroke="#dbc3a5" stroke-width="1.6"/>
+</svg>
