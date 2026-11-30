@@ -188,9 +188,12 @@ html[data-storefront-theme="christmas"] {
 .season-footer[data-theme="christmas"] [class~="text-brown/50"] {
 	color: #ddca9e;
 }
-.season-footer[data-theme="christmas"] a:hover {
-	text-decoration: underline;
+.season-footer[data-theme="christmas"] a:hover,
+.contact-hanging :is(a, button):hover,
+.contact-dialog a {
+	text-decoration: underline solid currentColor 1px;
 	text-underline-offset: 0.25em;
+	text-decoration-skip-ink: none;
 }
 
 .season-footer[data-theme="christmas"] .footer-inner { width: 100%; padding: clamp(14px, 2.5dvh, 27px) 3.2% 10px; }

@@ -110,7 +110,6 @@
 	justify-content: center;
 	gap: .45em;
 }
-.contact-hanging :is(a,button):hover, .contact-dialog a { text-decoration: underline; text-underline-offset: .2em; }
 .contact-hanging :is(a,button):focus-visible, .contact-dialog :focus-visible { outline: 2px solid #713327; outline-offset: 3px; border-radius: 2px; }
 .contact-hanging svg { width: 1.12em; height: 1.12em; flex: none; }
 .contact-channels, .contact-facts, .contact-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
