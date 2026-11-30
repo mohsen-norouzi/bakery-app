@@ -6,20 +6,6 @@
 	background: var(--storefront-wall);
 }
 
-.feedback-wall > .icing-snow {
-	position: absolute;
-	inset: 0;
-	--fall-distance: min(75svh, 640px);
-	--end-opacity: 0;
-}
-
-/* Spread the starting points along the wall; each flake only travels a short distance. */
-@media (prefers-reduced-motion: no-preference) {
-	.feedback-wall > .icing-snow > span {
-		top: max(0px, calc(var(--still-y) - var(--fall-distance) / 2));
-	}
-}
-
 .feedback-wall[data-theme="christmas"] .feedback-wall-intro {
 	--color-brown: #fff0cf;
 	padding-block: clamp(28px, 3.3vw, 46px) clamp(12px, 1.5vw, 20px);

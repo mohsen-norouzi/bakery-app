@@ -1,4 +1,7 @@
-import { Link, NavLink } from "react-router-dom";
+import { Basket } from "@phosphor-icons/react";
+import { useLayoutEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 import compactChristmasLogo from "../assets/christmas/gift-cookie-logo-compact.webp";
 import christmasLogo from "../assets/christmas/gift-cookie-logo.webp";
 import compactLogo200 from "../assets/christmas/gift-cookie-logo-compact-200.webp";
@@ -24,13 +27,47 @@ export function ChristmasLogo({ footer = false }) {
 	);
 }
 
-export default function StorefrontHeader() {
+export default function StorefrontHeader({ showBasket = false }) {
+	const { pathname } = useLocation();
+	const { itemCount } = useCart();
+	const menuRef = useRef(null);
+
+	useLayoutEffect(() => {
+		const menu = menuRef.current;
+		const active = menu.querySelector('[aria-current="page"]');
+		if (!active) {
+			delete menu.dataset.measured;
+			return;
+		}
+		function alignUnderline() {
+			menu.style.setProperty("--underline-x", `${active.offsetLeft}px`);
+			menu.style.setProperty("--underline-width", `${active.offsetWidth}px`);
+			menu.dataset.measured = "";
+		}
+		alignUnderline();
+		const observer = new ResizeObserver(alignUnderline);
+		observer.observe(menu);
+		for (const link of menu.querySelectorAll("a")) observer.observe(link);
+		return () => observer.disconnect();
+	}, [pathname]);
+
 	return (
 		<header className="rolling-header" data-theme={storefrontTheme}>
 			{storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo compact />}
 			<nav aria-label="Main navigation">
-				<NavLink to="/feedback">Feedback</NavLink>
-				<NavLink to="/contact">Contact</NavLink>
+				<div ref={menuRef} className="storefront-menu">
+					<NavLink className="storefront-menu-link" to="/" end>Cookies</NavLink>
+					<NavLink className="storefront-menu-link" to="/feedback">Feedback</NavLink>
+					<NavLink className="storefront-menu-link" to="/contact">Contact</NavLink>
+				</div>
+				<div className="storefront-basket-slot" inert={!showBasket}>
+					<div>
+						<Link className="storefront-basket" to="/" aria-label={`Your treat box, ${itemCount} ${itemCount === 1 ? "treat" : "treats"}`}>
+							<Basket size={23} aria-hidden="true" />
+							<span className="storefront-basket-count" key={itemCount} aria-hidden="true">{itemCount}</span>
+						</Link>
+					</div>
+				</div>
 			</nav>
 		</header>
 	);

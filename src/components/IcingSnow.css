@@ -1,4 +1,6 @@
 .icing-snow {
+	position: absolute;
+	inset: 0;
 	--fall-distance: 100cqh;
 	container-type: size;
 	overflow: clip;
@@ -10,9 +12,9 @@
 	top: 0;
 	width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
 	aspect-ratio: 87 / 96;
-	animation: icing-crystal-fall linear infinite backwards;
-	/* Start partway through the fall; the artwork fades in independently. */
-	animation-delay: calc(-3s - var(--entry-delay) * 0.72);
+	opacity: var(--flake-opacity);
+	animation: icing-crystal-fall calc(var(--duration) * var(--fall-scale, 1)) linear infinite;
+	animation-delay: calc(var(--head-start) * var(--fall-scale, 1));
 }
 
 .icing-snow > span::before {
@@ -34,12 +36,11 @@
 }
 
 @keyframes icing-crystal-fall {
-	from { opacity: 0; transform: translate(0, calc(-100% - 8px)) rotate(var(--turn)); }
-	6%, 90% { opacity: var(--flake-opacity); }
+	from { transform: translate(0, calc(-100% - 8px)) rotate(var(--turn)); }
 	25% { transform: translate(var(--sway), calc(var(--fall-distance) * .25 - 24px)) rotate(calc(var(--turn) + 55deg)); }
 	50% { transform: translate(0, calc(var(--fall-distance) * .5 - 16px)) rotate(calc(var(--turn) + 110deg)); }
 	75% { transform: translate(calc(-1 * var(--sway)), calc(var(--fall-distance) * .75 - 8px)) rotate(calc(var(--turn) + 165deg)); }
-	to { opacity: var(--end-opacity, var(--flake-opacity)); transform: translate(0, calc(var(--fall-distance) + 32px)) rotate(calc(var(--turn) + 220deg)); }
+	to { transform: translate(0, calc(var(--fall-distance) + 32px)) rotate(calc(var(--turn) + 220deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

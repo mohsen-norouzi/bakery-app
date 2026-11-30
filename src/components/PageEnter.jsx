@@ -1,9 +1,19 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 function PageEnter({ children }) {
 	const location = useLocation();
 	const navigation = useNavigationType();
+	const [restores, setRestores] = useState(0);
+
+	useEffect(() => {
+		// A browser back/forward cache restore resumes the already-finished document.
+		function onPageShow(event) {
+			if (event.persisted) setRestores(count => count + 1);
+		}
+		window.addEventListener("pageshow", onPageShow);
+		return () => window.removeEventListener("pageshow", onPageShow);
+	}, []);
 
 	useLayoutEffect(() => {
 		const { hash } = location;
@@ -15,7 +25,7 @@ function PageEnter({ children }) {
 		}
 	}, [location, navigation]);
 
-	return <div>{children}</div>;
+	return <div key={`${location.key}-${restores}`}>{children}</div>;
 }
 
 export default PageEnter;

@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes, useMatch } from "react-router-dom";
-import FloatingOrderButton from "./components/FloatingOrderButton";
 import PageEnter from "./components/PageEnter";
 import PageMeta from "./components/PageMeta";
 import StorefrontHeader from "./components/StorefrontHeader";
@@ -10,12 +9,12 @@ import Feedback from "./pages/Feedback";
 import RollingHome from "./pages/RollingHome";
 
 export function SiteLayout() {
-	const isFeedback = useMatch("/feedback");
+	const isHome = useMatch("/");
 	const contactRoute = useMatch("/contact");
 	const seasonalContact = contactRoute && storefrontTheme === "christmas";
 	return (
-		<div className={`font-sans${seasonalContact ? " contact-storefront" : ""}`}>
-			{(isFeedback || contactRoute) && <StorefrontHeader />}
+		<div className={`font-sans${isHome ? " cookies-storefront" : seasonalContact ? " contact-storefront" : ""}`}>
+			<StorefrontHeader showBasket={!isHome} />
 			<PageEnter>
 				<Routes>
 					<Route path="/" element={<RollingHome />} />
@@ -24,7 +23,6 @@ export function SiteLayout() {
 					<Route path="*" element={<Navigate to="/" replace />} />
 				</Routes>
 			</PageEnter>
-			{isFeedback && <FloatingOrderButton />}
 		</div>
 	);
 }

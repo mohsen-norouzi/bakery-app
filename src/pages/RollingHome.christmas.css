@@ -26,16 +26,7 @@
 		background: var(--storefront-wall);
 	}
 
-	.icing-snow {
-		position: absolute;
-		inset: 0 -3.2vw;
-	}
-	@media (max-width: 900px) {
-		.icing-snow > span:nth-child(n + 31) { display: none; }
-	}
-	@media (max-width: 600px) {
-		.icing-snow > span:nth-child(n + 19) { display: none; }
-	}
+	.icing-snow { inset-inline: -3.2vw; }
 
 	/* The first cookie can roll before any external photo arrives. */
 	.rolling-cookie[data-product="red-velvet"] .rolling-photo:not([data-loaded]) {
@@ -176,9 +167,9 @@
 	}
 }
 
+/* Keep the loading paper inside the opaque part of each brass frame. */
 .rolling-home[data-theme="christmas"] :is(.treat-ticket-paper, .mobile-order-strip, .rolling-flavours) {
-	background-color: #f3e2cb;
-	background-clip: padding-box;
+	background: linear-gradient(#f3e2cb, #f3e2cb) center / calc(100% - 24px) 78% no-repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -242,8 +233,6 @@
 			--strip-rim: 1.25cqw;
 			--cap-top: clamp(19px, 8.6vw, 42px);
 			--cap-bottom: clamp(10px, 3vw, 15px);
-			background: #f3e2cb;
-			background-clip: padding-box;
 			box-shadow: 1px 4px 7px #061c1773;
 		}
 		/* Keep the awning and studded foot full-width. Overlap their joins by one

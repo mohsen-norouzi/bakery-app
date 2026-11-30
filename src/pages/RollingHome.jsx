@@ -2,7 +2,6 @@ import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HomeOrderBox } from "../components/HeroOrderBox";
 import IcingSnow from "../components/IcingSnow";
-import StorefrontHeader from "../components/StorefrontHeader";
 import { storefrontTheme } from "../lib/storefrontTheme";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
@@ -419,7 +418,6 @@ export default function RollingHome() {
 		<main id="main-content" className="rolling-home" data-entrance="rolling" data-theme={storefrontTheme} ref={rootRef}>
 			<div className="rolling-viewport">
 				<div className="rolling-frame">
-					<StorefrontHeader />
 					<div className="rolling-stage">
 						{storefrontTheme === "christmas" && <IcingSnow />}
 						<HomeOrderBox
