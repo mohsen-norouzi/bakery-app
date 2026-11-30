@@ -15,7 +15,7 @@ function SiteLayout() {
 	const contactRoute = useMatch("/contact");
 	const seasonalContact = contactRoute && storefrontTheme === "christmas";
 	return (
-		<div className={`bg-cream font-sans${seasonalContact ? " contact-storefront" : ""}`}>
+		<div className={`font-sans${seasonalContact ? " contact-storefront" : ""}`}>
 			{(isFeedback || contactRoute) && <StorefrontHeader />}
 			<PageEnter>
 				<Routes>

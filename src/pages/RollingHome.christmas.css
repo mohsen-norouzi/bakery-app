@@ -4,10 +4,8 @@
 	--ivory: #fff0cf;
 	--brass: #c4a067;
 	--counter-band: clamp(34px, 10.5svh, 118px);
-	--brick-length: clamp(152px, 17.4vw, 334px);
 	/* Both strips have four source pixels per CSS pixel. Repeat them at their natural scale on every viewport. */
 	--snow-width: 904px;
-	--snow-dusting: url("/src/assets/christmas/snow-crystals.webp");
 	--snow-rim: url("/src/assets/christmas/snow-ledge.webp");
 	--ticket-art: url("/src/assets/christmas/brass-ticket.webp");
 	--tray-art: url("/src/assets/christmas/ivory-tray.webp");
@@ -16,7 +14,7 @@
 	--moulding-art: url("/src/assets/christmas/counter-moulding.webp");
 
 	.rolling-frame {
-		background: #204b3c;
+		background: #173b2e;
 	}
 
 	.rolling-stage::before {
@@ -25,10 +23,7 @@
 		inset: 0 -3.2vw;
 		pointer-events: none;
 		opacity: 1;
-		background:
-			var(--snow-dusting) center top / var(--snow-width) auto repeat-x,
-			radial-gradient(ellipse at 45% 39%, #426b5014, #08291e17 76%, #08291e35),
-			#204b3c url("/src/assets/christmas/evergreen-brick.webp") repeat -31px -4px / calc(var(--brick-length) * 3) auto;
+		background: var(--storefront-wall);
 	}
 
 	.icing-snow {

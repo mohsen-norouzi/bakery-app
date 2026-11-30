@@ -18,7 +18,6 @@ html {
 }
 body {
 	color: var(--color-brown);
-	background: var(--color-cream);
 }
 ::selection {
 	background: var(--color-sand);

@@ -1,11 +1,10 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 function PageEnter({ children }) {
 	const location = useLocation();
-	const { pathname } = location;
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const { hash } = location;
 		if (hash) {
 			const target = document.getElementById(hash.slice(1));
@@ -15,15 +14,7 @@ function PageEnter({ children }) {
 		}
 	}, [location]);
 
-	return (
-		<div
-			key={pathname}
-			className="motion-safe:animate-page-enter"
-			style={{ animationFillMode: "both" }}
-		>
-			{children}
-		</div>
-	);
+	return <div>{children}</div>;
 }
 
 export default PageEnter;

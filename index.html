@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-storefront-theme="%VITE_HOME_THEME%">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      html { background-color: #f6ede1; }
+      html[data-storefront-theme="christmas"] {
+        background: #173b2e url("/src/assets/christmas/evergreen-brick.webp") center top / clamp(420px, 50vw, 840px) auto repeat;
+      }
+    </style>
     <meta
       name="description"
       content="Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available."

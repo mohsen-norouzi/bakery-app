@@ -4,11 +4,7 @@
 	isolation: isolate;
 	overflow: clip;
 	padding-bottom: clamp(1rem, 2vw, 1.75rem);
-	background:
-		url("../assets/christmas/snow-crystals.webp") center top / 904px auto repeat-x,
-		linear-gradient(100deg, #06271940, #173c2c0d 48%, #082b203b),
-		#173b2e url("../assets/christmas/evergreen-brick.webp") center top /
-		clamp(420px, 50vw, 840px) auto repeat;
+	background: var(--storefront-wall);
 }
 
 .feedback-wall > .icing-snow {
