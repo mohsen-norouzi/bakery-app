@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 function PageEnter({ children }) {
@@ -25,7 +25,7 @@ function PageEnter({ children }) {
 		}
 	}, [location, navigation]);
 
-	return <div key={`${location.key}-${restores}`}>{children}</div>;
+	return <Fragment key={`${location.key}-${restores}`}>{children}</Fragment>;
 }
 
 export default PageEnter;

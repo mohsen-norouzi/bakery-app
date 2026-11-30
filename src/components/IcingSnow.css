@@ -1,23 +1,28 @@
+html[data-storefront-theme="christmas"] .storefront-scene {
+	position: relative;
+	isolation: isolate;
+	background: var(--storefront-wall);
+}
+
 .icing-snow {
 	position: absolute;
 	inset: 0;
-	--fall-distance: 100cqh;
-	container-type: size;
+	z-index: -1;
 	overflow: clip;
 	pointer-events: none;
 }
 
-.icing-snow > span {
+.icing-snow-band > span {
 	position: absolute;
-	top: 0;
+	top: var(--band-top);
 	width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
 	aspect-ratio: 87 / 96;
 	opacity: var(--flake-opacity);
-	animation: icing-crystal-fall calc(var(--duration) * var(--fall-scale, 1)) linear infinite;
-	animation-delay: calc(var(--head-start) * var(--fall-scale, 1));
+	animation: icing-crystal-fall var(--duration) linear infinite;
+	animation-delay: calc(var(--head-start) - var(--elapsed));
 }
 
-.icing-snow > span::before {
+.icing-snow-band > span::before {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -25,8 +30,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.icing-snow > span::before {
-		animation: icing-crystal-appear 1.2s ease-out var(--reveal-delay) backwards;
+	.icing-snow-band > span::before {
+		animation: icing-crystal-appear 1.2s ease-out calc(var(--reveal-delay) - var(--elapsed)) backwards;
 	}
 }
 
@@ -36,18 +41,17 @@
 }
 
 @keyframes icing-crystal-fall {
-	from { transform: translate(0, calc(-100% - 8px)) rotate(var(--turn)); }
-	25% { transform: translate(var(--sway), calc(var(--fall-distance) * .25 - 24px)) rotate(calc(var(--turn) + 55deg)); }
-	50% { transform: translate(0, calc(var(--fall-distance) * .5 - 16px)) rotate(calc(var(--turn) + 110deg)); }
-	75% { transform: translate(calc(-1 * var(--sway)), calc(var(--fall-distance) * .75 - 8px)) rotate(calc(var(--turn) + 165deg)); }
-	to { transform: translate(0, calc(var(--fall-distance) + 32px)) rotate(calc(var(--turn) + 220deg)); }
+	from { transform: translate(0, 0) rotate(var(--turn)); }
+	25% { transform: translate(var(--sway), calc(var(--fall-distance) * .25)) rotate(calc(var(--turn) + 90deg)); }
+	50% { transform: translate(0, calc(var(--fall-distance) * .5)) rotate(calc(var(--turn) + 180deg)); }
+	75% { transform: translate(calc(-1 * var(--sway)), calc(var(--fall-distance) * .75)) rotate(calc(var(--turn) + 270deg)); }
+	to { transform: translate(0, var(--fall-distance)) rotate(calc(var(--turn) + 1turn)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.icing-snow > span {
+	.icing-snow-band > span {
 		animation: none;
-		top: var(--still-y);
-		opacity: var(--flake-opacity);
+		top: calc(var(--band-top) + var(--still-y));
 		transform: rotate(var(--turn));
 	}
 }

@@ -19,7 +19,6 @@
 	justify-items: center;
 	align-content: start;
 	padding: var(--strap) 16px clamp(12px, 2.5dvh, 32px);
-	background: var(--storefront-wall);
 }
 .contact-hanging {
 	--sign-width: min(62vw, 89svh, 740px);

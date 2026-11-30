@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import seatedBavo from "../assets/christmas/bavo-seated.webp";
 import { FAQS } from "../components/FaqSection";
 import Footer from "../components/Footer";
-import IcingSnow from "../components/IcingSnow";
 import {
 	ClockIcon,
 	InstagramIcon,
@@ -48,7 +47,6 @@ export default function ChristmasContact() {
 				id="main-content"
 				aria-labelledby="contact-title"
 			>
-				<IcingSnow />
 				<div className="contact-hanging">
 					<div className="contact-sign">
 						<span className="contact-seated-bavo" aria-hidden="true">

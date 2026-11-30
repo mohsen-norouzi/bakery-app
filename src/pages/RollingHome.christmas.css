@@ -13,20 +13,8 @@
 	--marker-well: radial-gradient(circle closest-side, #f6e5c5 0 86%, #e2c79a 91%, #ac8049 96%, #ffe5aa 98%, transparent 100%);
 	--moulding-art: url("/src/assets/christmas/counter-moulding.webp");
 
-	.rolling-frame {
-		background: #173b2e;
-	}
-
-	.rolling-stage::before {
-		content: "";
-		position: absolute;
-		inset: 0 -3.2vw;
-		pointer-events: none;
-		opacity: 1;
-		background: var(--storefront-wall);
-	}
-
-	.icing-snow { inset-inline: -3.2vw; }
+	.rolling-frame { background: transparent; }
+	.rolling-stage::before { content: none; }
 
 	/* The first cookie can roll before any external photo arrives. */
 	.rolling-cookie[data-product="red-velvet"] .rolling-photo:not([data-loaded]) {

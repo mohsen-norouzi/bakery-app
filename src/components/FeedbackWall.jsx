@@ -1,7 +1,6 @@
 import { storefrontTheme } from "../lib/storefrontTheme";
 import { CHRISTMAS_TESTIMONIALS, TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
-import IcingSnow from "./IcingSnow";
 import ApronPocketNote from "./wall/ApronPocketNote";
 import NotePaper from "./wall/NotePaper";
 import StatsBar from "./wall/StatsBar";
@@ -27,7 +26,6 @@ function FeedbackWall() {
 			className="feedback-wall relative overflow-hidden bg-cream pb-24"
 			data-theme={christmas ? "christmas" : "classic"}
 		>
-			{christmas && <IcingSnow />}
 			<div className="feedback-wall-intro relative z-10 mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-8">
 				<WallIntro simple={christmas} />
 			</div>

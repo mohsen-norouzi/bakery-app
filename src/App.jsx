@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useMatch } from "react-router-dom";
+import IcingSnow from "./components/IcingSnow";
 import PageEnter from "./components/PageEnter";
 import PageMeta from "./components/PageMeta";
 import StorefrontHeader from "./components/StorefrontHeader";
@@ -15,14 +16,17 @@ export function SiteLayout() {
 	return (
 		<div className={`font-sans${isHome ? " cookies-storefront" : seasonalContact ? " contact-storefront" : ""}`}>
 			<StorefrontHeader showBasket={!isHome} />
-			<PageEnter>
-				<Routes>
-					<Route path="/" element={<RollingHome />} />
-					<Route path="/feedback" element={<Feedback />} />
-					<Route path="/contact" element={<Contact />} />
-					<Route path="*" element={<Navigate to="/" replace />} />
-				</Routes>
-			</PageEnter>
+			<div className="storefront-scene">
+				{storefrontTheme === "christmas" && <IcingSnow />}
+				<PageEnter>
+					<Routes>
+						<Route path="/" element={<RollingHome />} />
+						<Route path="/feedback" element={<Feedback />} />
+						<Route path="/contact" element={<Contact />} />
+						<Route path="*" element={<Navigate to="/" replace />} />
+					</Routes>
+				</PageEnter>
+			</div>
 		</div>
 	);
 }

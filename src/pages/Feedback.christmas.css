@@ -3,7 +3,7 @@
 	isolation: isolate;
 	overflow: clip;
 	padding-bottom: clamp(1rem, 2vw, 1.75rem);
-	background: var(--storefront-wall);
+	background: transparent;
 }
 
 .feedback-wall[data-theme="christmas"] .feedback-wall-intro {
