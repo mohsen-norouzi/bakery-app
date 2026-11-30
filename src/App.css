@@ -1,4 +1,6 @@
 :root {
+	--link-underline-thickness: 1px;
+	--link-underline-offset: .25em;
 	--brand-muted: color-mix(in srgb, var(--color-brown) 75%, var(--color-cream));
 	--brand-accent-text: color-mix(
 		in srgb,
@@ -23,9 +25,29 @@ body {
 	background: var(--color-sand);
 	color: var(--color-brown);
 }
-:focus-visible {
-	outline: 2px solid var(--brand-accent-text);
-	outline-offset: 5px;
+:focus { outline: none; }
+:where(a, button, summary, select, label:has(input), .ticket-action-face) {
+	text-decoration: var(--idle-link-line, underline) solid transparent var(--link-underline-thickness);
+	text-underline-offset: var(--link-underline-offset);
+	text-decoration-skip-ink: none;
+}
+/* High-contrast palettes can turn transparent decorations into visible lines. */
+@media (forced-colors: active) {
+	:root { --idle-link-line: none; }
+}
+:where(a, button, summary, select):focus-visible,
+label:has(input:focus-visible),
+.ticket-action:has(.ticket-checkout:focus-visible) .ticket-action-face {
+	text-decoration-line: underline;
+	text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+	:where(a, button, summary, select):hover,
+	label:has(input):hover,
+	.ticket-action:has(.ticket-checkout:hover) .ticket-action-face {
+		text-decoration-line: underline;
+		text-decoration-color: currentColor;
+	}
 }
 .season-container {
 	width: min(1280px, calc(100% - 112px));
@@ -779,4 +801,22 @@ body {
 
 .story-content h2 em {
 	color: var(--brand-accent-text);
+}
+
+/* Keep the pressed flowers and heart from the photograph, with the message in live type. */
+.classic-thanks {
+	position: relative;
+	container-type: inline-size;
+}
+.classic-thanks img {
+	width: 100%;
+	clip-path: polygon(0 0, 45% 0, 45% 69%, 100% 69%, 100% 100%, 0 100%);
+}
+.classic-thanks p {
+	position: absolute;
+	inset: 12% 1% 32% 45%;
+	align-content: center;
+	color: var(--color-brown);
+	font: italic 500 5.5cqi/1.35 "Bradley Hand", "Segoe Print", var(--font-display);
+	transform: rotate(-3deg);
 }

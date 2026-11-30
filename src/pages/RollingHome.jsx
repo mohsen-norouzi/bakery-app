@@ -1,20 +1,16 @@
 import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HomeOrderBox } from "../components/HeroOrderBox";
-import IcingSnow from "../components/IcingSnow";
-import StorefrontHeader from "../components/StorefrontHeader";
 import { storefrontTheme } from "../lib/storefrontTheme";
 import BakerConversation, { useBakerConversation } from "../components/BakerConversation";
 import { ACTIVE_COLLECTION, COOKIES } from "../lib/cookies";
-import { getCookieThumbnail, getRollingPhoto } from "../lib/cookieImages";
+import { getCookieThumbnail, getRollingPhoto, getRollingPhotoSrcSet } from "../lib/cookieImages";
 import {
 	advanceCookieRoll,
 	rollingAngle,
 	stopForFlavour,
 } from "../lib/rollingPhysics.js";
 import { useTreatFlight } from "../lib/useTreatFlight";
-import "./RollingHome.css";
-import "./RollingHome.christmas.css";
 
 const holidayMenu = ACTIVE_COLLECTION === "christmas";
 const openingFlavour = holidayMenu ? "red-velvet" : "sea-salt-chocolate-chip";
@@ -94,6 +90,10 @@ export default function RollingHome() {
 		};
 		const groups = gsap.utils.toArray(".rolling-cookie", scope);
 		const photos = gsap.utils.toArray(".rolling-photo", scope);
+		for (const photo of photos) {
+			// An image may have finished before React attached its load handler.
+			if (photo.complete && photo.naturalWidth) photo.dataset.loaded = "";
+		}
 		const thumbs = gsap.utils.toArray(".rolling-thumb", scope);
 		const stage = scope.querySelector(".rolling-stage");
 		const track = stage.querySelector(".rolling-cookie-track");
@@ -120,11 +120,10 @@ export default function RollingHome() {
 		let peek;
 		let radius;
 		let opening = true;
-		let entranceTimer;
+		let disposed = false;
 		let swipeHintTimer;
 		let swipeOrigin = null;
 		let hasSwiped = false;
-		let disposed = false;
 
 		function draw() {
 			const value = reduced.matches
@@ -189,12 +188,6 @@ export default function RollingHome() {
 			leftReach = centre + radius;
 			rightReach = halfWidth * 2 - centre + radius;
 			peek = phone ? 12 : radius / 2;
-			if (opening) {
-				// Even the right-hand neighbour starts completely beyond the left edge.
-				const startX = -(leftReach + rightReach - peek + 2);
-				track.style.setProperty("--arrival-x", `${startX}px`);
-				track.style.setProperty("--arrival-turn", `${rollingAngle(startX, Math.max(1, radius))}rad`);
-			}
 			if (oldAxis !== horizontal || oldStep !== stepSize) {
 				scrollToStop(target, "instant");
 			}
@@ -310,6 +303,7 @@ export default function RollingHome() {
 		}
 
 		function finishEntrance() {
+			if (!opening) return;
 			opening = false;
 			scope.dataset.entrance = "ready";
 			clearTimeout(swipeHintTimer);
@@ -318,19 +312,19 @@ export default function RollingHome() {
 			else followScroll();
 		}
 
-		function startEntrance() {
-			if (reduced.matches) finishEntrance();
-			else scope.dataset.entrance = "rolling";
-		}
-
-		function entranceEnded(event) {
-			if (event.target === track && event.animationName === "rolling-track-arrival") {
-				finishEntrance();
+		// The CSS timeline starts with the HTML. Join it at its current position on hydration.
+		function afterAnimation(element, name, complete) {
+			const animation = element.getAnimations().find(item => item.animationName === name);
+			if (!animation) {
+				complete();
+				return;
 			}
+			const settled = () => { if (!disposed) complete(); };
+			animation.finished.then(settled, settled);
 		}
 
 		function motionPreferenceChanged() {
-			if (reduced.matches && scope.dataset.entrance === "rolling") finishEntrance();
+			if (reduced.matches) finishEntrance();
 			endWheel();
 			scrollToStop(Math.round(readScroll()), "instant");
 			scrollEnded();
@@ -341,14 +335,10 @@ export default function RollingHome() {
 		layoutObserver.observe(stage);
 		layoutObserver.observe(firstStop);
 		mobile.addEventListener("change", measure);
-		track.addEventListener("animationend", entranceEnded);
-		// Prepare the featured cookie and both peeking neighbours before revealing the track.
-		Promise.allSettled(photos.filter((_, i) => isOpeningNeighbour(i)).map((photo) => photo.decode()))
-			.then(() => {
-				if (disposed) return;
-				if (reduced.matches) finishEntrance();
-				else entranceTimer = setTimeout(startEntrance, 320);
-			});
+		afterAnimation(track, "rolling-track-arrival", finishEntrance);
+		afterAnimation(scope.querySelector(".rolling-flavours"), "rolling-tray-arrival", () => {
+			scope.setAttribute("data-arrived", "");
+		});
 		navigateRef.current = go;
 
 		function watchSwipe(event) {
@@ -406,11 +396,8 @@ export default function RollingHome() {
 		window.addEventListener("keydown", keys);
 		reduced.addEventListener("change", motionPreferenceChanged);
 		return () => {
-			disposed = true;
-			clearTimeout(entranceTimer);
 			clearTimeout(swipeHintTimer);
-			track.removeEventListener("animationend", entranceEnded);
-			delete scope.dataset.entrance;
+			disposed = true;
 			scope.removeEventListener("pointerdown", watchSwipe);
 			scope.removeEventListener("wheel", wheel);
 			scope.removeEventListener("scroll", onScroll);
@@ -427,12 +414,10 @@ export default function RollingHome() {
 	}, []);
 
 	return (
-		<main id="main-content" className="rolling-home" data-theme={storefrontTheme} ref={rootRef}>
+		<main id="main-content" className="rolling-home" data-entrance="rolling" data-theme={storefrontTheme} ref={rootRef}>
 			<div className="rolling-viewport">
 				<div className="rolling-frame">
-					<StorefrontHeader />
 					<div className="rolling-stage">
-						{storefrontTheme === "christmas" && <IcingSnow />}
 						<HomeOrderBox
 							showCheckout
 							onPickHint={pointToCookie}
@@ -484,6 +469,7 @@ export default function RollingHome() {
 									onBlur={() => setPickCue(0)}
 									data-product={item.image}
 									data-featured={item === cookie}
+									data-opening-offset={isOpeningNeighbour(i) ? wrapOffset(i - openingIndex) : undefined}
 									aria-label={
 										item === cookie
 											? `Add ${vegan ? "vegan" : "classic"} ${item.name} to your treat box`
@@ -506,9 +492,13 @@ export default function RollingHome() {
 									<span className="rolling-cookie-shadow" />
 									<img
 										className={item.shape === "slab" ? "rolling-photo rolling-brownie-photo" : "rolling-photo"}
-										src={getRollingPhoto(item)}
+										src={Math.abs(wrapOffset(i - active)) <= 1 ? getRollingPhoto(item) : getCookieThumbnail(item)}
+										srcSet={Math.abs(wrapOffset(i - active)) <= 1 ? getRollingPhotoSrcSet(item) : undefined}
+										sizes="(max-width: 600px) min(64vw, 35svh), min(39vw, 56svh, 625px)"
 										alt=""
 										decoding="async"
+										style={{ "--cookie-preview": `url("${getCookieThumbnail(item)}")` }}
+										onLoad={event => { event.currentTarget.dataset.loaded = ""; }}
 										fetchPriority={isOpeningNeighbour(i) ? "high" : "low"}
 										draggable={false}
 									/>

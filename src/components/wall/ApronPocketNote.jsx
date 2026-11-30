@@ -16,8 +16,8 @@ export default function ApronPocketNote({ item, riseDelay }) {
 					<aside className="apron-paper" aria-label="A note from Bavo">
 						<HeartIcon />
 						<p>{NOTES[item.note].alt}</p>
-						<img className="apron-thanks-signature" src={signature} alt="Bavo" />
-						<img className="apron-thanks-portrait" src={portrait} alt="" />
+						<img className="apron-thanks-signature" src={signature} width="56" height="31" alt="Bavo" />
+						<img className="apron-thanks-portrait" src={portrait} width="94" height="76" alt="" />
 					</aside>
 				) : (
 					<figure className="apron-paper">

@@ -36,7 +36,7 @@ const boxReady = {
 export function useBakerConversation(treat, hasBrowsed) {
 	const { itemCount } = useCart();
 	const [message, setMessage] = useState(null);
-	const [visible, setVisible] = useState(() => !document.hidden);
+	const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
 	const visit = useRef({
 		line: null,
 		readMs: 0,

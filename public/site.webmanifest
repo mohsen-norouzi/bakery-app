@@ -8,7 +8,7 @@
 	"theme_color": "#522c09",
 	"icons": [
 		{
-			"src": "/img/logo.png",
+			"src": "/img/bakery-icon.png",
 			"sizes": "512x512",
 			"type": "image/png"
 		},

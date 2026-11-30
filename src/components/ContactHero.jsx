@@ -10,7 +10,7 @@ import RevealStagger from "./RevealStagger";
 
 const CONTACT_DETAILS = [
 	{
-		label: "Email Us",
+		label: "Email Me",
 		lines: ["hello@bavobakes.com"],
 		href: "mailto:hello@bavobakes.com",
 		icon: MailIcon,
@@ -23,7 +23,7 @@ const CONTACT_DETAILS = [
 		icon: WhatsappIcon,
 	},
 	{
-		label: "Our Kitchen",
+		label: "My Kitchen",
 		lines: ["Les Corts, Barcelona"],
 		icon: MapPinIcon,
 	},
@@ -41,12 +41,12 @@ function ContactHero() {
 				<div className="max-w-xl">
 					<RevealStagger stagger={130} delay={220} className="flex flex-col">
 						<div className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-brown/70">
-							<span>CONTACT US</span>
+							<span>CONTACT ME</span>
 							<HeartIcon className="h-3.5 w-3.5 text-brown" />
 						</div>
 
 						<h1 className="mt-5 font-display text-4xl leading-[1.15] text-brown sm:mt-6 sm:text-5xl lg:text-6xl">
-							We&apos;d love to
+							I’d love to
 							<br />
 							<span className="italic">hear from you.</span>
 						</h1>
@@ -55,7 +55,7 @@ function ContactHero() {
 
 						<p className="mt-5 max-w-md text-brown/70 sm:mt-6">
 							Have a question, special request, or just want to say hello?
-							We&apos;re here for you — reach out and we&apos;ll get back soon.
+							Send me a message and I’ll get back to you soon.
 						</p>
 					</RevealStagger>
 

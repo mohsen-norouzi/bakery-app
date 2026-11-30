@@ -19,8 +19,8 @@ function ContactOrderInfo() {
 					</h2>
 
 					<p className="mt-4 max-w-md text-brown/70">
-						Send us a message on WhatsApp with your order details, and
-						we&apos;ll confirm your pickup or delivery time.
+						Send me your order details on WhatsApp, and
+						I’ll confirm your pickup or delivery time.
 					</p>
 
 					<div className="mt-6 flex items-center gap-3">
@@ -33,7 +33,7 @@ function ContactOrderInfo() {
 							rel="noopener noreferrer"
 							className="text-sm font-medium tracking-wider text-brown"
 						>
-							Message us on WhatsApp
+							Message me on WhatsApp
 						</a>
 					</div>
 
@@ -52,7 +52,7 @@ function ContactOrderInfo() {
 							rel="noopener noreferrer"
 							className="text-brown underline underline-offset-2"
 						>
-							DM us on Instagram
+							DM me on Instagram
 						</a>
 						.
 					</p>

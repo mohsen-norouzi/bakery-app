@@ -129,8 +129,14 @@ function subscribeToPhoneWidth(notify) {
 const isPhoneWidth = () => window.matchMedia(phoneWidth).matches;
 
 export function HomeOrderBox(props) {
-	const mobile = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => false);
-	return mobile ? <MobileOrderBox {...props} /> : <HeroOrderBox {...props} />;
+	const mobile = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => null);
+	// Keep the visible box mounted as its first-paint CSS gives way to the viewport subscription.
+	return (
+		<>
+			{mobile !== true && <HeroOrderBox {...props} />}
+			{mobile !== false && <MobileOrderBox {...props} />}
+		</>
+	);
 }
 
 function MobileOrderBox(props) {
@@ -161,6 +167,7 @@ function MobileOrderBox(props) {
 		function fitStrip() {
 			// Budget from a single row, independently of the current or animated panel height.
 			const slot = list.querySelector(".strip-treat");
+			if (!slot?.offsetWidth) return;
 			const slotHeight = slot.offsetHeight;
 			const listStyle = getComputedStyle(list);
 			const lineStyle = getComputedStyle(list.parentElement);

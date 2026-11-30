@@ -13,36 +13,19 @@
 	--marker-well: radial-gradient(circle closest-side, #f6e5c5 0 86%, #e2c79a 91%, #ac8049 96%, #ffe5aa 98%, transparent 100%);
 	--moulding-art: url("/src/assets/christmas/counter-moulding.webp");
 
-	.rolling-frame {
-		background: #173b2e;
-	}
+	.rolling-frame { background: transparent; }
+	.rolling-stage::before { content: none; }
 
-	.rolling-stage::before {
-		content: "";
-		position: absolute;
-		inset: 0 -3.2vw;
-		pointer-events: none;
-		opacity: 1;
-		background: var(--storefront-wall);
-	}
-
-	.icing-snow {
-		position: absolute;
-		inset: 0 -3.2vw;
-	}
-	@media (max-width: 900px) {
-		.icing-snow > span:nth-child(n + 31) { display: none; }
-	}
-	@media (max-width: 600px) {
-		.icing-snow > span:nth-child(n + 19) { display: none; }
+	/* The first cookie can roll before any external photo arrives. */
+	.rolling-cookie[data-product="red-velvet"] .rolling-photo:not([data-loaded]) {
+		background-image: var(--cookie-preview), url("../assets/christmas/red-velvet-preview.webp?inline");
 	}
 
 	.rolling-recipe, .rolling-add-hint { color: var(--ivory); }
 	.rolling-recipe h1 em { color: #eed8ac; }
 	.rolling-recipe-options input { border-color: #dfc99d; }
 	.rolling-recipe-options input:checked { background: radial-gradient(circle, #ffe8b8 0 43%, transparent 48%); }
-	:is(.rolling-recipe, .rolling-cookie) :focus-visible,
-	.rolling-cookie:focus-visible { outline-color: #ffe6ae; }
+	.rolling-cookie::after { color: var(--ivory); }
 
 	.rolling-stage .hero-order-box::before,
 	.rolling-stage .hero-order-box::after {
@@ -171,6 +154,11 @@
 	}
 }
 
+/* Keep the loading paper inside the opaque part of each brass frame. */
+.rolling-home[data-theme="christmas"] :is(.treat-ticket-paper, .mobile-order-strip, .rolling-flavours) {
+	background: linear-gradient(#f3e2cb, #f3e2cb) center / calc(100% - 24px) 78% no-repeat;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.rolling-home[data-theme="christmas"] {
 		.chef-neck { transition: transform 280ms ease-out; }
@@ -232,7 +220,6 @@
 			--strip-rim: 1.25cqw;
 			--cap-top: clamp(19px, 8.6vw, 42px);
 			--cap-bottom: clamp(10px, 3vw, 15px);
-			background: transparent;
 			box-shadow: 1px 4px 7px #061c1773;
 		}
 		/* Keep the awning and studded foot full-width. Overlap their joins by one

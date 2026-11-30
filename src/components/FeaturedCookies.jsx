@@ -15,7 +15,7 @@ function FeaturedCookies() {
 							<Sparkle /> ALWAYS A GOOD IDEA
 						</p>
 						<h2>
-							Our everyday <em>favourites.</em>
+							My everyday <em>favourites.</em>
 						</h2>
 						<p>Homemade cookies, baked fresh and ready to make your day.</p>
 					</div>

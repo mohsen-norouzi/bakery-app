@@ -1,4 +1,4 @@
-import { ALL_PRODUCTS } from "./cookies";
+import { ALL_PRODUCTS } from "./cookies.js";
 
 const COOKIE_IMAGES = Object.fromEntries(
 	ALL_PRODUCTS.filter((cookie) => cookie.image).map((cookie) => [
@@ -28,4 +28,13 @@ export function getCookieThumbnail(cookie) {
 export function getRollingPhoto(cookie) {
 	if (cookie.cutout) return cookie.cutout;
 	return cookie.shape === "slab" ? "/img/rolling/brownie-cutout.webp" : `/img/rolling/disc-${cookie.image}.webp`;
+}
+
+const openingPhotoWidths = { "red-velvet": 1075, "triple-chocolate": 1100, "brownie-cookie": 906 };
+
+export function getRollingPhotoSrcSet(cookie) {
+	const originalWidth = openingPhotoWidths[cookie.image];
+	if (!cookie.cutout || !originalWidth) return undefined;
+	const prefix = `/img/christmas/${cookie.image}`;
+	return `${prefix}-384.webp 384w, ${prefix}-768.webp 768w, ${cookie.cutout} ${originalWidth}w`;
 }

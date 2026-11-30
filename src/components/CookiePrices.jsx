@@ -32,7 +32,7 @@ function CookiePrices() {
 					</h3>
 
 					<p className="mt-4 max-w-md text-sm text-brown/70">
-						Baked fresh for your order. Box prices start with our{" "}
+						Baked fresh for your order. Box prices start with my{" "}
 						{formatEuro(UNIT_PRICE)} cookies. Mix any flavors — your total
 						updates with your selection, with the same box savings.
 					</p>

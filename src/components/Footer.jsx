@@ -21,17 +21,17 @@ function Footer({ storefront = false }) {
 			<div className="footer-inner mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
 				<div className="footer-main grid gap-12 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
 					<div className="flex justify-center lg:justify-start">
-						{storefront && storefrontTheme === "christmas" ? <ChristmasLogo /> : <Logo stacked large />}
+						{storefront && storefrontTheme === "christmas" ? <ChristmasLogo footer /> : <Logo stacked large />}
 					</div>
 
 					<div className="footer-columns grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-4">
 						<FooterColumn
 							title="SHOP"
-							links={[{ label: "Explore cookies", to: "/" }]}
+							links={[{ label: "Cookies", to: "/" }]}
 						/>
 						<FooterColumn
 							title="INFO"
-							links={[{ label: "Contact", to: "/contact" }]}
+							links={[{ label: "Feedback", to: "/feedback" }, { label: "Contact", to: "/contact" }]}
 						/>
 						<FooterColumn title="CONNECT" links={CONNECT_LINKS} />
 
@@ -44,7 +44,7 @@ function Footer({ storefront = false }) {
 								in Barcelona
 							</p>
 							<p className="mt-2 text-sm text-brown/60">
-								Thanks for supporting our small business.
+								Thanks for supporting my small business.
 							</p>
 						</div>
 					</div>

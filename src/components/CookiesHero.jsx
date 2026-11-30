@@ -12,7 +12,7 @@ function CookiesHero() {
 					className="flex max-w-xl flex-col"
 				>
 					<div className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-brown/70">
-						<span>OUR COOKIES</span>
+						<span>MY COOKIES</span>
 						<HeartIcon className="h-3.5 w-3.5 text-brown" />
 					</div>
 
@@ -23,7 +23,7 @@ function CookiesHero() {
 					</h1>
 
 					<p className="mt-8 max-w-md text-brown/70">
-						Discover our handmade 100g cookies, baked fresh to order using real
+						Discover my handmade 100g cookies, baked fresh to order using real
 						ingredients and lots of love. Mix any flavors you like.
 					</p>
 
