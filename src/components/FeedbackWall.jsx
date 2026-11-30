@@ -2,6 +2,7 @@ import { storefrontTheme } from "../lib/storefrontTheme";
 import { TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
 import IcingSnow from "./IcingSnow";
+import ApronPocketNote from "./wall/ApronPocketNote";
 import NotePaper from "./wall/NotePaper";
 import StatsBar from "./wall/StatsBar";
 import TestimonialCard from "./wall/TestimonialCard";
@@ -34,19 +35,25 @@ function FeedbackWall() {
 				</div>
 			)}
 
-			<div className="feedback-wall-notes relative z-10">
-				<Wall showLines={!christmas}>
-					{TESTIMONIALS.map((item) => (
-						<WallItem key={item.id} rotate={item.rotate} className="feedback-wall-note">
-							{item.kind === "image" ? (
-								<NotePaper note={item.note} />
-							) : (
-								<TestimonialCard {...item} />
-							)}
-						</WallItem>
-					))}
-				</Wall>
-			</div>
+			{christmas ? (
+				<div className="apron-note-grid relative z-10">
+					{TESTIMONIALS.map((item) => <ApronPocketNote key={item.id} item={item} />)}
+				</div>
+			) : (
+				<div className="feedback-wall-notes relative z-10">
+					<Wall>
+						{TESTIMONIALS.map((item) => (
+							<WallItem key={item.id} rotate={item.rotate} className="feedback-wall-note">
+								{item.kind === "image" ? (
+									<NotePaper note={item.note} />
+								) : (
+									<TestimonialCard {...item} />
+								)}
+							</WallItem>
+						))}
+					</Wall>
+				</div>
+			)}
 
 			{!christmas && (
 				<div className="relative z-10 mx-auto mt-16 max-w-6xl px-5 sm:px-8">
