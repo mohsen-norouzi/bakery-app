@@ -34,12 +34,13 @@ export function storefrontHtml() {
 					})();
 				}
 				const renderer = devServer || await buildRenderer;
-				const { renderStorefront } = await renderer.ssrLoadModule("/src/entry-server.jsx");
+				const { renderStorefront, renderStorefrontHead } = await renderer.ssrLoadModule("/src/entry-server.jsx");
 				const template = html.includes("<!--storefront-->")
 					? html : await readFile(join(config.root, "index.html"), "utf8");
 				// Responsive pictures in the HTML let the browser select the correct source itself.
 				const markup = renderStorefront(pathname).replace(/<link rel="preload" as="image"[^>]*>/g, "");
 				return template
+					.replace("<!--storefront-head-->", () => renderStorefrontHead(pathname))
 					.replace("data-first-paint", `data-first-paint data-page="${pathname}"`)
 					.replace("<!--storefront-->", () => markup);
 			},

@@ -1,4 +1,4 @@
-import { ALL_PRODUCTS } from "./cookies";
+import { ALL_PRODUCTS } from "./cookies.js";
 
 const COOKIE_IMAGES = Object.fromEntries(
 	ALL_PRODUCTS.filter((cookie) => cookie.image).map((cookie) => [
