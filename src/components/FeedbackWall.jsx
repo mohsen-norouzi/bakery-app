@@ -1,5 +1,5 @@
 import { storefrontTheme } from "../lib/storefrontTheme";
-import { TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
+import { CHRISTMAS_TESTIMONIALS, TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
 import IcingSnow from "./IcingSnow";
 import ApronPocketNote from "./wall/ApronPocketNote";
@@ -37,7 +37,7 @@ function FeedbackWall() {
 
 			{christmas ? (
 				<div className="apron-note-grid relative z-10">
-					{TESTIMONIALS.map((item) => <ApronPocketNote key={item.id} item={item} />)}
+					{CHRISTMAS_TESTIMONIALS.map((item) => <ApronPocketNote key={item.id} item={item} />)}
 				</div>
 			) : (
 				<div className="feedback-wall-notes relative z-10">
