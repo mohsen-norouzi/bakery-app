@@ -4,26 +4,32 @@ import { NOTES } from "../../lib/notes";
 import { HeartIcon } from "../icons";
 import Stars from "./Stars";
 
-export default function ApronPocketNote({ item }) {
-	if (item.kind === "image") {
-		return (
-			<aside className="apron-note apron-thanks" aria-label="A note from Bavo">
-				<HeartIcon />
-				<p>{NOTES[item.note].alt}</p>
-				<img className="apron-thanks-signature" src={signature} alt="Bavo" />
-				<img className="apron-thanks-portrait" src={portrait} alt="" />
-			</aside>
-		);
-	}
-
+export default function ApronPocketNote({ item, riseDelay }) {
+	const fromBavo = item.kind === "image";
 	return (
-		<figure className="apron-note">
-			<Stars rating={item.rating} />
-			<blockquote>{item.quote}</blockquote>
-			<figcaption>
-				<em>{item.name}</em>
-				{item.city && <> · {item.city}</>}
-			</figcaption>
-		</figure>
+		<div
+			className={fromBavo ? "apron-note apron-thanks" : "apron-note"}
+			style={{ "--paper-delay": `${riseDelay}ms` }}
+		>
+			<div className="apron-paper-window">
+				{fromBavo ? (
+					<aside className="apron-paper" aria-label="A note from Bavo">
+						<HeartIcon />
+						<p>{NOTES[item.note].alt}</p>
+						<img className="apron-thanks-signature" src={signature} alt="Bavo" />
+						<img className="apron-thanks-portrait" src={portrait} alt="" />
+					</aside>
+				) : (
+					<figure className="apron-paper">
+						<Stars rating={item.rating} />
+						<blockquote>{item.quote}</blockquote>
+						<figcaption>
+							<em>{item.name}</em>
+							{item.city && <> · {item.city}</>}
+						</figcaption>
+					</figure>
+				)}
+			</div>
+		</div>
 	);
 }

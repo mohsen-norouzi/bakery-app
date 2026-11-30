@@ -40,14 +40,24 @@
 	--paper-inset: 2.75%;
 	position: relative;
 	isolation: isolate;
-	margin: 0;
-	padding: 13px 8% 35px;
 	color: #402913;
 	font: 1rem/1.3 Georgia, serif;
 	overflow-wrap: anywhere;
 }
 
-figure.apron-note:nth-child(4n + 2) {
+/* Conceal the sheet below the lip while leaving room above for its bow. */
+.apron-paper-window {
+	clip-path: inset(-16px -6px 6px);
+}
+
+.apron-paper {
+	position: relative;
+	isolation: isolate;
+	margin: 0;
+	padding: 13px 8% 35px;
+}
+
+.apron-note:not(.apron-thanks):nth-child(4n + 2) {
 	--pocket-art: url("../assets/christmas/apron-pocket.webp");
 	--paper-inset: 3.9%;
 	--corner-art: url("../assets/christmas/note-gift-bow.webp");
@@ -55,25 +65,26 @@ figure.apron-note:nth-child(4n + 2) {
 	--corner-lift: -6px;
 }
 
-figure.apron-note:nth-child(4n + 3) {
+.apron-note:not(.apron-thanks):nth-child(4n + 3) {
 	--pocket-art: url("../assets/christmas/apron-berries.webp");
 }
 
-figure.apron-note:nth-child(4n) {
+.apron-note:not(.apron-thanks):nth-child(4n) {
 	--corner-art: url("../assets/christmas/note-striped-ribbon.webp");
 	--corner-width: 33px;
 	--corner-lift: -2px;
 }
 
 /* The paper grows with the quote. The stitched lip keeps its photographed proportions. */
-.apron-note::before,
+.apron-paper::before,
+.apron-paper::after,
 .apron-note::after {
 	content: "";
 	position: absolute;
 	pointer-events: none;
 }
 
-.apron-note::before {
+.apron-paper::before {
 	z-index: -1;
 	inset: 0 var(--paper-inset) 10px;
 	border-radius: 8px 8px 4px 4px;
@@ -81,12 +92,38 @@ figure.apron-note:nth-child(4n) {
 	box-shadow: inset 0 1px 0 #fff7e3, 0 2px 4px #071c1666;
 }
 
-.apron-note::after {
+.apron-paper::after {
 	inset: var(--corner-lift, 0) 0 0;
-	background:
-		var(--corner-art, none) right var(--paper-inset) top / var(--corner-width, 0px) auto no-repeat,
-		var(--pocket-art) center bottom / 100% auto no-repeat;
+	background: var(--corner-art, none) right var(--paper-inset) top / var(--corner-width, 0px) auto no-repeat;
 	filter: drop-shadow(0 2px 2px #041c146e);
+}
+
+.apron-note::after {
+	inset: auto 0 0;
+	aspect-ratio: 491 / 64;
+	background: var(--pocket-art) center bottom / 100% auto no-repeat;
+	filter: drop-shadow(0 2px 2px #041c146e);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+	.apron-note::after {
+		animation: apron-pocket-fade 380ms ease-out backwards;
+	}
+
+	.apron-paper {
+		animation: apron-paper-rise 1.15s cubic-bezier(.23, .68, .29, 1)
+			calc(380ms + var(--paper-delay, 0ms)) backwards;
+	}
+}
+
+@keyframes apron-pocket-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes apron-paper-rise {
+	from { transform: translateY(calc(100% + 12px)); }
+	to { transform: translateY(0); }
 }
 
 .apron-note blockquote,
@@ -104,6 +141,9 @@ figure.apron-note:nth-child(4n) {
 	--corner-art: url("../assets/christmas/note-gold-bow.webp");
 	--corner-width: 42px;
 	--corner-lift: -6px;
+}
+
+.apron-thanks .apron-paper {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 54px;
 	column-gap: 4px;

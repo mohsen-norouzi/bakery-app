@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { storefrontTheme } from "../lib/storefrontTheme";
 import { CHRISTMAS_TESTIMONIALS, TESTIMONIALS, WALL_STATS } from "../lib/testimonials";
 import DashedRule from "./DashedRule";
@@ -13,12 +14,24 @@ import "../pages/Feedback.christmas.css";
 
 const christmas = storefrontTheme === "christmas";
 
+function shufflePaperDelays() {
+	const delays = CHRISTMAS_TESTIMONIALS.map((_, index) =>
+		Math.round((index / Math.max(1, CHRISTMAS_TESTIMONIALS.length - 1)) * 800),
+	);
+	for (let index = delays.length - 1; index > 0; index--) {
+		const other = Math.floor(Math.random() * (index + 1));
+		[delays[index], delays[other]] = [delays[other], delays[index]];
+	}
+	return delays;
+}
+
 /**
  * The whole feedback wall: the intro, the notes, and the tally. Quotes come
  * from data/feedbacks.json; paper, tilt, and the thank-you scrap are filled
  * in automatically. How each note looks comes from lib/notes.
  */
 function FeedbackWall() {
+	const [paperDelays] = useState(() => christmas ? shufflePaperDelays() : []);
 	return (
 		<section
 			className="feedback-wall relative overflow-hidden bg-cream pb-24"
@@ -37,7 +50,9 @@ function FeedbackWall() {
 
 			{christmas ? (
 				<div className="apron-note-grid relative z-10">
-					{CHRISTMAS_TESTIMONIALS.map((item) => <ApronPocketNote key={item.id} item={item} />)}
+					{CHRISTMAS_TESTIMONIALS.map((item, index) => (
+						<ApronPocketNote key={item.id} item={item} riseDelay={paperDelays[index]} />
+					))}
 				</div>
 			) : (
 				<div className="feedback-wall-notes relative z-10">
