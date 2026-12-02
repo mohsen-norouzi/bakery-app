@@ -68,6 +68,7 @@ function OrderCalendar({ selected, onSelect, cursor, setCursor, first, today }) 
 
 export default function OrderScheduleDialog({ ref, items }) {
 	const panel = useRef(null);
+	const sign = useRef(null);
 	const pressedBackdrop = useRef(false);
 	const [open, setOpen] = useState(false);
 	const [clock, setClock] = useState(bakeryClock);
@@ -96,10 +97,24 @@ export default function OrderScheduleDialog({ ref, items }) {
 	useLayoutEffect(() => {
 		if (!open) return;
 		const dialog = panel.current;
+		const header = document.querySelector(".rolling-header");
+		const alignHangers = () => {
+			const edge = header?.getBoundingClientRect().bottom ?? 0;
+			dialog.style.setProperty("--hanger-anchor", `${Math.max(0, edge)}px`);
+		};
+		alignHangers();
 		dialog.showModal();
-		dialog.getBoundingClientRect();
+		const observer = new ResizeObserver(alignHangers);
+		if (header) observer.observe(header);
+		window.addEventListener("scroll", alignHangers, { passive: true });
+		sign.current.getBoundingClientRect();
 		dialog.dataset.visible = "";
-		return () => { delete dialog.dataset.visible; dialog.close(); };
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("scroll", alignHangers);
+			delete dialog.dataset.visible;
+			dialog.close();
+		};
 	}, [open]);
 
 	useEffect(() => {
@@ -114,7 +129,7 @@ export default function OrderScheduleDialog({ ref, items }) {
 		const dialog = panel.current;
 		if (!dialog?.hasAttribute("data-visible")) return;
 		delete dialog.dataset.visible;
-		const slide = dialog.getAnimations().find(animation => animation.transitionProperty === "transform");
+		const slide = sign.current.getAnimations().find(animation => animation.transitionProperty === "transform");
 		const finish = () => { if (panel.current === dialog) setOpen(false); };
 		if (slide) slide.finished.then(finish, finish);
 		else finish();
@@ -135,37 +150,41 @@ export default function OrderScheduleDialog({ ref, items }) {
 			onCancel={event => { event.preventDefault(); dismiss(); }}
 			onPointerDown={event => { pressedBackdrop.current = event.target === event.currentTarget; }}
 			onClick={event => { if (pressedBackdrop.current && event.target === event.currentTarget) dismiss(); }}>
-			<form className="order-schedule-paper" action={handoff && handoff.origin + handoff.pathname}
+			<form ref={sign} className="order-schedule-sign" action={handoff && handoff.origin + handoff.pathname}
 				method="get" target="_blank" rel="noopener noreferrer" onSubmit={submit}>
-				<div className="order-sign-studs" aria-hidden="true"><i /><i /><i /><i /></div>
-				<h2 id="order-date-heading" tabIndex="-1" autoFocus>Choose a date</h2>
-				<button type="button" className="order-schedule-close" aria-label="Close calendar" onClick={dismiss}><CloseIcon /></button>
-				<OrderCalendar selected={selected} first={first} today={clock.today} cursor={cursor} setCursor={setCursor}
-					onSelect={value => {
-						if (value !== day) setChosenWindow(null);
-						setDay(value);
-					}} />
-				<div className="order-time-area">
-					<div className="order-windows" role="group" aria-label="Preferred time window in Barcelona time">
-						{ORDER_WINDOWS.map(slot => (
-							<button type="button" key={slot.start} disabled={!available.includes(slot)}
-								aria-pressed={slot === chosenWindow && Boolean(handoff)}
-								aria-label={`${slot.start} to ${slot.end}`} onClick={() => setChosenWindow(slot)}>
-								{slot.start.slice(0, 2)}–{slot.end.slice(0, 2)}
-							</button>
-						))}
+				<div className="order-schedule-paper">
+					<div className="order-sign-studs" aria-hidden="true"><i /><i /><i /><i /></div>
+					<div className="order-schedule-scroll">
+						<h2 id="order-date-heading" tabIndex="-1" autoFocus>Choose a date</h2>
+						<button type="button" className="order-schedule-close" aria-label="Close calendar" onClick={dismiss}><CloseIcon /></button>
+						<OrderCalendar selected={selected} first={first} today={clock.today} cursor={cursor} setCursor={setCursor}
+							onSelect={value => {
+								if (value !== day) setChosenWindow(null);
+								setDay(value);
+							}} />
+						<div className="order-time-area">
+							<div className="order-windows" role="group" aria-label="Preferred time window in Barcelona time">
+								{ORDER_WINDOWS.map(slot => (
+									<button type="button" key={slot.start} disabled={!available.includes(slot)}
+										aria-pressed={slot === chosenWindow && Boolean(handoff)}
+										aria-label={`${slot.start} to ${slot.end}`} onClick={() => setChosenWindow(slot)}>
+										{slot.start.slice(0, 2)}–{slot.end.slice(0, 2)}
+									</button>
+								))}
+							</div>
+							<p role="status">
+								<ClockIcon />
+								{selected && !cursor.startsWith(selected.slice(0, 7)) && `${orderDateLabel(selected)} · `}
+								{handoff && `${chosenWindow.start}–${chosenWindow.end} · `}Barcelona time
+							</p>
+							<p>Need it sooner? Let me know in the WhatsApp chat.</p>
+						</div>
+						{handoff && <input type="hidden" name="text" value={handoff.searchParams.get("text")} />}
+						<button type="submit" className="order-send" disabled={!handoff}>
+							Review and send <span aria-hidden="true">→</span>
+						</button>
 					</div>
-					<p role="status">
-						<ClockIcon />
-						{selected && !cursor.startsWith(selected.slice(0, 7)) && `${orderDateLabel(selected)} · `}
-						{handoff ? `${chosenWindow.start}–${chosenWindow.end}` : selected ? "Choose a time window" : "Choose a date first"} · Barcelona time
-					</p>
-					<p>Need it sooner? Let me know in the WhatsApp chat.</p>
 				</div>
-				{handoff && <input type="hidden" name="text" value={handoff.searchParams.get("text")} />}
-				<button type="submit" className="order-send" disabled={!handoff}>
-					Continue to WhatsApp <span aria-hidden="true">→</span>
-				</button>
 			</form>
 		</dialog>
 	);

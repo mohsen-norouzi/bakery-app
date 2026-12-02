@@ -888,7 +888,8 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: space-between;
-	inline-size: max(98px, 35cqw);
+	min-inline-size: max(98px, 35cqw);
+	gap: .6em;
 	block-size: max(26px, 9.6cqw);
 	padding-inline: 3.6cqw;
 	border-radius: inherit;

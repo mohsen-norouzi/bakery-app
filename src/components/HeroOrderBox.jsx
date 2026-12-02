@@ -87,7 +87,7 @@ function ReceiptCheckout({ count, onPickMore, onPickHint }) {
 	const { openCheckout } = useCart();
 	if (count === 0) return null;
 	const ready = count >= MIN_ORDER_TREATS;
-	const label = ready ? "Checkout" : `Pick ${MIN_ORDER_TREATS - count} more`;
+	const label = ready ? "Schedule order" : `Pick ${MIN_ORDER_TREATS - count} more`;
 	return (
 		<span className="ticket-action">
 			<span className="ticket-action-face" data-ready={ready} aria-hidden="true">
