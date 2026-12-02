@@ -9,15 +9,12 @@ import {
 	MapPinIcon,
 	WhatsappIcon,
 } from "../components/icons";
-import { useCart } from "../context/CartContext";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
+import OrderMessageLink from "../components/OrderMessageLink";
 
 export default function ChristmasContact() {
 	const dialog = useRef(null);
 	const backdropPress = useRef(false);
 	const [section, setSection] = useState("order");
-	const { checkoutUrl } = useCart();
-	const whatsapp = checkoutUrl ?? buildWhatsAppOrderUrl();
 
 	function openHelp(topic) {
 		setSection(topic);
@@ -70,14 +67,11 @@ export default function ChristmasContact() {
 							Say <em>hello.</em>
 						</h1>
 						<div className="contact-channels">
-							<a
-								href={whatsapp}
-								target="_blank"
-								rel="noreferrer"
+							<OrderMessageLink
 								aria-label="Message Bavo on WhatsApp at +34 666 61 10 91"
 							>
 								<WhatsappIcon /> +34 666 61 10 91
-							</a>
+							</OrderMessageLink>
 							<a href="mailto:hello@bavobakes.com">
 								<MailIcon /> hello@bavobakes.com
 							</a>
@@ -162,9 +156,7 @@ export default function ChristmasContact() {
 								Send me your order details on WhatsApp, and I’ll
 								confirm your pickup or delivery time.
 							</p>
-							<a href={whatsapp} target="_blank" rel="noreferrer">
-								Message me on WhatsApp ↗
-							</a>
+							<OrderMessageLink>Message me on WhatsApp ↗</OrderMessageLink>
 							<p>
 								You can also <a href="mailto:hello@bavobakes.com">email me</a>{" "}
 								or{" "}

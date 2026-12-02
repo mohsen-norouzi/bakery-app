@@ -1,10 +1,7 @@
-import { useCart } from "../context/CartContext";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
+import OrderMessageLink from "./OrderMessageLink";
 import { HeartIcon, WhatsappIcon } from "./icons";
 
 function ContactOrderInfo() {
-	const { checkoutUrl } = useCart();
-
 	return (
 		<section className="bg-sand">
 			<div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
@@ -27,14 +24,11 @@ function ContactOrderInfo() {
 						<div className="flex h-14 w-14 items-center justify-center rounded-full bg-cream">
 							<WhatsappIcon className="h-8 w-8 text-brown" />
 						</div>
-						<a
-							href={checkoutUrl ?? buildWhatsAppOrderUrl()}
-							target="_blank"
-							rel="noopener noreferrer"
+						<OrderMessageLink
 							className="text-sm font-medium tracking-wider text-brown"
 						>
 							Message me on WhatsApp
-						</a>
+						</OrderMessageLink>
 					</div>
 
 					<p className="mt-4 text-sm text-brown/60">

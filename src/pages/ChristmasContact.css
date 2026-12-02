@@ -112,7 +112,7 @@
 .contact-hanging svg { width: 1.12em; height: 1.12em; flex: none; }
 .contact-channels, .contact-facts, .contact-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
 .contact-channels { flex-direction: column; gap: 0 clamp(12px, 1.8vw, 27px); font-size: clamp(15px, 1.55vw, 22px); }
-.contact-channels a, .contact-instagram { min-height: 32px; }
+.contact-channels :is(a, button), .contact-instagram { min-height: 32px; }
 .contact-instagram { font-size: clamp(14px, 1.32vw, 18px); }
 .contact-companion {
 	--drop: calc(var(--link-drop) + 2px);
@@ -192,8 +192,8 @@
 .contact-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .contact-dialog h2 { font: 400 28px/1.2 var(--font-display); }
 .contact-dialog-head button { font-size: 26px; width: 32px; line-height: 32px; flex: none; }
-.contact-dialog p, .contact-dialog details, .contact-dialog-body > a { margin-top: 12px; font-size: 15px; }
-.contact-dialog-body > a { display: inline-block; }
+.contact-dialog p, .contact-dialog details, .contact-dialog-body > :is(a, button) { margin-top: 12px; font-size: 15px; }
+.contact-dialog-body > :is(a, button) { display: inline-block; }
 .contact-dialog details { border-top: 1px solid #b69a7370; padding-top: 10px; }
 .contact-dialog summary { cursor: pointer; }
 @media (max-width: 700px) {

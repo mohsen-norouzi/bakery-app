@@ -4,10 +4,12 @@ import {
 	useContext,
 	useMemo,
 	useReducer,
+	useRef,
 } from "react";
 import { getOrderItems, newOrder, updateOrder } from "../lib/orderBoxes";
 import { getQuote, MIN_ORDER_TREATS } from "../lib/pricing";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
+import { useLocation } from "react-router-dom";
+import OrderScheduleDialog from "../components/OrderScheduleDialog";
 
 const CartContext = createContext(null);
 
@@ -15,13 +17,10 @@ export function CartProvider({ children }) {
 	const [order, dispatch] = useReducer(updateOrder, undefined, newOrder);
 	const items = useMemo(() => getOrderItems(order), [order]);
 	const quote = useMemo(() => getQuote(items), [items]);
-	const checkoutUrl = useMemo(
-		() =>
-			quote.count > 0 && quote.count < MIN_ORDER_TREATS
-				? null
-				: buildWhatsAppOrderUrl(items),
-		[items, quote.count],
-	);
+	const { key: pageKey } = useLocation();
+	const calendar = useRef(null);
+	const canCheckout = quote.count >= MIN_ORDER_TREATS;
+	const openCheckout = useCallback(() => calendar.current?.open(), []);
 	const addItem = useCallback(
 		(name, vegan = false, onlyActive = false) =>
 			dispatch({ type: "add", name, vegan, onlyActive }),
@@ -48,12 +47,18 @@ export function CartProvider({ children }) {
 			getQuantity,
 			order,
 			dispatch,
-			checkoutUrl,
+			canCheckout,
+			openCheckout,
 		}),
-		[items, quote, addItem, removeItem, getQuantity, order, checkoutUrl],
+		[items, quote, addItem, removeItem, getQuantity, order, canCheckout, openCheckout],
 	);
 
-	return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+	return (
+		<CartContext.Provider value={value}>
+			{children}
+			{canCheckout && <OrderScheduleDialog key={pageKey} ref={calendar} items={items} />}
+		</CartContext.Provider>
+	);
 }
 
 export function useCart() {

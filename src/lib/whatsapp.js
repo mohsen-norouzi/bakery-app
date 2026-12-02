@@ -1,4 +1,5 @@
 import { groupItems } from "./orderBoxes.js";
+import { orderDateLabel } from "./orderSchedule.js";
 import {
 	formatCartContents,
 	formatEuro,
@@ -8,7 +9,7 @@ import {
 
 const WHATSAPP_NUMBER = "34666611091";
 
-export function buildWhatsAppOrderUrl(items = [], boxes = []) {
+export function buildWhatsAppOrderUrl(items = [], boxes = [], schedule) {
 	let message = "Hi Bavo! I'd like to place an order";
 
 	if (items.length > 0) {
@@ -35,6 +36,9 @@ export function buildWhatsAppOrderUrl(items = [], boxes = []) {
 			message += ` (was ${formatEuro(quote.was)})`;
 		}
 		message += ".";
+		if (schedule) {
+			message += `\n\nPreferred time: ${orderDateLabel(schedule.date)}, ${schedule.window.start}–${schedule.window.end} (Barcelona time).`;
+		}
 	} else {
 		message += ".";
 	}

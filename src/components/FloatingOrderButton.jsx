@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import OrderMessageLink from "./OrderMessageLink";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import {
@@ -13,7 +14,7 @@ import { WhatsappIcon } from "./icons";
 import QuotePrice from "./QuotePrice";
 
 function FloatingOrderButton() {
-	const { checkoutUrl, itemCount, quote } = useCart();
+	const { canCheckout, itemCount, quote } = useCart();
 	const [visible, setVisible] = useState(false);
 	const [attention, setAttention] = useState(false);
 	const [forceReveal, setForceReveal] = useState(false);
@@ -22,7 +23,9 @@ function FloatingOrderButton() {
 		quote.cookieCount > 0 ? getNextPack(quote.cookieCount) : null;
 	const nextSave = nextPack ? getPackSave(nextPack) : 0;
 	const extra = nextPack ? nextPack.quantity - quote.cookieCount : 0;
-	const statusLine = !checkoutUrl
+	const needsMore = itemCount > 0 && !canCheckout;
+	const Action = needsMore ? Link : OrderMessageLink;
+	const statusLine = needsMore
 		? `Add ${MIN_ORDER_TREATS - itemCount} more to order`
 		: quote.saved > 0
 			? `You save ${formatEuro(quote.saved)}`
@@ -75,18 +78,16 @@ function FloatingOrderButton() {
 					: "pointer-events-none translate-y-3 opacity-0"
 			} transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none`}
 		>
-			<Link
-				to={checkoutUrl ?? "/"}
-				target={checkoutUrl ? "_blank" : undefined}
-				rel="noopener noreferrer"
+			<Action
+				{...(needsMore ? { to: "/" } : {})}
 				aria-label={
-					!checkoutUrl
+					needsMore
 						? statusLine
 						: hasCart
 							? `Order on WhatsApp, ${contentsLabel}, ${priceLabel}`
 							: "Order on WhatsApp"
 				}
-				className={`flex items-center overflow-hidden shadow-lg hover:shadow-xl ${
+				className={`action-button flex items-center overflow-hidden shadow-lg hover:shadow-xl ${
 					hasCart
 						? "h-[5.5rem] w-[min(26rem,calc(100vw-2rem))] rounded-[1.25rem] border border-brown/15 bg-cream pl-2 pr-5"
 						: "h-16 w-16 rounded-[2rem] bg-brown"
@@ -142,7 +143,7 @@ function FloatingOrderButton() {
 						/>
 					</div>
 				</div>
-			</Link>
+			</Action>
 		</div>
 	);
 }
