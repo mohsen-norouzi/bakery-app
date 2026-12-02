@@ -1,17 +1,15 @@
-import { getCookieImageSrc } from "./cookieImages";
-import { COOKIES } from "./cookies";
-import { getFlavorPrice } from "./pricing";
+import { getCookieImageSrc } from "./cookieImages.js";
+import { COOKIES } from "./cookies.js";
+import { getFlavorPrice } from "./pricing.js";
 
 export const SITE_URL = "https://www.bavobakes.com";
 
 export const SITE = {
 	name: "Bavo Bakes",
-	tagline: "Homemade Cookies, Made with Love in Barcelona",
 	description:
-		"Handmade cookies baked fresh to order in Barcelona. Small batches, real ingredients, beautifully wrapped. Delivery and pickup available.",
+		"I bake cookies and brownies to order in Barcelona. Build a box with classic and vegan options for local delivery or pickup in Les Corts.",
 	locale: "en",
-	themeColor: "#522c09",
-	ogImage: "/img/og-image.png",
+	ogImage: "/img/christmas-cookie-wreath.jpg",
 	email: "hello@bavobakes.com",
 	phone: "+34666611091",
 	city: "Barcelona",
@@ -27,39 +25,18 @@ const COOKIE_PRODUCTS = COOKIES.map((cookie) => ({
 
 const PAGES = {
 	"/": {
-		title: "Bavo Bakes | Homemade Cookies in Barcelona",
-		description:
-			"Freshly baked homemade cookies in Barcelona. Crafted in small batches with quality ingredients, beautifully wrapped and baked to order.",
-	},
-	"/cookies": {
-		title: "Cookies | Bavo Bakes",
-		description:
-			"Browse our handmade 100g cookies and fudgy brownies. Mix any cookie flavors — €5 each, with box prices from two cookies. Brownies are €4.50. Baked fresh to order in Barcelona.",
-	},
-	"/about": {
-		title: "About Us | Bavo Bakes",
-		description:
-			"Learn about Bavo Bakes — a small Barcelona bakery making homemade cookies with real ingredients, baked fresh in small batches.",
+		title: "Homemade Cookies in Barcelona | Bavo Bakes",
+		description: SITE.description,
 	},
 	"/feedback": {
-		title: "Customer Feedback | Bavo Bakes",
+		title: "Cookie Reviews | Bavo Bakes Barcelona",
 		description:
-			"Read what cookie lovers across Europe say about Bavo Bakes — handmade cookies baked fresh to order in Barcelona.",
+			"Read customer reviews of my homemade cookies and brownies, from the sea salt chocolate chip to the fudgy brownie.",
 	},
 	"/contact": {
-		title: "Contact & Order | Bavo Bakes",
+		title: "Contact & Cookie Orders | Bavo Bakes Barcelona",
 		description:
-			"Order cookies on WhatsApp, ask about delivery across Barcelona, or get in touch. We're happy to help you find your perfect box.",
-	},
-	"/privacy": {
-		title: "Privacy Policy | Bavo Bakes",
-		description:
-			"How Bavo Bakes collects and uses personal information when you contact us or order homemade cookies in Barcelona.",
-	},
-	"/terms": {
-		title: "Terms & Conditions | Bavo Bakes",
-		description:
-			"Order, delivery, pickup, and product terms for Bavo Bakes homemade cookies in Barcelona.",
+			"Message me on WhatsApp or email to order cookies, arrange pickup in Les Corts, or ask about delivery in Barcelona.",
 	},
 };
 
@@ -71,24 +48,52 @@ const NOT_FOUND = {
 };
 
 export function getPageSeo(pathname) {
-	const page = PAGES[pathname];
-
-	if (!page) {
-		return {
-			title: NOT_FOUND.title,
-			description: NOT_FOUND.description,
-			canonical: SITE_URL,
-			ogImage: `${SITE_URL}${SITE.ogImage}`,
-			robots: NOT_FOUND.robots,
-		};
-	}
-
+	const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+	const page = Object.hasOwn(PAGES, path) ? PAGES[path] : NOT_FOUND;
+	const canonical = SITE_URL + path;
+	const image = SITE_URL + SITE.ogImage;
+	const imageAlt = "Iced Christmas cookies and a red ribbon form a wreath around the Bavo Bakes logo on green velvet.";
+	const names = {
+		description: page.description,
+		robots: page.robots ?? "index, follow, max-image-preview:large",
+		"twitter:card": "summary_large_image",
+		"twitter:title": page.title,
+		"twitter:description": page.description,
+		"twitter:image": image,
+		"twitter:image:alt": imageAlt,
+	};
+	const properties = {
+		"og:type": "website",
+		"og:site_name": SITE.name,
+		"og:locale": `${SITE.locale}_ES`,
+		"og:url": canonical,
+		"og:title": page.title,
+		"og:description": page.description,
+		"og:image": image,
+		"og:image:secure_url": image,
+		"og:image:type": "image/jpeg",
+		"og:image:width": "1200",
+		"og:image:height": "630",
+		"og:image:alt": imageAlt,
+	};
 	return {
 		title: page.title,
-		description: page.description,
-		canonical: `${SITE_URL}${pathname === "/" ? "" : pathname}`,
-		ogImage: `${SITE_URL}${SITE.ogImage}`,
-		robots: "index, follow",
+		canonical,
+		meta: [
+			...Object.entries(names).map(([name, content]) => ({ name, content })),
+			...Object.entries(properties).map(([property, content]) => ({ property, content })),
+		],
+		schemas: {
+			"bakery-jsonld": page === NOT_FOUND ? null : getBakeryJsonLd(),
+			"website-jsonld": path === "/" ? {
+				"@context": "https://schema.org",
+				"@type": "WebSite",
+				name: SITE.name,
+				url: canonical,
+				publisher: { "@id": SITE_URL + "/#bakery" },
+			} : null,
+			"products-jsonld": path === "/" ? getCookieProductsJsonLd() : null,
+		},
 	};
 }
 
@@ -96,6 +101,7 @@ export function getBakeryJsonLd(origin = SITE_URL) {
 	return {
 		"@context": "https://schema.org",
 		"@type": "Bakery",
+		"@id": origin + "/#bakery",
 		name: SITE.name,
 		description: SITE.description,
 		url: origin,
@@ -136,7 +142,7 @@ export function getCookieProductsJsonLd(origin = SITE_URL) {
 					availability: cookie.available
 						? "https://schema.org/InStock"
 						: "https://schema.org/PreOrder",
-					url: `${origin}/cookies`,
+					url: `${origin}/`,
 				},
 			};
 		}),

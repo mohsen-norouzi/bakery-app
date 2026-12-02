@@ -1,3 +1,14 @@
 {
-	"rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+	"installCommand": "npm ci",
+	"buildCommand": "npm run build",
+	"trailingSlash": false,
+	"redirects": [
+		{ "source": "/index.html", "destination": "/", "permanent": true },
+		{ "source": "/:page(feedback|contact)/index.html", "destination": "/:page", "permanent": true },
+		{ "source": "/cookies", "destination": "/", "permanent": true }
+	],
+	"rewrites": [
+		{ "source": "/feedback", "destination": "/feedback/index.html" },
+		{ "source": "/contact", "destination": "/contact/index.html" }
+	]
 }

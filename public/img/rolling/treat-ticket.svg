@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 320" width="434" height="320">
+  <defs>
+    <path id="paper" d="M1 14Q1 2 14 2H420Q433 2 433 14V246A10 10 0 0 0 433 266V310l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6l-9 6-9-6V266A10 10 0 0 0 1 246Z"/>
+    <clipPath id="cut"><use href="#paper"/></clipPath>
+  </defs>
+  <g clip-path="url(#cut)">
+    <path fill="#fcf5eb" d="M0 0h434v320H0z"/>
+    <path fill="#f6e7d3" d="M0 256h434v64H0z"/>
+    <path d="M1 1h54v26q-27 28-54 0Z" fill="#f3dec0" stroke="#c6a583"/>
+    <path d="M55 1h54v26q-27 28-54 0Z" fill="#e7c49c" stroke="#c6a583"/>
+    <path d="M109 1h54v26q-27 28-54 0Z" fill="#f3dec0" stroke="#c6a583"/>
+    <path d="M163 1h54v26q-27 28-54 0Z" fill="#e7c49c" stroke="#c6a583"/>
+    <path d="M217 1h54v26q-27 28-54 0Z" fill="#f3dec0" stroke="#c6a583"/>
+    <path d="M271 1h54v26q-27 28-54 0Z" fill="#e7c49c" stroke="#c6a583"/>
+    <path d="M325 1h54v26q-27 28-54 0Z" fill="#f3dec0" stroke="#c6a583"/>
+    <path d="M379 1h54v26q-27 28-54 0Z" fill="#e7c49c" stroke="#c6a583"/>
+    <path d="M12 256h410" fill="none" stroke="#c6a583" stroke-width="1.3" stroke-dasharray="4 5"/>
+  </g>
+  <use href="#paper" fill="none" stroke="#c6a583" stroke-width="1.25"/>
+</svg>

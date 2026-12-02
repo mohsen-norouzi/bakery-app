@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import OrderMessageLink from "./OrderMessageLink";
+import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import {
 	formatCartContents,
 	formatEuro,
+	getFlavorPrice,
 	getNextPack,
 	getPackSave,
+	MIN_ORDER_TREATS,
 } from "../lib/pricing";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import { WhatsappIcon } from "./icons";
 import QuotePrice from "./QuotePrice";
 
 function FloatingOrderButton() {
-	const { items, itemCount, quote } = useCart();
+	const { canCheckout, itemCount, quote } = useCart();
 	const [visible, setVisible] = useState(false);
 	const [attention, setAttention] = useState(false);
 	const [forceReveal, setForceReveal] = useState(false);
@@ -20,15 +23,22 @@ function FloatingOrderButton() {
 		quote.cookieCount > 0 ? getNextPack(quote.cookieCount) : null;
 	const nextSave = nextPack ? getPackSave(nextPack) : 0;
 	const extra = nextPack ? nextPack.quantity - quote.cookieCount : 0;
-	const statusLine =
-		nextSave > 0
-			? `Add ${extra} more to save ${formatEuro(nextSave)}`
-			: quote.saved > 0
-				? `You save ${formatEuro(quote.saved)}`
-				: quote.brownieCount > 0
-					? "€4.50 each"
+	const needsMore = itemCount > 0 && !canCheckout;
+	const Action = needsMore ? Link : OrderMessageLink;
+	const statusLine = needsMore
+		? `Add ${MIN_ORDER_TREATS - itemCount} more to order`
+		: quote.saved > 0
+			? `You save ${formatEuro(quote.saved)}`
+			: nextSave > 0
+				? `Add ${extra} more to save ${formatEuro(nextSave)}`
+				: quote.brownieCount > 0 && quote.cookieCount === 0
+					? `${formatEuro(getFlavorPrice("Fudgy Brownie"))} each`
 					: "Mix any flavors";
 	const contentsLabel = formatCartContents(quote);
+	const priceLabel =
+		quote.saved > 0
+			? `was ${formatEuro(quote.was)}, now ${formatEuro(quote.total)}, you save ${formatEuro(quote.saved)}`
+			: formatEuro(quote.total);
 
 	useEffect(() => {
 		const onScroll = () => setVisible(window.scrollY > 120);
@@ -68,16 +78,16 @@ function FloatingOrderButton() {
 					: "pointer-events-none translate-y-3 opacity-0"
 			} transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none`}
 		>
-			<a
-				href={buildWhatsAppOrderUrl(items)}
-				target="_blank"
-				rel="noopener noreferrer"
+			<Action
+				{...(needsMore ? { to: "/" } : {})}
 				aria-label={
-					hasCart
-						? `Order on WhatsApp, ${contentsLabel}, ${formatEuro(quote.total)}`
-						: "Order on WhatsApp"
+					needsMore
+						? statusLine
+						: hasCart
+							? `Order on WhatsApp, ${contentsLabel}, ${priceLabel}`
+							: "Order on WhatsApp"
 				}
-				className={`flex items-center overflow-hidden shadow-lg hover:shadow-xl ${
+				className={`action-button flex items-center overflow-hidden shadow-lg hover:shadow-xl ${
 					hasCart
 						? "h-[5.5rem] w-[min(26rem,calc(100vw-2rem))] rounded-[1.25rem] border border-brown/15 bg-cream pl-2 pr-5"
 						: "h-16 w-16 rounded-[2rem] bg-brown"
@@ -127,12 +137,13 @@ function FloatingOrderButton() {
 					<div className="shrink-0">
 						<QuotePrice
 							quote={quote}
+							tone="brown"
 							stable
 							totalClassName="font-display text-xl"
 						/>
 					</div>
 				</div>
-			</a>
+			</Action>
 		</div>
 	);
 }

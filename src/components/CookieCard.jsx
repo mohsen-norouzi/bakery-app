@@ -3,9 +3,10 @@ import { useCart } from "../context/CartContext";
 import { getCookieImageSrc } from "../lib/cookieImages";
 import { hasVeganOption } from "../lib/cookies";
 import { formatEuro, getFlavorPrice } from "../lib/pricing";
-import DashedRule from "./DashedRule";
 import ImagePlaceholder from "./ImagePlaceholder";
-import { CookieIcon, LeafIcon, MinusIcon, PlusIcon } from "./icons";
+import { CookieIcon, LeafIcon } from "./icons";
+import QuantityControls from "./QuantityControls";
+import VersionRow from "./VersionRow";
 
 const IMAGE_WIDTH = 480;
 const IMAGE_HEIGHT = 480;
@@ -43,104 +44,6 @@ function CookieImage({ name, layout }) {
 			onError={() => setFailed(true)}
 			className={className}
 		/>
-	);
-}
-
-function QuantityControls({
-	available,
-	quantity,
-	label,
-	name,
-	onAdd,
-	onRemove,
-}) {
-	if (!available) {
-		return (
-			<button
-				type="button"
-				disabled
-				aria-label={`${name} is not available yet`}
-				className="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-full border border-brown/20 text-brown/30"
-			>
-				<PlusIcon className="h-3.5 w-3.5" />
-			</button>
-		);
-	}
-
-	const open = quantity > 0;
-
-	return (
-		<div
-			className={`flex h-9 items-center justify-end overflow-hidden rounded-full bg-brown text-cream ${
-				open ? "w-[5.25rem]" : "w-9"
-			} transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-200`}
-		>
-			<button
-				type="button"
-				onClick={onRemove}
-				tabIndex={open ? 0 : -1}
-				aria-hidden={!open}
-				aria-label={`Remove one ${label} from cart`}
-				className={`flex h-9 w-8 shrink-0 items-center justify-center rounded-full transition-[opacity,background-color] duration-300 ease-out motion-reduce:transition-none ${
-					open
-						? "opacity-100 hover:bg-white/10"
-						: "pointer-events-none opacity-0"
-				}`}
-			>
-				<MinusIcon className="h-3.5 w-3.5" />
-			</button>
-			<span
-				aria-hidden={!open}
-				className={`min-w-4 text-center text-sm font-medium tabular-nums transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-					open ? "opacity-100 delay-75" : "opacity-0"
-				}`}
-			>
-				{open ? quantity : ""}
-			</span>
-			<button
-				type="button"
-				onClick={onAdd}
-				aria-label={
-					open ? `Add another ${label} to cart` : `Add ${label} to cart`
-				}
-				className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10"
-			>
-				<PlusIcon className="h-3.5 w-3.5" />
-			</button>
-		</div>
-	);
-}
-
-function VersionRow({
-	label,
-	icon: Icon,
-	available,
-	quantity,
-	itemLabel,
-	name,
-	onAdd,
-	onRemove,
-}) {
-	return (
-		<div className="flex h-9 min-w-0 items-center gap-2">
-			<span className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium tracking-widest text-brown/70">
-				<Icon className="h-3 w-3" />
-				{label}
-			</span>
-			<div className="min-w-4 flex-1">
-				<DashedRule />
-			</div>
-			<div className="shrink-0">
-				<QuantityControls
-					available={available}
-					quantity={quantity}
-					label={itemLabel}
-					name={name}
-					onAdd={onAdd}
-					onRemove={onRemove}
-				/>
-			</div>
-		</div>
 	);
 }
 

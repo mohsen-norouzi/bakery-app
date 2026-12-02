@@ -15,13 +15,12 @@
  * its paper edges, then inset for margin.
  */
 export const NOTES = {
-	// A finished scrap: its message is part of the photo, so nothing is
-	// written over it and `alt` carries the words instead.
+	// Both feedback layouts use this copy for Bavo’s personal note.
 	main: {
 		src: "/img/feedbacks/main.webp",
 		ratio: 1155 / 897,
 		tilt: 0,
-		alt: "Thank you for making our little bakery a part of your sweet moments!",
+		alt: "Thank you for making my little bakery a part of your sweet moments!",
 	},
 	"note-1": {
 		src: "/img/feedbacks/note-1.webp",
