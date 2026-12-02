@@ -377,7 +377,7 @@ export default function RollingHome() {
 			}, 145);
 		};
 		const keys = (event) => {
-			if (event.target.closest(".hero-order-box, input, textarea, select, [contenteditable]"))
+			if (event.target.closest("dialog, .hero-order-box, input, textarea, select, [contenteditable]"))
 				return;
 			const step = ["ArrowRight", "ArrowDown", "PageDown"].includes(event.key)
 				? 1

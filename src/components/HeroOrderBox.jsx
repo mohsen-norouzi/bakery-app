@@ -83,7 +83,8 @@ function RollingTicketText({ value, text = String(value), delay = 0, children = 
 	);
 }
 
-function ReceiptCheckout({ count, url, onPickMore, onPickHint }) {
+function ReceiptCheckout({ count, onPickMore, onPickHint }) {
+	const { openCheckout } = useCart();
 	if (count === 0) return null;
 	const ready = count >= MIN_ORDER_TREATS;
 	const label = ready ? "Checkout" : `Pick ${MIN_ORDER_TREATS - count} more`;
@@ -94,13 +95,13 @@ function ReceiptCheckout({ count, url, onPickMore, onPickHint }) {
 				<span>→</span>
 			</span>
 			{ready ? (
-				<a
+				<button
+					type="button"
 					className="ticket-checkout"
-					href={url}
+					onClick={openCheckout}
 					aria-label={label}
-					target="_blank"
-					rel="noopener noreferrer"
-					title="Open your order in WhatsApp"
+					aria-haspopup="dialog"
+					title="Choose a date and time"
 				/>
 			) : (
 				<button
@@ -140,7 +141,7 @@ export function HomeOrderBox(props) {
 }
 
 function MobileOrderBox(props) {
-	const { items, itemCount, quote, checkoutUrl } = useCart();
+	const { items, itemCount, quote } = useCart();
 	const [expanded, setExpanded] = useState(false);
 	const [{ columns, maxRows }, setLayout] = useState({ columns: 1, maxRows: 1 });
 	const rows = Math.min(maxRows, Math.ceil((items.length + 1) / columns));
@@ -207,13 +208,13 @@ function MobileOrderBox(props) {
 		if (!expanded) return;
 		const box = toggle.current.closest(".hero-order-box");
 		function closeOnOutsideClick(event) {
-			if (box.contains(event.target)) return;
+			if (box.contains(event.target) || event.target.closest("dialog[open]")) return;
 			// Let the outside control keep focus when the box folds away.
 			wasExpanded.current = false;
 			showDetails(false);
 		}
 		function escape(event) {
-			if (event.key === "Escape") showDetails(false);
+			if (event.key === "Escape" && !document.querySelector("dialog[open]")) showDetails(false);
 		}
 		document.addEventListener("click", closeOnOutsideClick, true);
 		window.addEventListener("keydown", escape);
@@ -276,7 +277,7 @@ function MobileOrderBox(props) {
 				</ul>
 				<div className="strip-footer">
 					{itemCount === 0 && <span className="strip-total-label">Total</span>}
-					<ReceiptCheckout count={itemCount} url={checkoutUrl} onPickMore={props.onPickMore} onPickHint={props.onPickHint} />
+					<ReceiptCheckout count={itemCount} onPickMore={props.onPickMore} onPickHint={props.onPickHint} />
 					<button ref={toggle} type="button" className="strip-total" aria-expanded={false}
 						aria-label={`Review your treat box, ${itemCount} ${itemCount === 1 ? "treat" : "treats"}, ${formatEuro(quote.total)}`}
 						onClick={() => showDetails(true)}>
@@ -312,7 +313,7 @@ export default function HeroOrderBox({
 	onCollapse,
 	toggleRef,
 }) {
-	const { items, itemCount, quote, removeItem, checkoutUrl } = useCart();
+	const { items, itemCount, quote, removeItem } = useCart();
 	const newestFirst = [...items].reverse();
 	const CountTag = onCollapse ? "button" : "span";
 	return (
@@ -417,7 +418,7 @@ export default function HeroOrderBox({
 			</ul>
 			<div className="treat-ticket-total">
 				{showCheckout ? (
-					<ReceiptCheckout count={itemCount} url={checkoutUrl} onPickMore={onPickMore} onPickHint={onPickHint} />
+					<ReceiptCheckout count={itemCount} onPickMore={onPickMore} onPickHint={onPickHint} />
 				) : (
 					<span className="ticket-total-label">Box total</span>
 				)}

@@ -26,7 +26,7 @@ body {
 	color: var(--color-brown);
 }
 :focus { outline: none; }
-:where(a, button, summary, select, label:has(input), .ticket-action-face) {
+:where(a[href]:not([role="button"], .action-button, .season-button)) {
 	text-decoration: var(--idle-link-line, underline) solid transparent var(--link-underline-thickness);
 	text-underline-offset: var(--link-underline-offset);
 	text-decoration-skip-ink: none;
@@ -35,18 +35,26 @@ body {
 @media (forced-colors: active) {
 	:root { --idle-link-line: none; }
 }
-:where(a, button, summary, select):focus-visible,
-label:has(input:focus-visible),
-.ticket-action:has(.ticket-checkout:focus-visible) .ticket-action-face {
+:where(a[href]:not([role="button"], .action-button, .season-button)):focus-visible {
 	text-decoration-line: underline;
 	text-decoration-color: currentColor;
 }
 @media (hover: hover) {
-	:where(a, button, summary, select):hover,
-	label:has(input):hover,
-	.ticket-action:has(.ticket-checkout:hover) .ticket-action-face {
+	:where(a[href]:not([role="button"], .action-button, .season-button)):hover {
 		text-decoration-line: underline;
 		text-decoration-color: currentColor;
+	}
+}
+:where(button, [role="button"], .action-button, .season-button, summary) {
+	text-decoration: none;
+}
+:where(button, [role="button"], .action-button, .season-button, summary, select, input[type="radio"]):focus-visible {
+	box-shadow: inset 0 0 0 2px #ac7c35;
+}
+@media (forced-colors: active) {
+	:where(button, [role="button"], .action-button, .season-button, summary, select, input[type="radio"]):focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
 	}
 }
 .season-container {
