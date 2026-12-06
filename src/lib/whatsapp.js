@@ -1,3 +1,4 @@
+import { bankTransfer } from "./bankTransfer.js";
 import { groupItems } from "./orderBoxes.js";
 import { orderDateLabel } from "./orderSchedule.js";
 import {
@@ -38,6 +39,11 @@ export function buildWhatsAppOrderUrl(items = [], boxes = [], schedule) {
 		message += ".";
 		if (schedule) {
 			message += `\n\nPreferred time: ${orderDateLabel(schedule.date)}, ${schedule.window.start}–${schedule.window.end} (Barcelona time).`;
+			if (schedule.paid) {
+				message += `\n\nI've paid ${formatEuro(quote.total)} by bank transfer.`;
+			}
+			if (bankTransfer.accountHolder) message += `\nAccount holder: ${bankTransfer.accountHolder}`;
+			message += `\nIBAN: ${bankTransfer.iban}`;
 		}
 	} else {
 		message += ".";
