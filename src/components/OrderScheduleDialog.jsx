@@ -4,6 +4,7 @@ import {
 	ORDER_WINDOWS, orderDateLabel, shiftDay,
 } from "../lib/orderSchedule";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
+import OrderBankTransfer from "./OrderBankTransfer";
 import { ClockIcon, CloseIcon } from "./icons";
 
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -66,7 +67,7 @@ function OrderCalendar({ selected, onSelect, cursor, setCursor, first, today }) 
 	);
 }
 
-export default function OrderScheduleDialog({ ref, items }) {
+export default function OrderScheduleDialog({ ref, items, total }) {
 	const panel = useRef(null);
 	const sign = useRef(null);
 	const pressedBackdrop = useRef(false);
@@ -75,11 +76,14 @@ export default function OrderScheduleDialog({ ref, items }) {
 	const [cursor, setCursor] = useState(() => firstOrderDay(clock));
 	const [day, setDay] = useState("");
 	const [chosenWindow, setChosenWindow] = useState(null);
+	const [paidItems, setPaidItems] = useState(null);
 	const first = firstOrderDay(clock);
 	const selected = day >= first ? day : "";
 	const available = availableOrderWindows(selected, clock);
-	const handoff = available.includes(chosenWindow)
-		? new URL(buildWhatsAppOrderUrl(items, [], { date: selected, window: chosenWindow }))
+	const windowSelected = available.includes(chosenWindow);
+	const paid = paidItems === items;
+	const handoff = windowSelected && paid
+		? new URL(buildWhatsAppOrderUrl(items, [], { date: selected, window: chosenWindow, paid }))
 		: null;
 
 	useImperativeHandle(ref, () => ({
@@ -90,6 +94,7 @@ export default function OrderScheduleDialog({ ref, items }) {
 			setCursor(laterDay(day, earliest));
 			if (day < earliest) setDay("");
 			if (!availableOrderWindows(day, now).includes(chosenWindow)) setChosenWindow(null);
+			setPaidItems(null);
 			setOpen(true);
 		},
 	}), [day, chosenWindow]);
@@ -136,8 +141,12 @@ export default function OrderScheduleDialog({ ref, items }) {
 	}
 
 	function submit(event) {
+		if (!handoff) {
+			event.preventDefault();
+			return;
+		}
 		const now = bakeryClock();
-		if (!availableOrderWindows(selected, now).includes(chosenWindow) || !handoff) {
+		if (!availableOrderWindows(selected, now).includes(chosenWindow)) {
 			event.preventDefault();
 			setClock(now);
 			setChosenWindow(null);
@@ -166,7 +175,7 @@ export default function OrderScheduleDialog({ ref, items }) {
 							<div className="order-windows" role="group" aria-label="Preferred time window in Barcelona time">
 								{ORDER_WINDOWS.map(slot => (
 									<button type="button" key={slot.start} disabled={!available.includes(slot)}
-										aria-pressed={slot === chosenWindow && Boolean(handoff)}
+										aria-pressed={slot === chosenWindow && windowSelected}
 										aria-label={`${slot.start} to ${slot.end}`} onClick={() => setChosenWindow(slot)}>
 										{slot.start.slice(0, 2)}–{slot.end.slice(0, 2)}
 									</button>
@@ -175,10 +184,12 @@ export default function OrderScheduleDialog({ ref, items }) {
 							<p role="status">
 								<ClockIcon />
 								{selected && !cursor.startsWith(selected.slice(0, 7)) && `${orderDateLabel(selected)} · `}
-								{handoff && `${chosenWindow.start}–${chosenWindow.end} · `}Barcelona time
+								{windowSelected && `${chosenWindow.start}–${chosenWindow.end} · `}Barcelona time
 							</p>
 							<p>Need it sooner? Let me know in the WhatsApp chat.</p>
 						</div>
+						{windowSelected && <OrderBankTransfer total={total} paid={paid}
+							onPaidChange={checked => setPaidItems(checked ? items : null)} />}
 						{handoff && <input type="hidden" name="text" value={handoff.searchParams.get("text")} />}
 						<button type="submit" className="order-send" disabled={!handoff}>
 							Review and send <span aria-hidden="true">→</span>

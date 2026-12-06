@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { bankTransfer } from "./bankTransfer.js";
 import { availableOrderWindows, bakeryClock, firstOrderDay, monthStart, orderDateLabel, shiftDay } from "./orderSchedule.js";
 import { buildWhatsAppOrderUrl } from "./whatsapp.js";
 
@@ -49,11 +50,17 @@ test("WhatsApp includes the chosen date and full range with the original order d
 	const items = [{ name: "Red Velvet", quantity: 4, vegan: true }];
 	const clock = bakeryClock(new Date("2026-12-16T09:00:00Z"));
 	for (const window of availableOrderWindows(date, clock)) {
-		const url = new URL(buildWhatsAppOrderUrl(items, [], { date, window }));
+		const url = new URL(buildWhatsAppOrderUrl(items, [], { date, window, paid: true }));
 		const message = url.searchParams.get("text");
 		assert.match(message, /4x Red Velvet \(vegan\)/);
 		assert.match(message, /4 cookies — €14\.50/);
 		assert.ok(message.includes(`Preferred time: ${orderDateLabel(date)}, ${window.start}–${window.end} (Barcelona time).`));
+		assert.ok(message.includes(`IBAN: ${bankTransfer.iban}`));
+		assert.ok(message.includes("I've paid €14.50 by bank transfer."));
+		assert.doesNotMatch(message, /receipt/i);
+		const unpaid = new URL(buildWhatsAppOrderUrl(items, [], { date, window })).searchParams.get("text");
+		assert.doesNotMatch(unpaid, /I've paid|transfer receipt/);
 	}
 	assert.doesNotMatch(buildWhatsAppOrderUrl(), /Preferred time/);
+	assert.doesNotMatch(buildWhatsAppOrderUrl(items), /IBAN/);
 });

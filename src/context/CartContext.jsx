@@ -56,7 +56,7 @@ export function CartProvider({ children }) {
 	return (
 		<CartContext.Provider value={value}>
 			{children}
-			{canCheckout && <OrderScheduleDialog key={pageKey} ref={calendar} items={items} />}
+			{canCheckout && <OrderScheduleDialog key={pageKey} ref={calendar} items={items} total={quote.total} />}
 		</CartContext.Provider>
 	);
 }
