@@ -1,19 +1,24 @@
-import { COOKIES } from "./cookies";
+import { ALL_PRODUCTS, COOKIES } from "./cookies.js";
 
-export const UNIT_PRICE = 4;
+export const UNIT_PRICE = 3.8;
+export const MIN_ORDER_TREATS = 4;
 
 export const PRICE_PACKS = [
-	{ quantity: 1, price: 4 },
-	{ quantity: 2, price: 8.5, was: 9 },
-	{ quantity: 4, price: 17.5, was: 19 },
-	{ quantity: 6, price: 25.5, was: 29 },
-	{ quantity: 8, price: 34.5, was: 39 },
-	{ quantity: 10, price: 44, was: 49 },
-];
-
-export const FLAVOR_SURCHARGES = {
-	"Cardamom & Pistachio": 0.5,
-};
+	{ quantity: 1, discount: 0 },
+	{ quantity: 2, discount: 0.5 },
+	{ quantity: 4, discount: 1.5 },
+	{ quantity: 6, discount: 3.5 },
+	{ quantity: 8, discount: 4.5 },
+	{ quantity: 10, discount: 5 },
+].map(({ quantity, discount }) => {
+	// Keep the existing box savings when the individual cookie price changes.
+	const originalCents = toCents(UNIT_PRICE) * quantity;
+	return {
+		quantity,
+		price: fromCents(originalCents - toCents(discount)),
+		was: fromCents(originalCents),
+	};
+});
 
 function toCents(euros) {
 	return Math.round(euros * 100);
@@ -32,13 +37,20 @@ export function formatEuro(amount) {
 }
 
 export function getFlavorPrice(name) {
-	const product = COOKIES.find((cookie) => cookie.name === name);
+	const product = ALL_PRODUCTS.find((cookie) => cookie.name === name);
 	if (product?.price != null) return product.price;
-	return UNIT_PRICE + (FLAVOR_SURCHARGES[name] ?? 0);
+	return UNIT_PRICE;
 }
 
+export const cookiePriceNotes = COOKIES
+	.filter((cookie) => cookie.kind !== "brownie" && cookie.price !== UNIT_PRICE)
+	.map((cookie) => `${cookie.name} is ${formatEuro(cookie.price)} each.`)
+	.join(" ");
+
+export const brownieOnMenu = COOKIES.find((product) => product.kind === "brownie");
+
 export function isCookieItem(name) {
-	const product = COOKIES.find((cookie) => cookie.name === name);
+	const product = ALL_PRODUCTS.find((cookie) => cookie.name === name);
 	return product?.kind !== "brownie";
 }
 
@@ -90,7 +102,7 @@ export function getQuote(items = []) {
 	for (const item of items) {
 		if (isCookieItem(item.name)) {
 			cookieCount += item.quantity;
-			surcharge += (FLAVOR_SURCHARGES[item.name] ?? 0) * item.quantity;
+			surcharge += (getFlavorPrice(item.name) - UNIT_PRICE) * item.quantity;
 		} else {
 			brownieCount += item.quantity;
 			brownieTotal += getFlavorPrice(item.name) * item.quantity;

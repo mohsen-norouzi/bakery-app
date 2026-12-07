@@ -1,3 +1,7 @@
+# Storefront appearance
+
+The homepage uses the Christmas design by default. To restore the original cream design, set `VITE_HOME_THEME=classic` in `.env.local` for local development or in the hosting environment for production. Restart the dev server or rebuild for the setting to take effect. Set it to `christmas` to bring the seasonal look back. This switch controls the decorations independently of the cookie menu.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

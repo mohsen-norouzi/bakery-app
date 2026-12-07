@@ -1,0 +1,282 @@
+.order-schedule {
+	--sign-gap: clamp(14px, 1.40625vw, 27px);
+	--schedule-ink: #45200f;
+	--control-cranberry: #792a31;
+	--control-cream: #fff7ed;
+	--control-radius: 5px;
+	position: fixed;
+	inset: var(--hanger-anchor, 0px) 0 auto;
+	margin: 0 auto;
+	width: min(426px, 100%);
+	max-width: none;
+	max-height: none;
+	padding: var(--sign-gap) 10px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--schedule-ink);
+	font-family: var(--font-sans);
+	font-variant-numeric: lining-nums tabular-nums;
+	overflow: clip;
+}
+.order-schedule::backdrop { background: #041d1794; }
+.order-schedule-sign {
+	position: relative;
+	container-type: inline-size;
+}
+.order-schedule-sign::before, .order-schedule-sign::after {
+	content: "";
+	position: absolute;
+	top: calc(-1 * var(--sign-gap));
+	width: clamp(8px, 3cqw, 13px);
+	height: calc(var(--sign-gap) + clamp(8px, 3cqw, 13px));
+	border-style: solid;
+	border-width: 0 1px 1px;
+	border-radius: 0 0 6px 6px;
+	z-index: 1;
+	pointer-events: none;
+}
+.order-schedule-sign::before { left: 18%; }
+.order-schedule-sign::after { right: 18%; }
+.order-schedule-scroll {
+	position: relative;
+	max-height: calc(100dvh - var(--hanger-anchor, 0px) - var(--sign-gap) - 12px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border-block: 7px solid transparent;
+	padding: 6px clamp(19px, 5.8vw, 26px) 11px;
+}
+.order-schedule-paper {
+	position: relative;
+	isolation: isolate;
+	border-radius: 22px;
+	overflow: hidden;
+	box-shadow: 0 2px 3px #201005a8, 0 9px 23px #06191073;
+	background: #faead1;
+}
+.order-schedule-paper::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border: solid transparent;
+	border-image: url("../assets/christmas/ivory-tray.webp") 86 96 fill / 25px 28px stretch;
+	z-index: -2;
+}
+.order-schedule-paper::after {
+	content: "";
+	position: absolute;
+	inset: 6px;
+	pointer-events: none;
+	z-index: -1;
+	/* Feather the real treat-box paper into the brass tray, including at the slice joins. */
+	background: url("../assets/christmas/brass-ticket.webp") 50% 70% / 230% 260%;
+	mask-image: radial-gradient(ellipse closest-side, #000 48%, transparent 100%);
+}
+.order-sign-studs {
+	position: absolute;
+	inset: 13px;
+	display: grid;
+	grid-template: 1fr 1fr / 1fr 1fr;
+	pointer-events: none;
+	z-index: 2;
+}
+.order-sign-studs i {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 34% 26%, #fffee3 4%, #ffe7a0 15%, #dea845 35%, #ae701b 50%, #6e410c 73%, #3b240e 88%);
+	box-shadow: inset 0 1px 1px #ffdf97, inset 0 -1px 1px #573205, 0 1px 2px #4c280c9c;
+}
+.order-sign-studs i:nth-child(even) { justify-self: end; }
+.order-sign-studs i:nth-child(n+3) { align-self: end; }
+.order-schedule h2 {
+	margin: 0 35px 3px;
+	text-align: center;
+	color: #57210c;
+	font: 700 clamp(25px, 6.8vw, 30px)/1.2 var(--font-display);
+	letter-spacing: -.035em;
+}
+.order-schedule-close {
+	position: absolute;
+	right: 23px;
+	top: 5px;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	z-index: 2;
+}
+.order-schedule-close svg { width: 14px; height: 14px; }
+.order-month, .order-weekdays, .order-days { display: grid; align-items: center; }
+.order-month {
+	grid-template-columns: 1fr auto 1fr;
+	margin: 0 0 8px;
+}
+.order-month span {
+	padding: 4px 18px;
+	min-width: min(55vw, 194px);
+	text-align: center;
+	font-weight: 600;
+	font-size: 16px;
+}
+.order-month button {
+	display: grid;
+	place-items: center;
+	justify-self: center;
+	min-width: 40px;
+	height: 38px;
+	font: 500 29px/1 var(--font-sans);
+}
+.order-weekdays, .order-days { grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.order-weekdays { color: #55321e; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.order-days {
+	--day-height: clamp(30px, 4.8svh, 35px);
+	grid-auto-rows: var(--day-height);
+	height: calc(var(--weeks) * var(--day-height));
+	align-content: start;
+	margin-top: 4px;
+}
+.order-days button {
+	height: 100%;
+	margin-inline: 2px;
+	font: 600 16px/1 var(--font-sans);
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.order-schedule button { border-radius: var(--control-radius); }
+.order-schedule button:disabled { opacity: .4; cursor: default; }
+.order-schedule button:not(:disabled) { cursor: pointer; }
+.order-time-area {
+	border-top: 1px solid #9a6b28;
+	padding-top: 8px;
+	margin: 6px 0 7px;
+}
+.order-windows {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 5px;
+}
+.order-windows button {
+	min-height: 44px;
+	padding: 0 2px;
+	border: 1px solid #ad834c;
+	background-color: var(--control-cream);
+	color: var(--schedule-ink);
+	font: 600 16px/1.3 var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.order-time-area p { margin: 5px 0 0; text-align: center; font-size: 11px; line-height: 1.4; color: #61422c; }
+.order-time-area p svg { display: inline-block; vertical-align: -.16em; width: 1.15em; height: 1.15em; margin-right: .4em; }
+.order-transfer {
+	padding-top: 8px;
+	border-top: 1px solid #ad834c;
+}
+.order-transfer-heading, .order-transfer-copy, .order-transfer-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+.order-transfer-heading { margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.order-transfer-copy {
+	width: 100%;
+	min-height: 44px;
+	padding: 6px 10px;
+	border: 1px solid #ad834c;
+	background: var(--control-cream);
+	color: var(--schedule-ink);
+	font: 500 13px/1.35 var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	text-align: start;
+}
+.order-transfer-action { color: var(--control-cranberry); font-weight: 600; }
+.order-transfer-action svg { width: 16px; height: 16px; flex-shrink: 0; }
+.order-transfer p, .order-transfer-manual { margin: 4px 0; color: #61422c; font-size: 11px; }
+.order-transfer-manual, .order-transfer-manual input { display: block; width: 100%; }
+.order-transfer-manual input { padding: 5px; background: var(--control-cream); }
+.order-transfer-confirm {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 2px 8px;
+	padding-block: 10px 12px;
+	min-height: 44px;
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 20px;
+}
+.order-transfer-confirm input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	flex-shrink: 0;
+	accent-color: var(--control-cranberry);
+	cursor: inherit;
+}
+.order-transfer-confirm input:focus-visible { outline: 2px solid #895c28; outline-offset: 2px; }
+.order-transfer-receipt {
+	grid-column: 2;
+	color: #61422c;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	text-wrap: balance;
+}
+.order-schedule .order-send {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 15px;
+	border: 0;
+	font: 600 16px/1.3 var(--font-sans);
+	text-align: start;
+	text-decoration: none;
+}
+.order-schedule :is(button[aria-pressed="true"], .order-send) {
+	color: var(--control-cream);
+	background-color: var(--control-cranberry);
+	border-color: transparent;
+}
+.order-schedule :is(.order-send, .order-windows button):disabled {
+	opacity: 1;
+	background-color: #dfd3c2;
+	color: #604e3e;
+	border-color: transparent;
+}
+.order-schedule button:focus-visible {
+	box-shadow: inset 0 0 0 2px #895c28;
+}
+.order-schedule :is(button[aria-pressed="true"], .order-send):focus-visible {
+	box-shadow: inset 0 0 0 2px #ffcf74;
+}
+@media (forced-colors: active) {
+	.order-schedule button[aria-pressed="true"] { border: 2px solid Highlight; }
+	.order-schedule button:focus-visible { outline: 2px dashed Highlight; }
+}
+@media (hover: hover) {
+	.order-schedule button:enabled:hover { background-color: #f0d7b0; }
+	.order-schedule :is(button[aria-pressed="true"], .order-send):enabled:hover { background-color: #69232a; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.order-schedule-sign {
+		transform: translateY(calc(-100% - var(--sign-gap) - 2px));
+		transition: transform 420ms cubic-bezier(.22,1,.36,1);
+	}
+	.order-schedule[data-visible] .order-schedule-sign { transform: translateY(0); transition: transform var(--hanging-sign-timing); }
+	.order-schedule::backdrop { opacity: 0; transition: opacity 240ms ease; }
+	.order-schedule[data-visible]::backdrop { opacity: 1; }
+	.order-days { transition: height 220ms cubic-bezier(.22,1,.36,1); }
+	.order-days button, .order-transfer, .order-send { animation: ticket-type-in 180ms ease-out; }
+	.order-schedule button {
+		transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+	}
+}
+@media (max-height: 510px) {
+	.order-schedule { --sign-gap: 10px; }
+	.order-days { --day-height: 30px; }
+}

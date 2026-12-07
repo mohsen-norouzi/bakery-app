@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="434" height="320" viewBox="0 0 434 320">
+  <defs>
+    <linearGradient id="edge" x2=".22" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ebcc8c"/><stop offset=".34" stop-color="#ad8247"/><stop offset=".79" stop-color="#b1884e"/><stop offset="1" stop-color="#d9af64"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#993437"/><stop offset="1" stop-color="#7b242c"/>
+    </linearGradient>
+    <radialGradient id="pin" cx=".35" cy=".27" r=".75">
+      <stop stop-color="#ffe9a7"/><stop offset=".65" stop-color="#c99a50"/><stop offset="1" stop-color="#94682c"/>
+    </radialGradient>
+    <clipPath id="inside"><rect x="4" y="4" width="426" height="311" rx="15"/></clipPath>
+    <path id="scallop" d="M0 0h61v24C59 35 49 42 30.5 42S2 35 0 24Z"/>
+    <g id="red"><use href="#scallop" fill="url(#cloth)"/><circle cx="30.5" cy="19" r="4.1" fill="url(#pin)" stroke="#916c3e" stroke-width=".8"/></g>
+  </defs>
+  <rect x="2.5" y="2.5" width="429" height="314" rx="16" fill="#fff3de" stroke="url(#edge)" stroke-width="5"/>
+  <g clip-path="url(#inside)">
+    <path d="M3 256h428v60H3z" fill="#f8e9d0"/>
+    <path d="M16 256h402" fill="none" stroke="#ceb48b" stroke-width="1.2" stroke-dasharray="3 5"/>
+    <g transform="translate(3.5 3)" stroke="#b38748" stroke-width="1.8" stroke-linejoin="round" fill="#f6e7c8">
+      <use href="#red"/><use href="#scallop" x="61"/><use href="#red" x="122"/>
+      <use href="#scallop" x="183"/><use href="#red" x="244"/>
+      <use href="#scallop" x="305"/><use href="#red" x="366"/>
+    </g>
+  </g>
+  <g fill="url(#pin)" stroke="#976e3c" stroke-width=".8">
+    <circle cx="12" cy="306" r="4"/><circle cx="422" cy="306" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+html[data-storefront-theme="christmas"] .storefront-scene {
+	position: relative;
+	isolation: isolate;
+	background: var(--storefront-wall);
+}
+
+.icing-snow {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: clip;
+	pointer-events: none;
+}
+
+.icing-snow-band > span {
+	position: absolute;
+	top: var(--band-top);
+	width: calc(var(--size) * clamp(.72px, .078125vw, 1.12px));
+	aspect-ratio: 87 / 96;
+	opacity: var(--flake-opacity);
+	animation: icing-crystal-fall var(--duration) linear infinite;
+	animation-delay: calc(var(--head-start) - var(--elapsed));
+}
+
+.icing-snow-band > span::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url("../assets/christmas/icing-crystal.png") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.icing-snow-band > span::before {
+		animation: icing-crystal-appear 1.2s ease-out calc(var(--reveal-delay) - var(--elapsed)) backwards;
+	}
+}
+
+@keyframes icing-crystal-appear {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes icing-crystal-fall {
+	from { transform: translate(0, 0) rotate(var(--turn)); }
+	25% { transform: translate(var(--sway), calc(var(--fall-distance) * .25)) rotate(calc(var(--turn) + 90deg)); }
+	50% { transform: translate(0, calc(var(--fall-distance) * .5)) rotate(calc(var(--turn) + 180deg)); }
+	75% { transform: translate(calc(-1 * var(--sway)), calc(var(--fall-distance) * .75)) rotate(calc(var(--turn) + 270deg)); }
+	to { transform: translate(0, var(--fall-distance)) rotate(calc(var(--turn) + 1turn)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icing-snow-band > span {
+		animation: none;
+		top: calc(var(--band-top) + var(--still-y));
+		transform: rotate(var(--turn));
+	}
+}

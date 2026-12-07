@@ -8,14 +8,9 @@
 	"theme_color": "#522c09",
 	"icons": [
 		{
-			"src": "/img/logo.png",
+			"src": "/img/bakery-icon.png?v=gift-cookie",
 			"sizes": "512x512",
 			"type": "image/png"
-		},
-		{
-			"src": "/favicon.svg",
-			"sizes": "any",
-			"type": "image/svg+xml"
 		}
 	]
 }

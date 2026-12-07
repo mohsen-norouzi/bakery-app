@@ -15,7 +15,20 @@ const ICONS = {
  * `sm` they stack, which would stretch the card well past its 1832×859 shape,
  * so there the plain sand card is used instead.
  */
-function StatsBar({ stats }) {
+function StatsBar({ stats, slips = false }) {
+	if (slips) {
+		return (
+			<dl className="feedback-stat-slips">
+				{stats.map((stat) => (
+					<div key={stat.id} className="feedback-stat-slip">
+						<dt>{stat.label}</dt>
+						<dd>{stat.value}</dd>
+					</div>
+				))}
+			</dl>
+		);
+	}
+
 	return (
 		<div className="rounded-2xl bg-sand px-6 py-8 sm:flex sm:aspect-[1832/859] sm:flex-col sm:justify-center sm:rounded-none sm:bg-[url('/img/feedbacks/stats.webp')] sm:bg-[length:100%_100%] sm:bg-transparent sm:bg-no-repeat sm:px-[12%] sm:pt-[14%] sm:pb-[9%]">
 			<div className="grid gap-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-brown/15">

@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { formatEuro } from "../lib/pricing";
-import { buildWhatsAppOrderUrl } from "../lib/whatsapp";
 import Button from "./Button";
 import {
 	ArrowRightIcon,
@@ -17,13 +16,12 @@ import QuotePrice from "./QuotePrice";
 const NAV_LINKS = [
 	{ label: "Home", to: "/" },
 	{ label: "Cookies", to: "/cookies" },
-	{ label: "About", to: "/about" },
 	{ label: "Feedback", to: "/feedback" },
 	{ label: "Contact", to: "/contact" },
 ];
 
 function navLinkClass({ isActive }) {
-	return `text-xs font-medium tracking-[0.15em] transition-colors hover:text-brown ${
+	return `text-[10px] font-medium tracking-[0.15em] transition-colors hover:text-brown ${
 		isActive ? "border-b border-brown text-brown" : "text-brown/80"
 	}`;
 }
@@ -38,7 +36,11 @@ const MENU_ANIMATION_MS = 350;
 
 function Header() {
 	const headerRef = useRef(null);
-	const { items, itemCount, quote } = useCart();
+	const menuButtonRef = useRef(null);
+	const { itemCount, quote } = useCart();
+	const onOrderPage = useLocation().pathname === "/order";
+	const orderTarget = onOrderPage ? "/order#your-box-heading" : "/order";
+	const orderLabel = onOrderPage ? "Your box" : "Order now";
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [menuClosing, setMenuClosing] = useState(false);
 	const menuVisible = menuOpen || menuClosing;
@@ -51,6 +53,10 @@ function Header() {
 		const syncHeight = () => {
 			document.documentElement.style.setProperty(
 				"--site-header-height",
+				`${node.offsetHeight}px`,
+			);
+			document.documentElement.style.setProperty(
+				"--site-top-height",
 				`${node.offsetHeight}px`,
 			);
 		};
@@ -103,13 +109,44 @@ function Header() {
 		};
 	}, [menuVisible]);
 
+	useEffect(() => {
+		if (!menuOpen) return;
+		const nav = document.getElementById("mobile-nav");
+		const getFocusable = () =>
+			Array.from(
+				nav.querySelectorAll("a[href], button:not([disabled])"),
+			).filter((element) => element.tabIndex >= 0);
+		getFocusable()[0]?.focus({ preventScroll: true });
+		const handleKeyDown = (event) => {
+			if (event.key === "Escape") {
+				setMenuOpen(false);
+				setMenuClosing(false);
+				menuButtonRef.current?.focus({ preventScroll: true });
+			}
+			if (event.key === "Tab") {
+				const elements = getFocusable();
+				const first = elements[0];
+				const last = elements.at(-1);
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last?.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first?.focus();
+				}
+			}
+		};
+		document.addEventListener("keydown", handleKeyDown);
+		return () => document.removeEventListener("keydown", handleKeyDown);
+	}, [menuOpen]);
+
 	return (
-		<header ref={headerRef} className="relative z-40">
+		<header ref={headerRef} className="site-header relative z-40">
 			<div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[auto_1fr_auto] lg:gap-6 lg:px-10">
 				<Logo compact onNavigate={closeMenu} />
 
 				<nav className="hidden justify-self-center lg:block" aria-label="Main">
-					<ul className="flex items-center gap-9">
+					<ul className="flex items-center gap-6 xl:gap-8">
 						{NAV_LINKS.map((link) => (
 							<li key={link.label}>
 								<NavLink to={link.to} end className={navLinkClass}>
@@ -124,18 +161,20 @@ function Header() {
 					<div className="relative shrink-0">
 						<Button
 							variant="outline"
-							to={buildWhatsAppOrderUrl(items)}
+							to={orderTarget}
 							aria-label={
 								itemCount > 0
-									? `Order now, ${itemCount} items, ${formatEuro(quote.total)}`
-									: "Order now"
+									? `${orderLabel}, ${itemCount} items, ${formatEuro(quote.total)}`
+									: orderLabel
 							}
-							className="max-sm:!size-11 max-sm:!p-0 sm:px-7 sm:py-3.5"
+							className="header-order max-sm:!size-11 max-sm:!p-0 sm:px-5 sm:py-3.5"
 						>
 							<BagIcon className="size-6 shrink-0 sm:size-4" />
-							<span className="hidden sm:inline">ORDER NOW</span>
+							<span className="hidden sm:inline">
+								{orderLabel.toUpperCase()}
+							</span>
 							{itemCount > 0 && (
-								<span className="hidden sm:inline-flex">
+								<span className="hidden h-4 items-center sm:inline-flex">
 									<QuotePrice quote={quote} />
 								</span>
 							)}
@@ -149,6 +188,7 @@ function Header() {
 
 					<button
 						type="button"
+						ref={menuButtonRef}
 						onClick={openMenu}
 						aria-expanded={menuOpen}
 						aria-controls="mobile-nav"
@@ -164,6 +204,7 @@ function Header() {
 			<button
 				type="button"
 				aria-label="Close menu"
+				aria-hidden={!menuVisible}
 				onClick={closeMenu}
 				tabIndex={menuVisible ? 0 : -1}
 				className={`fixed inset-0 z-50 bg-brown/20 transition-opacity duration-300 lg:hidden ${
@@ -203,8 +244,8 @@ function Header() {
 								: "translate-x-4 opacity-0"
 						}`}
 					>
-						Homemade cookies,
-						<span className="text-tan italic"> made with love.</span>
+						Made with love,
+						<span className="text-tan italic"> baked to share.</span>
 					</p>
 
 					<ul className="mt-8 divide-y divide-brown/10 border-y border-brown/10">
@@ -247,12 +288,12 @@ function Header() {
 					>
 						<Button
 							variant="solid"
-							to={buildWhatsAppOrderUrl(items)}
+							to={orderTarget}
 							className="w-full"
 							onClick={closeMenu}
 							tabIndex={menuActive ? 0 : -1}
 						>
-							ORDER NOW
+							{orderLabel.toUpperCase()}
 							{itemCount > 0 && <QuotePrice quote={quote} tone="cream" />}
 							<ArrowRightIcon className="h-4 w-4" />
 						</Button>

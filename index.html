@@ -1,67 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-storefront-theme="%VITE_HOME_THEME%">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Freshly baked homemade cookies in Barcelona. Crafted in small batches with quality ingredients, beautifully wrapped and baked to order."
-    />
+    <link rel="stylesheet" href="/src/storefront.css" />
+    <style>
+      html { background-color: #f6ede1; }
+      html[data-storefront-theme="christmas"] {
+        background: #173b2e url("/src/assets/christmas/evergreen-brick.webp") center top / clamp(420px, 50vw, 840px) auto repeat;
+      }
+    </style>
     <meta name="theme-color" content="#522c09" />
-    <meta name="robots" content="index, follow" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Bavo Bakes" />
-    <meta property="og:url" content="https://www.bavobakes.com/" />
-    <meta
-      property="og:title"
-      content="Bavo Bakes | Homemade Cookies in Barcelona"
-    />
-    <meta
-      property="og:description"
-      content="Freshly baked homemade cookies in Barcelona. Crafted in small batches with quality ingredients, beautifully wrapped and baked to order."
-    />
-    <meta
-      property="og:image"
-      content="https://www.bavobakes.com/img/og-image.png"
-    />
-    <meta
-      property="og:image:secure_url"
-      content="https://www.bavobakes.com/img/og-image.png"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Fresh homemade cookies from Bavo Bakes in Barcelona"
-    />
-    <meta property="og:locale" content="en_ES" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Bavo Bakes | Homemade Cookies in Barcelona"
-    />
-    <meta
-      name="twitter:description"
-      content="Freshly baked homemade cookies in Barcelona. Crafted in small batches with quality ingredients, beautifully wrapped and baked to order."
-    />
-    <meta
-      name="twitter:image"
-      content="https://www.bavobakes.com/img/og-image.png"
-    />
-
-    <link rel="canonical" href="https://www.bavobakes.com/" />
-
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/img/logo.png" />
+    <!--storefront-head-->
+    <link rel="icon" href="/favicon.ico?v=gift-cookie" sizes="16x16 32x32 48x48" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/img/bakery-icon.png?v=gift-cookie" />
     <link rel="manifest" href="/site.webmanifest" />
-
-    <title>Bavo Bakes | Homemade Cookies in Barcelona</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root" data-first-paint><!--storefront--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

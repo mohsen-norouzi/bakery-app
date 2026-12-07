@@ -9,14 +9,14 @@ const CARDS = [
 	{
 		title: "Local Delivery",
 		description:
-			"We deliver across Barcelona with care. Perfect for birthdays, surprises, or just because.",
+			"I deliver across Barcelona with care. Perfect for birthdays, surprises, or just because.",
 		linkLabel: "VIEW DELIVERY INFO",
 		icon: BicycleIcon,
 	},
 	{
 		title: "Pickup near Sants",
 		description:
-			"We're in the Sants / Les Corts area. Message us for exact pickup details.",
+			"My kitchen is in the Sants / Les Corts area. Message me for exact pickup details.",
 		linkLabel: "CONTACT FOR DETAILS",
 		linkTo: "/contact",
 		icon: StorefrontIcon,
@@ -42,7 +42,7 @@ function DeliveryPickup() {
 
 						<p className="mt-4 text-brown/70">
 							Whether you want your cookies delivered to your door or prefer to
-							pick them up, we&apos;ve got you covered.
+							pick them up, I’ve got you covered.
 						</p>
 					</div>
 				</Reveal>
